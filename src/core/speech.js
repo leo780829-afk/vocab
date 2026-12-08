@@ -48,12 +48,19 @@ export function stopSpeech() {
   if (hasSpeechSynthesis()) window.speechSynthesis.cancel();
 }
 
-export function audioUrl(word, kind = 'word') {
+// Recordings: audio/w (word), audio/ws (word read slowly), audio/s (sentence), audio/ss (sentence read slowly).
+const isSlow = (speed) => (speed || settings().speechSpeed) === 'slow';
+export function audioUrl(word, kind = 'word', speed) {
   if (!word || !word.id) return null;
-  if (kind === 'word' && word.a) return `audio/w/${word.id}.mp3`;
-  if (kind === 'sentence' && word.as) return `audio/s/${word.id}.mp3`;
+  const slow = isSlow(speed) ? 's' : '';
+  if (kind === 'word' && word.a) return `audio/w${slow}/${word.id}.mp3`;
+  if (kind === 'sentence' && word.as) return `audio/s${slow}/${word.id}.mp3`;
   return null;
 }
+const allAudioUrls = (word) => [
+  word.a && `audio/w/${word.id}.mp3`, word.a && `audio/ws/${word.id}.mp3`,
+  word.as && `audio/s/${word.id}.mp3`, word.as && `audio/ss/${word.id}.mp3`,
+].filter(Boolean);
 
 function playRecorded(url, speed) {
   return new Promise((resolve) => {
@@ -62,7 +69,7 @@ function playRecorded(url, speed) {
     a.preservesPitch = true;
     a.mozPreservesPitch = true;
     a.webkitPreservesPitch = true;
-    a.playbackRate = Math.max(0.5, Math.min(1.5, rate(speed) / 0.9));
+    a.playbackRate = 1; // slow versions are genuinely slow readings, not sped-down audio
     a.volume = settings().speechVolume;
     currentAudio = a;
     let settled = false;
@@ -118,12 +125,12 @@ export async function speak(word, { kind = 'word', speed } = {}) {
   const text = typeof word === 'string' ? word : kind === 'sentence' ? word.s : word.en;
   if (!text) return false;
   if (typeof word === 'object' && settings().preferRecorded) {
-    const ok = await playRecorded(audioUrl(word, kind), speed);
+    const ok = await playRecorded(audioUrl(word, kind, speed), speed);
     if (ok) return true;
   }
   const ok = await speakTTS(text, speed);
   if (!ok && typeof word === 'object') {
-    const ok2 = await playRecorded(audioUrl(word, kind), speed);
+    const ok2 = await playRecorded(audioUrl(word, kind, speed), speed);
     if (ok2) return true;
   }
   if (!ok && !warned) {
@@ -151,8 +158,7 @@ export function prefetchAudio(words, onProgress) {
   if (prefetching) return prefetching;
   const urls = [];
   for (const w of words) {
-    if (w.a) urls.push(audioUrl(w, 'word'));
-    if (w.as) urls.push(audioUrl(w, 'sentence'));
+    urls.push(...allAudioUrls(w));
   }
   let done = 0;
   let i = 0;
