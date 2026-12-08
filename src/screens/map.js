@@ -75,7 +75,7 @@ export function renderMap() {
 
   // avatar marker at current stage
   const cur = pos[Math.max(0, reached)];
-  const marker = h('div.map-marker', { style: { left: `${cur.x}%`, top: `${cur.y}%` } }, emo('🧒'));
+  const marker = h('div.map-marker', { style: { left: `${cur.x}%`, top: `${cur.y}%` } }, activeClass().teams.map(t => h('span', { title: t.name, style: { color: t.color } }, emo(t.emoji))));
   path.appendChild(marker);
 
   function openStage(s) {

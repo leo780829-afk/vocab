@@ -20,7 +20,16 @@ test('home + teacher tools render', async ({ page }, info) => {
   await page.locator('.mode-tile[data-mode="buzzer"]').click();
   await expect(page.locator('.setup')).toBeVisible();
   if (hd(info)) await shot(page, '01_setup.png');
-  await page.locator('.btn.back').click();
+  await expect(page.locator('.character-slot')).toHaveCount(3);
+  await page.locator('.character-slot').first().getByRole('button', { name: '第 1 隊選擇 Fox' }).click();
+  await page.locator('.character-slot').first().locator('input').fill('Team Clever Fox');
+  await expect(page.locator('.character-slot').first().locator('[aria-pressed="true"]')).toContainText('Fox');
+  if (hd(info)) await shot(page, '08_character_select.png');
+  await page.locator('.start-btn').click();
+  await expect(page.locator('.buzzer')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('.pad').first()).toContainText('Team Clever Fox');
+  await page.goto('/');
+  await expect(page.locator('.home')).toBeVisible();
 
   // teacher tools
   await page.locator('.tool-btn', { hasText: '班級' }).click();
@@ -129,7 +138,7 @@ test('memory: match all pairs', async ({ page }, info) => {
 test('mole: whack the right mole each round', async ({ page }, info) => {
   await gotoHome(page);
   await startMode(page, 'mole', { rounds: 3, speed: 'fast', label: 'en', prompt: 'zh', timer: 0 });
-  await expect(page.locator('.turn-card h1')).toContainText('輪到');
+  await expect(page.locator('.turn-card h1')).toContainText('turn!');
   if (hd(info)) await shot(page, '15_mole_turn.png');
   await page.getByText('準備好了').click();
   await expect(page.locator('.mole-field')).toBeVisible();

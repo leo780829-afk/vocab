@@ -3,9 +3,10 @@ import { emo } from '../core/emoji.js';
 import { go } from '../router.js';
 import { MODE_BY_ID } from '../games/index.js';
 import { THEMES, GRADE_NAMES } from '../data/themes.js';
-import { getState, activeClass, setLastSetup, save, TEAM_COLORS, TEAM_EMOJIS, wrongWordIds } from '../core/store.js';
+import { getState, activeClass, setLastSetup, save, wrongWordIds } from '../core/store.js';
 import { buildPool, QTYPES, recommendedTypes, poolGradeRange } from '../core/words.js';
 import { toast } from '../core/ui.js';
+import { CHARACTERS, characterTeam } from '../core/characters.js';
 import { sfx } from '../core/sfx.js';
 
 function minWordsFor(mode, opts) {
@@ -245,44 +246,23 @@ export function renderSetup({ mode: modeId, preset = {} }) {
             ),
           )
         : null,
-      h(
-        'div.team-rows',
-        cls.teams.slice(0, cfg.teamCount === 1 ? 0 : cfg.teamCount).map((t, i) =>
-          h(
-            'div.team-row',
-            { style: { '--tc': t.color } },
-            h(
-              'button.team-emoji',
-              {
-                title: '換圖示',
-                onclick: (e) => {
-                  t.emoji = TEAM_EMOJIS[(TEAM_EMOJIS.indexOf(t.emoji) + 1) % TEAM_EMOJIS.length];
-                  save();
-                  renderTeams();
-                },
-              },
-              emo(t.emoji),
-            ),
-            h('input.team-name', {
-              value: t.name,
-              maxLength: 8,
-              oninput: (e) => {
-                t.name = e.target.value || `第${i + 1}隊`;
-                save();
-              },
-            }),
-            h('button.team-color', {
-              title: '換顏色',
-              style: { background: t.color },
-              onclick: () => {
-                t.color = TEAM_COLORS[(TEAM_COLORS.indexOf(t.color) + 1) % TEAM_COLORS.length];
-                save();
-                renderTeams();
-              },
-            }),
-          ),
-        ),
-      ),
+      h('p.hint', '選擇每一隊的森林角色，點選角色可交換隊伍。'),
+      h('div.character-grid', cls.teams.slice(0, cfg.teamCount === 1 ? 0 : cfg.teamCount).map((t, i) =>
+        h('div.character-slot', { style: { '--tc': t.color } },
+          h('div.character-options', CHARACTERS.map(ch => h('button.character-choice', {
+            type: 'button', title: ch.name, 'aria-label': `第 ${i + 1} 隊選擇 ${ch.name}`,
+            'aria-pressed': String(t.id === ch.id),
+            onclick: () => {
+              const other = cls.teams.findIndex(team => team.id === ch.id);
+              const previous = cls.teams[i];
+              if (other >= 0) cls.teams[other] = previous;
+              cls.teams[i] = characterTeam(ch);
+              save(); renderTeams();
+            },
+          }, emo(ch.emoji), h('strong', ch.name), h('small', ch.zh)))),
+          h('input.team-name', { value: t.name, maxLength: 32, 'aria-label': `第 ${i + 1} 隊名稱`, oninput: e => { t.name = e.target.value || t.teamName; save(); } }),
+        )
+      )),
     );
   }
 

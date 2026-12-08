@@ -1,0 +1,236 @@
+// UI art keys map to optional PNGs; absent files fall back to bundled emoji.
+export const UI_ART = {
+  "bomb": {
+    "path": "art/ui/bomb.png",
+    "emoji": "💣"
+  },
+  "flag": {
+    "path": "art/ui/flag.png",
+    "emoji": "🚩"
+  },
+  "icon_1f3af": {
+    "path": "art/ui/icon_1f3af.png",
+    "emoji": "🎯"
+  },
+  "icon_1f3b2": {
+    "path": "art/ui/icon_1f3b2.png",
+    "emoji": "🎲"
+  },
+  "icon_1f3c1": {
+    "path": "art/ui/icon_1f3c1.png",
+    "emoji": "🏁"
+  },
+  "icon_1f3e0": {
+    "path": "art/ui/icon_1f3e0.png",
+    "emoji": "🏠"
+  },
+  "icon_1f3eb": {
+    "path": "art/ui/icon_1f3eb.png",
+    "emoji": "🏫"
+  },
+  "icon_1f465": {
+    "path": "art/ui/icon_1f465.png",
+    "emoji": "👥"
+  },
+  "icon_1f4be": {
+    "path": "art/ui/icon_1f4be.png",
+    "emoji": "💾"
+  },
+  "icon_1f4da": {
+    "path": "art/ui/icon_1f4da.png",
+    "emoji": "📚"
+  },
+  "icon_1f4dd": {
+    "path": "art/ui/icon_1f4dd.png",
+    "emoji": "📝"
+  },
+  "icon_1f4e3": {
+    "path": "art/ui/icon_1f4e3.png",
+    "emoji": "📣"
+  },
+  "icon_1f4e5": {
+    "path": "art/ui/icon_1f4e5.png",
+    "emoji": "📥"
+  },
+  "icon_1f501": {
+    "path": "art/ui/icon_1f501.png",
+    "emoji": "🔁"
+  },
+  "icon_1f524": {
+    "path": "art/ui/icon_1f524.png",
+    "emoji": "🔤"
+  },
+  "icon_1f551": {
+    "path": "art/ui/icon_1f551.png",
+    "emoji": "🕑"
+  },
+  "icon_1f5a5": {
+    "path": "art/ui/icon_1f5a5.png",
+    "emoji": "🖥️"
+  },
+  "icon_1f5e3": {
+    "path": "art/ui/icon_1f5e3.png",
+    "emoji": "🗣️"
+  },
+  "icon_1f9d2": {
+    "path": "art/ui/icon_1f9d2.png",
+    "emoji": "🧒"
+  },
+  "icon_1f9e9": {
+    "path": "art/ui/icon_1f9e9.png",
+    "emoji": "🧩"
+  },
+  "icon_2699": {
+    "path": "art/ui/icon_2699.png",
+    "emoji": "⚙️"
+  },
+  "icon_26f6": {
+    "path": "art/ui/icon_26f6.png",
+    "emoji": "⛶"
+  },
+  "icon_2705": {
+    "path": "art/ui/icon_2705.png",
+    "emoji": "✅"
+  },
+  "icon_270f": {
+    "path": "art/ui/icon_270f.png",
+    "emoji": "✏️"
+  },
+  "icon_274c": {
+    "path": "art/ui/icon_274c.png",
+    "emoji": "❌"
+  },
+  "icon_2795": {
+    "path": "art/ui/icon_2795.png",
+    "emoji": "➕"
+  },
+  "lock": {
+    "path": "art/ui/lock.png",
+    "emoji": "🔒"
+  },
+  "map": {
+    "path": "art/ui/map.png",
+    "emoji": "🗺️"
+  },
+  "memory_card": {
+    "path": "art/ui/memory_card.png",
+    "emoji": "🃏"
+  },
+  "mole": {
+    "path": "art/ui/mole.png",
+    "emoji": "🐹"
+  },
+  "sound": {
+    "path": "art/ui/sound.png",
+    "emoji": "🔊"
+  },
+  "star": {
+    "path": "art/ui/star.png",
+    "emoji": "⭐"
+  },
+  "start": {
+    "path": "art/ui/start.png",
+    "emoji": "🚀"
+  },
+  "trophy": {
+    "path": "art/ui/trophy.png",
+    "emoji": "🏆"
+  },
+  "icon_1f31f": {
+    "path": "art/ui/icon_1f31f.png",
+    "emoji": "🌟"
+  },
+  "icon_1f3e1": {
+    "path": "art/ui/icon_1f3e1.png",
+    "emoji": "🏡"
+  },
+  "icon_1f333": {
+    "path": "art/ui/icon_1f333.png",
+    "emoji": "🌳"
+  },
+  "icon_1faa2": {
+    "path": "art/ui/icon_1faa2.png",
+    "emoji": "🪢"
+  },
+  "icon_1f573": {
+    "path": "art/ui/icon_1f573.png",
+    "emoji": "🕳️"
+  },
+  "icon_1f3aa": {
+    "path": "art/ui/icon_1f3aa.png",
+    "emoji": "🎪"
+  },
+  "icon_1f5fc": {
+    "path": "art/ui/icon_1f5fc.png",
+    "emoji": "🗼"
+  },
+  "icon_1f30b": {
+    "path": "art/ui/icon_1f30b.png",
+    "emoji": "🌋"
+  },
+  "icon_1f3f0": {
+    "path": "art/ui/icon_1f3f0.png",
+    "emoji": "🏰"
+  },
+  "icon_1f6a9_20_62bd_968a_4f0d": {
+    "path": "art/ui/icon_1f6a9_20_62bd_968a_4f0d.png",
+    "emoji": "🚩 抽隊伍"
+  },
+  "icon_1f947": {
+    "path": "art/ui/icon_1f947.png",
+    "emoji": "🥇"
+  },
+  "icon_1f948": {
+    "path": "art/ui/icon_1f948.png",
+    "emoji": "🥈"
+  },
+  "icon_1f949": {
+    "path": "art/ui/icon_1f949.png",
+    "emoji": "🥉"
+  },
+  "icon_1f3c5": {
+    "path": "art/ui/icon_1f3c5.png",
+    "emoji": "🏅"
+  },
+  "icon_1f388": {
+    "path": "art/ui/icon_1f388.png",
+    "emoji": "🎈"
+  },
+  "icon_1f4a8": {
+    "path": "art/ui/icon_1f4a8.png",
+    "emoji": "💨"
+  },
+  "icon_1f514": {
+    "path": "art/ui/icon_1f514.png",
+    "emoji": "🔔"
+  },
+  "icon_1f528": {
+    "path": "art/ui/icon_1f528.png",
+    "emoji": "🔨"
+  },
+  "icon_1f3b1": {
+    "path": "art/ui/icon_1f3b1.png",
+    "emoji": "🎱"
+  },
+  "icon_1f4c7": {
+    "path": "art/ui/icon_1f4c7.png",
+    "emoji": "📇"
+  },
+  "icon_1f507": {
+    "path": "art/ui/icon_1f507.png",
+    "emoji": "🔇"
+  },
+  "icon_1f422": {
+    "path": "art/ui/icon_1f422.png",
+    "emoji": "🐢"
+  },
+  "icon_1f407": {
+    "path": "art/ui/icon_1f407.png",
+    "emoji": "🐇"
+  },
+  "icon_1f6aa": {
+    "path": "art/ui/icon_1f6aa.png",
+    "emoji": "🚪"
+  }
+};
+export const uiArtForEmoji = emoji => Object.values(UI_ART).find(art => art.emoji === emoji);

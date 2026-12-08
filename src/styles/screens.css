@@ -758,3 +758,12 @@ select.text-input {
   font-size: 1.1rem;
   line-height: 1;
 }
+.character-grid { display: grid; gap: .65rem; }
+.character-slot { border: 3px solid var(--tc); border-radius: 1rem; padding: .5rem; background: white; }
+.character-options { display: grid; grid-template-columns: repeat(5, 1fr); gap: .25rem; }
+.character-choice { min-width: 0; border: 2px solid transparent; border-radius: .65rem; background: #f5f7fa; padding: .3rem .1rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: #172b45; }
+.character-choice[aria-pressed="true"] { border-color: var(--tc); background: #fff4e6; }
+.character-choice .emo { width: 2.8rem; height: 2.8rem; }
+.character-choice strong { font-size: .9rem; }
+.character-choice small { font-size: .7rem; }
+.character-slot .team-name { width: 100%; margin-top: .35rem; }

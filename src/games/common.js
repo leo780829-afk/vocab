@@ -80,7 +80,7 @@ export function teamTurns({ shell, teams, scores, onStart, onSkip, onEnd, timer 
   };
   function intro() {
     const t = teams[index];
-    show(`輪到 ${t.emoji} ${t.name}！`, '準備好後，開始這一隊的回合', '準備好了', () => onStart(index));
+    show(`${t.name}’s turn!`, `輪到${t.zh || t.name}隊`, '準備好了', () => onStart(index));
   }
   controls.append(button('跳過本題', () => { if (!overlay) onSkip(); }), button('暫停', () => {
     if (!overlay) { timer.pause(); show('暫停中', '準備好後繼續', '繼續', () => timer.resume()); }

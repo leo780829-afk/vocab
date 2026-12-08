@@ -2,17 +2,9 @@ import { uid } from './dom.js';
 
 const KEY = 'tianrui-vocab-v1';
 
-export const TEAM_PRESETS = [
-  { name: '紅隊', color: '#FF5A5F', emoji: '🦁' },
-  { name: '藍隊', color: '#3A86FF', emoji: '🐬' },
-  { name: '綠隊', color: '#22B573', emoji: '🐸' },
-  { name: '黃隊', color: '#FFB000', emoji: '🐥' },
-  { name: '紫隊', color: '#8E5CF7', emoji: '🦄' },
-  { name: '橘隊', color: '#FF7F11', emoji: '🦊' },
-];
+import { CHARACTERS, characterById, characterTeam } from './characters.js';
 
-export const TEAM_COLORS = ['#FF5A5F', '#3A86FF', '#22B573', '#FFB000', '#8E5CF7', '#FF7F11', '#EC4899', '#14B8A6'];
-export const TEAM_EMOJIS = ['🦁', '🐬', '🐸', '🐥', '🦄', '🦊', '🐼', '🐯', '🐨', '🐙', '🦖', '🚀'];
+export const TEAM_PRESETS = CHARACTERS.map(characterTeam);
 
 export const DEFAULT_SETTINGS = {
   muted: false,
@@ -37,9 +29,9 @@ function newClass(name = '我的班級', grade = 3) {
     id: uid(),
     name,
     grade,
-    teams: TEAM_PRESETS.slice(0, 4).map((t) => ({ ...t })),
+    teams: TEAM_PRESETS.slice(0, 5).map((t) => ({ ...t })),
     students: [],
-    teamPoints: [0, 0, 0, 0],
+    teamPoints: [0, 0, 0, 0, 0],
     history: [],
     wrong: {},
     rewards: {},
@@ -84,8 +76,16 @@ function load() {
 }
 
 function normalizeClass(c) {
-  c.teams = Array.isArray(c.teams) && c.teams.length ? c.teams : TEAM_PRESETS.slice(0, 4).map((t) => ({ ...t }));
-  while (c.teams.length < 4) c.teams.push({ ...TEAM_PRESETS[c.teams.length] });
+  const old = Array.isArray(c.teams) ? c.teams.slice(0, 5) : [];
+  const used = new Set();
+  c.teams = Array.from({ length: 5 }, (_, i) => {
+    const prior = old[i] || {};
+    let character = characterById(prior.id);
+    if (!character || used.has(character.id)) character = CHARACTERS.find(ch => !used.has(ch.id));
+    used.add(character.id);
+    const legacyDefault = /^(紅|藍|綠|黃|紫|橘)隊$/.test(prior.name || '');
+    return { ...characterTeam(character), name: prior.name && !legacyDefault ? prior.name : character.teamName };
+  });
   c.teamPoints = c.teamPoints || [];
   while (c.teamPoints.length < c.teams.length) c.teamPoints.push(0);
   c.students = c.students || [];

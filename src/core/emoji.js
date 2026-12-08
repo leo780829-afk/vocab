@@ -1,4 +1,7 @@
 import { h } from './dom.js';
+import { CHARACTERS } from './characters.js';
+import { uiArtForEmoji } from './art.js';
+const availableArt = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')).map(path => path.replace('/public/', '')));
 
 // Twemoji file name for an emoji: lowercase hex code points joined by "-",
 // dropping FE0F unless the sequence contains a ZWJ (Twemoji's own convention).
@@ -15,6 +18,13 @@ export function emojiFile(ch) {
 /** <img> for an emoji (bundled Twemoji SVG) with text-emoji fallback. */
 export function emo(ch, cls = '', file) {
   if (ch === '⛶') return h('span', { class: `emo emo-text ${cls}` }, ch);
+  const character = !file && CHARACTERS.find(c => c.emoji === ch);
+  const art = !file && (character ? character.art.portrait : uiArtForEmoji(ch)?.path);
+  if (art && availableArt.has(art)) {
+    const img = h('img', { class: `emo ${cls}`, src: art, alt: ch || '', draggable: 'false', loading: 'lazy' });
+    img.addEventListener('error', () => img.replaceWith(emo(ch, cls, emojiFile(ch))), { once: true });
+    return img;
+  }
   const f = file || emojiFile(ch);
   const img = h('img', { class: `emo ${cls}`, src: `emoji/${f}.svg`, alt: ch || '', draggable: 'false', loading: 'lazy' });
   img.addEventListener(
