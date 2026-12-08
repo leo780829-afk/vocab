@@ -28,7 +28,7 @@ const names = new Set();
 // 1) word picture emojis from the data file
 try {
   const words = JSON.parse(readFileSync(join(APP, 'src', 'data', 'words.json'), 'utf8'));
-  for (const w of words) if (w.img) names.add(w.img);
+  for (const w of words) if (w.img && !String(w.img).startsWith('art:')) names.add(w.img);
 } catch (e) {
   console.warn('words.json not found yet — run build:data first for word pictures.');
 }
