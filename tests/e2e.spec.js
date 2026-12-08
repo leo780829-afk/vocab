@@ -142,7 +142,8 @@ test('sign cards: picture prompt shows the fawn sign with Chinese; blank sign wh
   await expect(page.locator('.buzzer')).toBeVisible();
   const src = await page.locator('.prompt-pic').first().getAttribute('src');
   expect(src).toMatch(/art\/words\/sign_.+\.webp$/);
-  if (hd(info)) await shot(page, '11d_sign_card.png');
+  await page.waitForTimeout(300);
+  await shot(page, hd(info) ? '11d_sign_card.png' : '11d_sign_card_uhd.png');
   // English -> Chinese: the sign must be blank so it does not print the answer
   await startMode(page, 'quiz', { rounds: 2, timer: 0, grades: [1, 2, 4, 5], types: ['en-zh'], ids: ['slim', 'cheap', 'wrong'] });
   await expect(page.locator('.buzzer')).toBeVisible();
