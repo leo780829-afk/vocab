@@ -79,7 +79,7 @@ export function startSpelling(ctx) {
     placed = [];
     clear(clue);
     if (word.img) clue.appendChild(wordPic(word, 'prompt-pic small'));
-    clue.append(h('div.prompt-zh small', word.zh), speakBtn(word, { label: '聽發音' }));
+    clue.append(h('div.prompt-zh', word.zh), speakBtn(word, { label: '聽發音' }));
     renderHead();
     renderSlots();
     renderTiles();

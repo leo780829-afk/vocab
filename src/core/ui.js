@@ -308,7 +308,7 @@ export function renderPrompt(q, { compact = false, showTitle = true } = {}) {
       break;
     case 'spell-choice':
       if (w.img) main.appendChild(wordPic(w, 'prompt-pic small'));
-      main.appendChild(h('div.prompt-zh small', w.zh));
+      main.appendChild(h('div.prompt-zh.small', w.zh));
       break;
     case 'sentence':
       main.appendChild(h('div.prompt-sentence', blankSentence(w)));

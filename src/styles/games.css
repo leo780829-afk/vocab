@@ -1108,3 +1108,13 @@ img.flash-pic { width:clamp(180px,28vh,600px); height:clamp(180px,28vh,600px); }
 .slot.wrong-key { color:#b00020; border-color:#d51635; background:#ffe3e8; }
 .spelling .prompt-zh { font-size:clamp(28px,3vh,64px); }
 .spelling .prompt-pic { width:clamp(110px,15vh,300px); height:clamp(110px,15vh,300px); }
+/* 1080p readability: spelling */
+.spelling .prompt-zh, .spelling .prompt-zh.small { font-size:clamp(44px,6vh,130px) !important; font-weight:800; }
+.spelling .prompt-pic { width:clamp(150px,20vh,420px); height:clamp(150px,20vh,420px); }
+.spelling .balloon { font-size:clamp(30px,3.6vh,80px); }
+.spelling .balloon .emo { width:clamp(44px,5.5vh,120px); height:clamp(44px,5.5vh,120px); }
+.spelling .mem-turn { font-size:clamp(26px,3.4vh,72px); }
+.spelling .mem-turn .emo, .spelling .mem-turn img { width:clamp(44px,6vh,130px); height:clamp(44px,6vh,130px); }
+.spelling .slot { width:clamp(64px,5vw,160px); height:clamp(80px,9vh,200px); font-size:clamp(44px,4vw,120px); }
+.spelling .tile { width:clamp(80px,6vw,190px); height:clamp(80px,8.5vh,190px); font-size:clamp(40px,3.4vw,110px); }
+.spelling .spell-actions .btn { font-size:clamp(24px,2.2vw,64px); }
