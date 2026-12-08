@@ -1136,3 +1136,7 @@ img.flash-pic { width:clamp(180px,28vh,600px); height:clamp(180px,28vh,600px); }
 
 /* Pictures shown straight on the page background (question prompt, flashcards, answer caption): multiply the cream paper into the page colour. */
 .prompt-pic.word-art, img.flash-pic.word-art, .answer-caption .word-art { mix-blend-mode: multiply; }
+
+/* scene + cloze questions for function words */
+.prompt-pic.scene-pic { width:clamp(220px,34vh,720px); height:clamp(220px,34vh,720px); mix-blend-mode:multiply; border-radius:9%; }
+.prompt-ring-hint { font-size:clamp(16px,1.3vw,40px); color:#8a6d1f; margin-top:.3em; }

@@ -291,6 +291,12 @@ export function renderPrompt(q, { compact = false, showTitle = true } = {}) {
   switch (q.type) {
     case 'pic-en':
       main.appendChild(wordPic(w, 'prompt-pic'));
+      if (w.ring) main.appendChild(h('div.prompt-ring-hint', '看發亮圈圈裡的'));
+      break;
+    case 'scene-cloze':
+      main.appendChild(emo('', 'prompt-pic scene-pic', w.simg));
+      main.appendChild(h('div.prompt-sentence', blankSentence(w)));
+      if (w.sz) main.appendChild(h('div.prompt-sentence-zh', w.sz));
       break;
     case 'listen-pic':
     case 'listen-en':

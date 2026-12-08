@@ -32,7 +32,9 @@ export const QTYPES = {
   'spell-choice': { name: '選出正確拼字', short: '拼字', audio: false, needs: (w) => /^[a-z]{3,}$/i.test(w.en) },
   'zh-en': { name: '中文選英文', short: '中→英', audio: false, needs: () => true },
   sentence: { name: '句子填空', short: '填空', audio: false, needs: canBlank },
+  'scene-cloze': { name: '看圖填空', short: '圖填空', audio: false, needs: (w) => !!w.simg && canBlank(w) },
 };
+const PIC_TYPES = ['pic-en', 'en-pic', 'listen-pic'];
 
 export function defaultTypesForGrade(maxGrade) {
   const t = ['pic-en', 'en-pic', 'listen-pic', 'listen-en', 'en-zh'];
@@ -43,9 +45,9 @@ export function defaultTypesForGrade(maxGrade) {
 
 /** Recommended (enabled by default) subset — keeps lower grades picture/listening based. */
 export function recommendedTypes(maxGrade) {
-  if (maxGrade <= 2) return ['pic-en', 'en-pic', 'listen-pic', 'listen-en'];
-  if (maxGrade <= 4) return ['pic-en', 'listen-pic', 'listen-en', 'en-zh', 'spell-choice'];
-  return ['listen-en', 'en-zh', 'spell-choice', 'zh-en', 'sentence'];
+  if (maxGrade <= 2) return ['pic-en', 'en-pic', 'listen-pic', 'listen-en', 'scene-cloze'];
+  if (maxGrade <= 4) return ['pic-en', 'listen-pic', 'listen-en', 'en-zh', 'spell-choice', 'scene-cloze'];
+  return ['listen-en', 'en-zh', 'spell-choice', 'zh-en', 'sentence', 'scene-cloze'];
 }
 
 /* ---------------- pools ---------------- */
@@ -271,6 +273,8 @@ export function questionSource(pool, opts = {}) {
       const word = forceWord || queue.pop();
       last = word;
       let valid = types.filter((t) => QTYPES[t].needs(word));
+      // Function words have no picture of their own; when picture questions are on, ask them as a scene + cloze instead.
+      if (!valid.some((t) => PIC_TYPES.includes(t) || t === 'scene-cloze') && types.some((t) => PIC_TYPES.includes(t)) && QTYPES['scene-cloze'].needs(word)) valid.push('scene-cloze');
       if (!valid.length) valid = fallback.filter((t) => QTYPES[t].needs(word));
       return makeQuestion(word, pick(valid), pool, opts.nOptions || 4);
     },
@@ -288,6 +292,7 @@ export function promptTitle(type) {
       'spell-choice': '哪個拼字正確？',
       'zh-en': '英文怎麼說？',
       sentence: '填入正確的單字',
+      'scene-cloze': '看圖，選出句子缺的字',
     }[type] || ''
   );
 }
