@@ -291,7 +291,7 @@ export function renderPrompt(q, { compact = false, showTitle = true } = {}) {
   switch (q.type) {
     case 'pic-en':
       main.appendChild(wordPic(w, 'prompt-pic'));
-      if (w.ring) main.appendChild(h('div.prompt-ring-hint', '看發亮圈圈裡的'));
+      if (w.ring) main.appendChild(h('div.prompt-ring-hint', '看金色框框裡的'));
       break;
     case 'scene-cloze':
       main.appendChild(emo('', 'prompt-pic scene-pic', w.simg));

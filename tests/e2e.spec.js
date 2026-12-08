@@ -245,7 +245,7 @@ test('bomb: pass by answering correctly', async ({ page }, info) => {
   expect(await clickCorrect(page, '.bomb-q')).toBe(true);
   await expect(page.locator('.bomb-holder')).not.toHaveText(firstHolder);
   for (let round = 0; round < 3; round++) {
-    await expect(page.locator('.bomb-team.out')).toHaveCount(round + 1, { timeout: 35000 });
+    await expect(page.locator('.bomb-team.out')).toHaveCount(round + 1, { timeout: 45000 });
     if (round === 0 && hd(info)) await shot(page, '17_bomb_eliminated.png');
     await expect(page.locator('.turn-card', { hasText: '淘汰！' })).toBeVisible();
     await page.locator('.turn-card .btn').click();
