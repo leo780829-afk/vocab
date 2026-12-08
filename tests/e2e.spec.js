@@ -134,6 +134,7 @@ test('mole: whack the right mole each round', async ({ page }, info) => {
   await page.getByText('準備好了').click();
   await expect(page.locator('.mole-field')).toBeVisible();
   await expect(page.locator('.mole.up').first()).toBeVisible();
+  await page.waitForTimeout(350);
   if (hd(info)) await shot(page, '15_mole.png');
   let roundResults = 0;
   for (let i = 0; i < 90 && !(await page.locator('.result').isVisible()); i++) {

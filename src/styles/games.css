@@ -1083,3 +1083,6 @@ svg.map-lines {
 .tiles { max-width:85vw; }
 .tile { width:clamp(64px,5vw,170px); height:clamp(64px,7vh,170px); font-size:clamp(32px,2.8vw,96px); }
 .slot { width:clamp(48px,4vw,140px); font-size:clamp(36px,3vw,100px); }
+.mole-body .emo { width:clamp(100px,17vh,360px); height:clamp(100px,17vh,360px); }
+.mole-sign { font-size:clamp(30px,4vh,90px); padding:.2em .7em; }
+.mole-sign .emo { width:clamp(60px,8vh,170px); height:clamp(60px,8vh,170px); }
