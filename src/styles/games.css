@@ -1086,3 +1086,4 @@ svg.map-lines {
 .mole-body .emo { width:clamp(100px,17vh,360px); height:clamp(100px,17vh,360px); }
 .mole-sign { font-size:clamp(30px,4vh,90px); padding:.2em .7em; }
 .mole-sign .emo { width:clamp(60px,8vh,170px); height:clamp(60px,8vh,170px); }
+.turn-controls { top:.5vh; bottom:auto; }
