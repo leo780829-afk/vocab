@@ -14,6 +14,7 @@ export function emojiFile(ch) {
 
 /** <img> for an emoji (bundled Twemoji SVG) with text-emoji fallback. */
 export function emo(ch, cls = '', file) {
+  if (ch === '⛶') return h('span', { class: `emo emo-text ${cls}` }, ch);
   const f = file || emojiFile(ch);
   const img = h('img', { class: `emo ${cls}`, src: `emoji/${f}.svg`, alt: ch || '', draggable: 'false', loading: 'lazy' });
   img.addEventListener(
