@@ -235,7 +235,8 @@ test('bingo: teams mark called words until a line', async ({ page }, info) => {
 });
 
 test('bomb: pass by answering correctly', async ({ page }, info) => {
-  test.setTimeout(150000);
+  // Short fuse is random 15–30 s and three fuses must burn; allow the worst case (same assertions).
+  test.setTimeout(240000);
   await gotoHome(page);
   await startMode(page, 'bomb', { bombs: 1, fuse: 'short', teamCount: 4 });
   await expect(page.locator('.bomb')).toBeVisible();
