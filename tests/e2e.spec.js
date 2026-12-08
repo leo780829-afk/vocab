@@ -78,6 +78,23 @@ test('buzzer: teams buzz & answer to completion', async ({ page }, info) => {
   await expect(page.locator('.result')).toBeVisible({ timeout: 15000 });
 });
 
+test('buzzer: five teams (all five forest characters) play to completion', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'buzzer', { rounds: 2, timer: 0, teamCount: 5 });
+  await expect(page.locator('.buzzer')).toBeVisible();
+  await expect(page.locator('.pad[data-team]')).toHaveCount(5);
+  if (hd(info)) await shot(page, '92_buzzer5.png');
+  for (let i = 0; i < 30 && !(await page.locator('.result').isVisible()); i++) {
+    if (await page.locator('.pad.ready').count()) {
+      await page.locator('.pad[data-team="4"]').click({ force: true });
+      await page.waitForTimeout(150);
+    }
+    await clickCorrect(page, '.bz-stage');
+    await page.waitForTimeout(500);
+  }
+  await expect(page.locator('.result')).toBeVisible({ timeout: 15000 });
+});
+
 test('quiz: whole-class to completion', async ({ page }, info) => {
   await gotoHome(page);
   await startMode(page, 'quiz', { rounds: 3, timer: 0 });
