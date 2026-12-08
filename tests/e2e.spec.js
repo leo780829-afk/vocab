@@ -136,6 +136,23 @@ test('quiz: contrast-pair pictures show the golden-ring hint', async ({ page }, 
   await expect(page.locator('.result')).toBeVisible({ timeout: 15000 });
 });
 
+test('sign cards: picture prompt shows the fawn sign with Chinese; blank sign when Chinese is the answer', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'quiz', { rounds: 2, timer: 0, grades: [4, 5], types: ['pic-en'], ids: ['slim', 'cheap', 'wrong'] });
+  await expect(page.locator('.buzzer')).toBeVisible();
+  const src = await page.locator('.prompt-pic').first().getAttribute('src');
+  expect(src).toMatch(/art\/words\/sign_.+\.webp$/);
+  if (hd(info)) await shot(page, '11d_sign_card.png');
+  // English -> Chinese: the sign must be blank so it does not print the answer
+  await startMode(page, 'quiz', { rounds: 2, timer: 0, grades: [1, 2, 4, 5], types: ['en-zh'], ids: ['slim', 'cheap', 'wrong'] });
+  await expect(page.locator('.buzzer')).toBeVisible();
+  const pics = page.locator('.prompt-pic');
+  if (await pics.count()) {
+    const s2 = await pics.first().getAttribute('src');
+    expect(s2).toMatch(/art\/signs\/.+\.webp$/);
+  }
+});
+
 test('tug: two halves answer to a winner', async ({ page }, info) => {
   await gotoHome(page);
   await startMode(page, 'tug', { steps: 3, time: 180 });
