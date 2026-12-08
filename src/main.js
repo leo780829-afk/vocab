@@ -65,10 +65,11 @@ import { activeClass } from './core/store.js';
 window.__test = {
   go,
   startMode(modeId, params = {}) {
-    const { grades = [3], teamCount, ...opts } = params;
+    const { grades = [3], teamCount, types: forceTypes, ids, ...opts } = params;
     const mode = MODE_BY_ID[modeId];
     const source = { type: 'bank', grades, themes: [], extended: false };
-    const pool = buildPool(source);
+    let pool = buildPool(source);
+    if (ids) pool = pool.filter((w) => ids.includes(w.id));
     const cls = activeClass();
     const teamN = teamCount || (mode.teams ? mode.teams.def : 0);
     const teams = mode.teams
@@ -78,7 +79,7 @@ window.__test = {
       : [];
     const cfgOpts = {};
     for (const o of mode.options) cfgOpts[o.key] = o.key in opts ? opts[o.key] : o.default;
-    const types = mode.usesTypes ? recommendedTypes(Math.max(...grades)) : [];
+    const types = mode.usesTypes ? forceTypes || recommendedTypes(Math.max(...grades)) : [];
     go('game', {
       cfg: { mode: modeId, source, types, teams, teamIndexes: teams.map((t, i) => (t.classWide ? -1 : i)), opts: cfgOpts, maxGrade: Math.max(...grades) },
       pool,

@@ -107,6 +107,35 @@ test('quiz: whole-class to completion', async ({ page }, info) => {
   await expect(page.locator('.result')).toBeVisible({ timeout: 15000 });
 });
 
+test('quiz: scene + cloze questions show the picture, a blank sentence, and play through', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'quiz', { rounds: 3, timer: 0, grades: [3, 4, 5], types: ['scene-cloze'], ids: ['usually', 'well', 'which', 'whose', 'abroad', 'actually', 'either', 'else'] });
+  await expect(page.locator('.buzzer')).toBeVisible();
+  await expect(page.locator('.scene-pic').first()).toBeVisible();
+  const src = await page.locator('.scene-pic').first().getAttribute('src');
+  expect(src).toMatch(/art\/words\/cloze_.+\.webp$/);
+  await expect(page.locator('.prompt-sentence').first()).toContainText('____');
+  if (hd(info)) await shot(page, '11b_scene_cloze.png');
+  for (let i = 0; i < 20 && !(await page.locator('.result').isVisible()); i++) {
+    await clickCorrect(page, '.bz-stage');
+    await page.waitForTimeout(500);
+  }
+  await expect(page.locator('.result')).toBeVisible({ timeout: 15000 });
+});
+
+test('quiz: contrast-pair pictures show the golden-ring hint', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'quiz', { rounds: 2, timer: 0, grades: [1, 2, 3], types: ['pic-en'], ids: ['big', 'small', 'tall', 'short', 'bright', 'low', 'new', 'little'] });
+  await expect(page.locator('.buzzer')).toBeVisible();
+  await expect(page.locator('.prompt-ring-hint').first()).toBeVisible();
+  if (hd(info)) await shot(page, '11c_ring_hint.png');
+  for (let i = 0; i < 20 && !(await page.locator('.result').isVisible()); i++) {
+    await clickCorrect(page, '.bz-stage');
+    await page.waitForTimeout(500);
+  }
+  await expect(page.locator('.result')).toBeVisible({ timeout: 15000 });
+});
+
 test('tug: two halves answer to a winner', async ({ page }, info) => {
   await gotoHome(page);
   await startMode(page, 'tug', { steps: 3, time: 180 });
