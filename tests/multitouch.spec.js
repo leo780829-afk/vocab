@@ -21,12 +21,16 @@ test('race: concurrent touches in two lanes both register', async ({ page }) => 
   await o1.waitFor();
   const p0 = await centerOf(o0);
   const p1 = await centerOf(o1);
-  await multiTouch(client, [p0, p1]); // one dispatch, two simultaneous touch points
+  const p2 = await centerOf(page.locator('.lane[data-team="2"] .opt[data-correct="1"]').first());
+  const p3 = await centerOf(page.locator('.lane[data-team="3"] .opt[data-correct="1"]').first());
+  await multiTouch(client, [p0, p1, p2, p3]); // four simultaneous independent touches
   await page.waitForTimeout(500);
   const c0 = await page.locator('.lane[data-team="0"] .lane-count').textContent();
   const c1 = await page.locator('.lane[data-team="1"] .lane-count').textContent();
   expect(c0.startsWith('1/')).toBeTruthy();
   expect(c1.startsWith('1/')).toBeTruthy();
+  await expect(page.locator('.lane[data-team="2"] .lane-count')).toHaveText('1/5');
+  await expect(page.locator('.lane[data-team="3"] .lane-count')).toHaveText('1/5');
 });
 
 test('tug: both halves score from a single simultaneous two-finger press', async ({ page }) => {

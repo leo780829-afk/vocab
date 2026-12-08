@@ -129,14 +129,23 @@ test('memory: match all pairs', async ({ page }, info) => {
 test('mole: whack the right mole each round', async ({ page }, info) => {
   await gotoHome(page);
   await startMode(page, 'mole', { rounds: 3, speed: 'fast', label: 'en', prompt: 'zh', timer: 0 });
+  await expect(page.locator('.turn-card h1')).toContainText('輪到');
+  if (hd(info)) await shot(page, '15_mole_turn.png');
+  await page.getByText('準備好了').click();
   await expect(page.locator('.mole-field')).toBeVisible();
   if (hd(info)) await shot(page, '15_mole.png');
   for (let i = 0; i < 60 && !(await page.locator('.result').isVisible()); i++) {
+    if (await page.getByText('回合成績', { exact: false }).count()) {
+      if (hd(info)) await shot(page, '20_turn_result.png');
+      await page.locator('.turn-card .btn').click();
+    }
+    if (await page.getByText('準備好了').count()) await page.getByText('準備好了').click();
     const up = page.locator('.mole.up[data-correct="1"]').first();
     if (await up.count()) await up.click({ force: true }).catch(() => {});
     await page.waitForTimeout(250);
   }
   await expect(page.locator('.result')).toBeVisible({ timeout: 30000 });
+  if (hd(info)) await shot(page, '21_final_ranking.png');
 });
 
 test('bingo: teams mark called words until a line', async ({ page }, info) => {
@@ -178,10 +187,12 @@ test('bomb: pass by answering correctly', async ({ page }, info) => {
 test('spelling: build words with tiles', async ({ page }, info) => {
   await gotoHome(page);
   await startMode(page, 'spelling', { rounds: 3, lives: 7, style: 'tiles', hint: 'none', grades: [3] });
+  await page.getByText('準備好了').click();
   await expect(page.locator('.spelling')).toBeVisible();
   if (hd(info)) await shot(page, '18_spelling.png');
   for (let i = 0; i < 12 && !(await page.locator('.result').isVisible()); i++) {
-    const answer = (await page.locator('.spell-stage').getAttribute('data-answer')) || '';
+    if (await page.locator('.turn-card').count()) await page.locator('.turn-card .btn').click();
+    const answer = (await page.locator('.spell-stage').getAttribute('data-answer')) || ''; 
     for (const ch of answer.toLowerCase().replace(/ /g, '')) {
       const tile = page.locator(`.tiles .tile:not(.used)`, { hasText: new RegExp(`^${ch}$`, 'i') }).first();
       if (await tile.count()) await tile.click({ force: true });

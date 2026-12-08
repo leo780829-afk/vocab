@@ -4,7 +4,7 @@ import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
 import { speak, stopSpeech } from '../core/speech.js';
 import { speakBtn, teamBadge, countdown, celebrate, burstAt } from '../core/ui.js';
-import { answerTracker, timers } from './common.js';
+import { answerTracker, timers, teamTurns } from './common.js';
 
 const ALPHA = 'abcdefghijklmnopqrstuvwxyz';
 
@@ -58,7 +58,7 @@ export function startSpelling(ctx) {
   }
 
   function newRound() {
-    if (round >= opts.rounds || lives <= 0) return end();
+    if (round >= opts.rounds || lives <= 0) return flow.roundEnd();
     round++;
     shell.setStatus(`第 ${round} / ${opts.rounds} 字`);
     busy = false;
@@ -163,7 +163,7 @@ export function startSpelling(ctx) {
     track.wrong(word);
     if (lives <= 0) {
       busy = true;
-      T.after(900, end);
+      T.after(900, () => flow.roundEnd());
     }
   }
 
@@ -174,9 +174,10 @@ export function startSpelling(ctx) {
     sfx('correct');
     burstAt(slots, teams[turn].color);
     renderHead();
-    if (!classMode) turn = (turn + 1) % teams.length;
     T.after(1200, newRound);
   }
+
+  const flow = teamTurns({ shell, teams, scores, onStart: (i) => { turn = i; round = 0; lives = opts.lives; renderLives(); newRound(); }, onSkip: () => { T.clearAll(); newRound(); }, onEnd: end });
 
   function end() {
     if (Math.max(...scores) > 0) celebrate('small');
@@ -187,8 +188,7 @@ export function startSpelling(ctx) {
     el: shell.el,
     mounted: async () => {
       renderLives();
-      await countdown(shell.body);
-      if (!destroyed) newRound();
+      if (!destroyed) flow.intro();
     },
     destroy: () => {
       destroyed = true;

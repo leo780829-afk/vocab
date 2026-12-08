@@ -1060,3 +1060,20 @@ svg.map-lines {
   height: 100%;
   pointer-events: none;
 }
+
+/* Whole-team rounds and teacher controls */
+.turn-controls { position:absolute; right:1vw; bottom:1vh; z-index:5; display:flex; gap:.5vw; }
+.turn-controls .btn { font-size:clamp(16px,1.1vw,36px); padding:.5em .8em; }
+.turn-overlay { position:absolute; inset:0; z-index:20; display:grid; place-items:center; background:rgba(12,24,55,.82); }
+.turn-card { text-align:center; background:#fff; color:#17234d; border-radius:2rem; padding:5vh 6vw; box-shadow:0 2rem 5rem #0006; }
+.turn-card h1 { font-size:clamp(48px,5vw,180px); margin:0 0 2vh; }
+.turn-card p { font-size:clamp(28px,2.3vw,80px); margin:0 0 4vh; }
+.turn-card .btn { font-size:clamp(28px,2.2vw,76px); }
+.race-grid.n2, .race-grid.n3, .race-grid.n4 { grid-template-columns:repeat(var(--lanes), minmax(0, 1fr)); grid-template-rows:1fr; }
+.race-grid.n2 { --lanes:2; } .race-grid.n3 { --lanes:3; } .race-grid.n4 { --lanes:4; }
+.lane-body { display:flex; flex-direction:column; min-height:0; }
+.lane-body .options { flex:1; display:grid; grid-template-columns:1fr; grid-auto-rows:1fr; min-height:0; }
+.lane-body .opt { min-height:0; font-size:clamp(24px,2.1vw,72px); }
+.half .options, .bomb-q .options { flex:1; min-height:0; }
+.half .opt, .bomb-q .opt { font-size:clamp(30px,3vw,105px); }
+.bomb-q { flex:1; min-height:0; display:flex; flex-direction:column; width:100%; }

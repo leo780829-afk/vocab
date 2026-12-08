@@ -62,3 +62,44 @@ export function timers() {
 export function rankTeams(teams, scores) {
   return teams.map((t, i) => ({ team: t, index: i, score: scores[i] })).sort((a, b) => b.score - a.score);
 }
+
+/** Shared teacher-controlled whole-team round flow. */
+export function teamTurns({ shell, teams, scores, onStart, onSkip, onEnd }) {
+  let index = 0;
+  let overlay;
+  const controls = document.createElement('div');
+  controls.className = 'turn-controls';
+  const button = (label, action) => {
+    const b = document.createElement('button');
+    b.className = 'btn'; b.textContent = label;
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); action(); });
+    return b;
+  };
+  const show = (title, detail, label, action) => {
+    overlay?.remove();
+    overlay = document.createElement('div'); overlay.className = 'turn-overlay';
+    const card = document.createElement('div'); card.className = 'turn-card';
+    const heading = document.createElement('h1'); heading.textContent = title;
+    const text = document.createElement('p'); text.textContent = detail;
+    const next = button(label, () => { overlay.remove(); overlay = null; action(); });
+    next.classList.add('primary', 'big'); card.append(heading, text, next); overlay.append(card); shell.body.append(overlay);
+  };
+  function intro() {
+    const t = teams[index];
+    show(`輪到 ${t.emoji} ${t.name}！`, '準備好後，開始這一隊的回合', '準備好了', () => onStart(index));
+  }
+  controls.append(button('跳過本題', () => { if (!overlay) onSkip(); }), button('暫停', () => {
+    if (!overlay) show('暫停中', '準備好後繼續', '繼續', () => {});
+  }), button('提早結束', () => { overlay?.remove(); onEnd(); }));
+  shell.body.append(controls);
+  return {
+    intro,
+    roundEnd() {
+      const t = teams[index];
+      show(`${t.emoji} ${t.name} 回合成績`, `答對 ${scores[index]} 題`, index + 1 < teams.length ? '下一隊' : '查看最終排名', () => {
+        index++;
+        if (index < teams.length) intro(); else onEnd();
+      });
+    },
+  };
+}

@@ -5,7 +5,7 @@ import { sfx } from '../core/sfx.js';
 import { speak, stopSpeech } from '../core/speech.js';
 import { speakBtn, teamBadge, countdown, burstAt, celebrate } from '../core/ui.js';
 import { pickDistractors } from '../core/words.js';
-import { answerTracker, timers } from './common.js';
+import { answerTracker, timers, teamTurns } from './common.js';
 
 const HOLES = 6;
 const SPEED = { slow: 2600, normal: 1800, fast: 1100 };
@@ -58,7 +58,7 @@ export function startMole(ctx) {
 
   function newRound() {
     T.clearAll();
-    if (round >= opts.rounds) return end();
+    if (round >= opts.rounds) return flow.roundEnd();
     round++;
     setStatus();
     solved = false;
@@ -107,7 +107,6 @@ export function startMole(ctx) {
       hp.hole.appendChild(splat);
       burstAt(hp.hole, teams[turn].color);
       renderHead();
-      if (!classMode) turn = (turn + 1) % teams.length;
       T.after(1100, () => {
         splat.remove();
         newRound();
@@ -121,6 +120,8 @@ export function startMole(ctx) {
     }
   }
 
+  const flow = teamTurns({ shell, teams, scores, onStart: (i) => { turn = i; round = 0; newRound(); }, onSkip: () => { solved = true; T.clearAll(); newRound(); }, onEnd: end });
+
   function end() {
     const best = Math.max(...scores);
     if (best > 0) celebrate('small');
@@ -130,8 +131,7 @@ export function startMole(ctx) {
   return {
     el: shell.el,
     mounted: async () => {
-      await countdown(shell.body);
-      if (!destroyed) newRound();
+      if (!destroyed) flow.intro();
     },
     destroy: () => {
       destroyed = true;

@@ -32,7 +32,7 @@ export function startRace(ctx) {
   function makeLane(team, i) {
     const src = questionSource(pool, { types: cfg.types, allowAudio: false });
     // In a 4-player layout the top row faces the far side of the board; flip it 180°.
-    const flipped = n === 4 && i < 2;
+    const flipped = false;
     const el = h(`div.lane${flipped ? '.flip' : ''}`, { style: { '--tc': team.color }, dataset: { team: i } });
     const runner = h('div.lane-runner', emo(team.emoji));
     const track_ = h('div.lane-track', runner, h('div.lane-goal', emo('🏁')));
