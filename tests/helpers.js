@@ -49,6 +49,8 @@ export async function clickCorrect(page, scope = '') {
     return true;
   } catch (error) {
     if (await isResult(page)) return false;
+    // Race: when a lane finishes, the trophy overlay covers its options; the click is then impossible, just skip it.
+    if (/not visible|intercepts pointer/i.test(String(error && error.message))) return false;
     throw error;
   }
 }
