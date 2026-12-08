@@ -51,7 +51,9 @@ test('bingo: two teams stamp their own cards at the same time', async ({ page })
   const client = await page.context().newCDPSession(page);
   const call = await page.locator('.bingo-call').getAttribute('data-call');
   const cells = page.locator(`.bc-cell[data-wid="${call}"]`);
-  expect(await cells.count()).toBeGreaterThanOrEqual(2);
+  await expect(cells).toHaveCount(2);
+  await expect(page.locator('.bingo-card').nth(0).locator(`.bc-cell[data-wid="${call}"]`)).toHaveCount(1);
+  await expect(page.locator('.bingo-card').nth(1).locator(`.bc-cell[data-wid="${call}"]`)).toHaveCount(1);
   await multiTouch(client, [await centerOf(cells.nth(0)), await centerOf(cells.nth(1))]);
   await page.waitForTimeout(300);
   await expect(cells.nth(0)).toHaveClass(/marked/);

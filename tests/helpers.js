@@ -42,11 +42,15 @@ export const isResult = (page) => page.locator('.result').isVisible().catch(() =
 export async function clickCorrect(page, scope = '') {
   const sel = `${scope} .opt[data-correct="1"]:not([disabled])`.trim();
   const loc = page.locator(sel).first();
-  if (await loc.count()) {
-    await loc.click({ timeout: 4000, force: true });
+  // The result screen may replace the option between lookup and action.
+  if (!(await loc.count())) return false;
+  try {
+    await loc.click({ timeout: 1000, force: true });
     return true;
+  } catch (error) {
+    if (await isResult(page)) return false;
+    throw error;
   }
-  return false;
 }
 
 // Multi-touch via CDP: press all points at once, then release.

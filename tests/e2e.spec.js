@@ -88,8 +88,8 @@ test('tug: two halves answer to a winner', async ({ page }, info) => {
   if (hd(info)) await shot(page, '12_tug.png');
   for (let i = 0; i < 40 && !(await page.locator('.result').isVisible()); i++) {
     await clickCorrect(page, '.half.side-0');
-    await clickCorrect(page, '.half.side-1');
-    await page.waitForTimeout(250);
+    // Let the first team pull ahead; equal correct answers cancel out.
+    await page.waitForTimeout(400);
   }
   await expect(page.locator('.result')).toBeVisible({ timeout: 20000 });
 });
@@ -100,7 +100,7 @@ test('race: split-screen players reach the goal', async ({ page }, info) => {
   await expect(page.locator('.race-grid')).toBeVisible();
   if (hd(info)) await shot(page, '13_race.png');
   for (let i = 0; i < 40 && !(await page.locator('.result').isVisible()); i++) {
-    for (let k = 0; k < 4; k++) await clickCorrect(page, `.lane[data-team="${k}"]`);
+    for (let k = 0; k < 4 && !(await page.locator('.result').isVisible()); k++) await clickCorrect(page, `.lane[data-team="${k}"]`);
     await page.waitForTimeout(250);
   }
   await expect(page.locator('.result')).toBeVisible({ timeout: 20000 });
@@ -162,10 +162,13 @@ test('bingo: teams mark called words until a line', async ({ page }, info) => {
 
 test('bomb: pass by answering correctly', async ({ page }, info) => {
   await gotoHome(page);
-  await startMode(page, 'bomb', { bombs: 2, fuse: 'long', teamCount: 4 });
+  await startMode(page, 'bomb', { bombs: 1, fuse: 'short', teamCount: 4 });
   await expect(page.locator('.bomb')).toBeVisible();
   if (hd(info)) await shot(page, '17_bomb.png');
-  for (let i = 0; i < 30 && !(await page.locator('.result').isVisible()); i++) {
+  const firstHolder = await page.locator('.bomb-holder').textContent();
+  expect(await clickCorrect(page, '.bomb-q')).toBe(true);
+  await expect(page.locator('.bomb-holder')).not.toHaveText(firstHolder);
+  for (let i = 0; i < 90 && !(await page.locator('.result').isVisible()); i++) {
     await clickCorrect(page, '.bomb-q');
     await page.waitForTimeout(400);
   }

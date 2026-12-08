@@ -31,10 +31,11 @@ export function startBingo(ctx) {
   const cardsWrap = h('div.bingo-cards', { style: { gridTemplateColumns: `repeat(${teams.length}, 1fr)` } });
   shell.body.append(h('div.bingo', top, cardsWrap, calledWrap));
 
+  const cardWords = sample(pool, perCard);
   const cards = teams.map((t, i) => makeCard(t, i));
 
   function makeCard(team, ti) {
-    const words = sample(pool, perCard);
+    const words = shuffle(cardWords);
     const grid = h('div.bc-grid', { style: { gridTemplateColumns: `repeat(${size}, 1fr)`, gridTemplateRows: `repeat(${size}, 1fr)` } });
     const cells = words.map((w, idx) => {
       const cell = h('div.bc-cell', { dataset: { idx, wid: w.id } });

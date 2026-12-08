@@ -30,12 +30,14 @@ export function startMole(ctx) {
   const shell = ctx.shell();
   const head = h('div.mole-head');
   const field = h('div.mole-field');
-  shell.body.append(h('div.mole', head, field));
+  shell.body.append(h('div.mole-game', head, field));
 
   const holeEls = Array.from({ length: HOLES }, () => {
     const mole = h('div.mole');
     const hole = h('div.mole-hole', mole);
-    return { hole, mole, word: null, up: false };
+    const hp = { hole, mole, word: null, up: false };
+    onTap(mole, () => whack(hp));
+    return hp;
   });
   field.append(...holeEls.map((x) => x.hole));
 
@@ -74,16 +76,10 @@ export function startMole(ctx) {
       hp.mole.className = 'mole';
       hp.mole.dataset.correct = hp.word.id === target.id ? '1' : '0';
       hp.up = false;
-      onTapOnce(hp);
     });
     renderHead();
     if (useListen) T.after(300, () => speak(target));
     bob();
-  }
-
-  function onTapOnce(hp) {
-    hp.mole.onpointerdown = null;
-    onTap(hp.mole, () => whack(hp));
   }
 
   function bob() {
