@@ -4,7 +4,7 @@ import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
 import { questionSource } from '../core/words.js';
 import { renderPrompt, renderOption, revealOptions, markCorrect, countdown, burstAt } from '../core/ui.js';
-import { answerTracker, timers } from './common.js';
+import { answerTracker, timers, teacherControls } from './common.js';
 
 const LOCK_MS = 1200;
 
@@ -115,6 +115,8 @@ export function startTug(ctx) {
       delay: 1600,
     });
   }
+
+  teacherControls({ shell, timer: T, onSkip: () => halves.forEach(x => x.next()), onEnd: () => finish(pos < 0 ? 0 : pos > 0 ? 1 : -1) });
 
   return {
     el: shell.el,

@@ -16,7 +16,10 @@ export function startSpelling(ctx) {
   const T = timers();
   const scores = teams.map(() => 0);
   const classMode = teams.length === 1;
-  let lives = opts.lives;
+  const difficulty = opts.difficulty || 'normal';
+  const maxLives = { easy: 7, normal: 5, hard: 3 }[difficulty];
+  const lives = teams.map(() => maxLives);
+  let placed = [];
   let turn = 0;
   let round = 0;
   let word = null;
@@ -29,6 +32,7 @@ export function startSpelling(ctx) {
   // only spellable words (letters only)
   const words = shuffle(pool.filter((w) => /^[a-z]+$/i.test(w.en) && w.en.length >= 2 && w.en.length <= 12));
   if (!words.length) words.push(...pool);
+  if (difficulty === 'hard') words.sort((a, b) => b.en.length - a.en.length || (b.g || 0) - (a.g || 0));
 
   const shell = ctx.shell();
   const balloons = h('div.balloons');
@@ -36,31 +40,34 @@ export function startSpelling(ctx) {
   const slots = h('div.spell-slots');
   const input = h('div.tiles');
   const head = h('div.mem-turn');
-  const stage = h('div.spell-stage', head, balloons, clue, slots, input);
+  const actions = h('div.spell-actions');
+  const stage = h('div.spell-stage', head, balloons, clue, slots, input, actions);
   shell.body.append(h('div.spelling', stage));
 
   function renderLives() {
     clear(balloons);
-    for (let i = 0; i < opts.lives; i++) {
-      const b = h('div.balloon', emo(i < lives ? '🎈' : '💨'));
-      if (i >= lives) b.classList.add('gone');
+    for (let i = 0; i < maxLives; i++) {
+      const b = h('div.balloon', emo(i < lives[turn] ? '🎈' : '💨'));
+      if (i >= lives[turn]) b.classList.add('gone');
       balloons.appendChild(b);
     }
   }
 
   function renderHead() {
     clear(head);
-    if (!classMode) teams.forEach((t, i) => {
+    teams.forEach((t, i) => {
       const b = teamBadge(t, scores[i]);
+      b.dataset.lives = lives[i];
+      b.append(h('span', ` 🎈${lives[i]} / ${maxLives}`));
       if (i === turn) b.classList.add('on');
       head.appendChild(b);
     });
   }
 
   function newRound() {
-    if (round >= opts.rounds || lives <= 0) return flow.roundEnd();
+    if (round >= opts.rounds || lives[turn] <= 0) return flow.roundEnd();
     round++;
-    shell.setStatus(`第 ${round} / ${opts.rounds} 字`);
+    shell.setStatus(`第 ${round} / ${opts.rounds} 字・${{ easy: '簡單', normal: '普通', hard: '困難' }[difficulty]}`);
     busy = false;
     word = words[(round - 1) % words.length];
     stage.dataset.answer = word.en;
@@ -68,14 +75,22 @@ export function startSpelling(ctx) {
     const target = word.en.toLowerCase();
     filled = 0;
     revealed = target.split('').map((ch) => (ch === ' ' ? ' ' : null));
-    if (opts.hint === 'first') revealed[0] = target[0];
+    if (difficulty === 'easy') revealed[0] = target[0];
+    placed = [];
     clear(clue);
     if (word.img) clue.appendChild(wordPic(word, 'prompt-pic small'));
     clue.append(h('div.prompt-zh small', word.zh), speakBtn(word, { label: '聽發音' }));
     renderHead();
     renderSlots();
-    if (opts.style === 'tiles') renderTiles();
-    else renderKeyboard();
+    renderTiles();
+    clear(actions);
+    const undo = h('button.btn.big', '↩ 復原');
+    const reset = h('button.btn.big', '清除');
+    const confirm = h('button.btn.primary.big', '確認');
+    onTap(undo, () => { const entry = placed.pop(); if (entry) { revealed[entry.idx] = null; entry.tile.classList.remove('used'); renderSlots(); } });
+    onTap(reset, () => { while (placed.length) { const entry = placed.pop(); revealed[entry.idx] = null; entry.tile.classList.remove('used'); } renderSlots(); });
+    onTap(confirm, submit);
+    actions.append(undo, reset, confirm);
     T.after(200, () => speak(word));
   }
 
@@ -85,6 +100,7 @@ export function startSpelling(ctx) {
     [...target].forEach((ch, i) => {
       if (ch === ' ') return slots.appendChild(h('div.slot.space'));
       const s = h('div.slot', revealed[i] ? revealed[i].toUpperCase() : '');
+      onTap(s, () => { const at = placed.findIndex(e => e.idx === i); if (at >= 0 && !busy) { placed[at].tile.classList.remove('used'); placed.splice(at, 1); revealed[i] = null; renderSlots(); } });
       if (revealed[i]) s.classList.add('filled');
       slots.appendChild(s);
     });
@@ -93,7 +109,9 @@ export function startSpelling(ctx) {
   function renderTiles() {
     clear(input);
     const target = word.en.toLowerCase().replace(/ /g, '');
-    letters = shuffle(target.split(''));
+    const needed = target.split('').filter((_, i) => !revealed[i]);
+    const extra = { easy: 0, normal: 2, hard: 4 }[difficulty];
+    letters = shuffle([...needed, ...Array.from({ length: extra }, () => pick(ALPHA.split('')))]);
     letters.forEach((ch) => {
       const t = h('button.tile', ch.toUpperCase());
       onTap(t, () => tapTile(ch, t));
@@ -108,62 +126,35 @@ export function startSpelling(ctx) {
   }
 
   function tapTile(ch, tileEl) {
-    if (busy) return;
+    if (busy || tileEl.classList.contains('used')) return;
     const idx = nextBlank();
     if (idx < 0) return;
-    const target = word.en.toLowerCase();
-    if (target[idx] === ch) {
-      revealed[idx] = ch;
-      tileEl.classList.add('used');
-      sfx('tap');
-      renderSlots();
-      if (nextBlank() < 0) return solved();
-    } else {
-      loseLife();
-      tileEl.classList.add('wrong-key');
-      T.after(500, () => tileEl.classList.remove('wrong-key', 'used'));
-    }
+    revealed[idx] = ch;
+    placed.push({ idx, tile: tileEl });
+    tileEl.classList.add('used');
+    sfx('tap');
+    renderSlots();
   }
 
-  function renderKeyboard() {
-    clear(input);
-    [...ALPHA].forEach((ch) => {
-      const t = h('button.tile', ch.toUpperCase());
-      onTap(t, () => guessLetter(ch, t));
-      input.appendChild(t);
-    });
-  }
-
-  function guessLetter(ch, tileEl) {
-    if (busy || tileEl.classList.contains('used') || tileEl.classList.contains('wrong-key')) return;
+  function submit() {
+    if (busy || nextBlank() >= 0) return;
     const target = word.en.toLowerCase();
-    if (target.includes(ch)) {
-      let any = false;
-      [...target].forEach((c, i) => {
-        if (c === ch) {
-          revealed[i] = ch;
-          any = true;
-        }
-      });
-      tileEl.classList.add('used');
-      sfx('tap');
-      renderSlots();
-      if (!revealed.some((r, i) => target[i] !== ' ' && !r)) return solved();
-    } else {
-      tileEl.classList.add('wrong-key');
-      loseLife();
-    }
+    if (revealed.join('') === target) return solved();
+    [...slots.children].forEach((slot, i) => { if (revealed[i] !== target[i]) slot.classList.add('wrong-key'); });
+    loseLife();
   }
 
   function loseLife() {
-    lives--;
+    lives[turn]--;
     sfx('wrong');
     sfx('balloon');
     renderLives();
+    renderHead();
     track.wrong(word);
-    if (lives <= 0) {
+    if (lives[turn] <= 0) {
       busy = true;
-      T.after(900, () => flow.roundEnd());
+      revealed = word.en.toLowerCase().split(''); renderSlots();
+      T.after(1600, () => flow.roundEnd());
     }
   }
 
@@ -177,7 +168,7 @@ export function startSpelling(ctx) {
     T.after(1200, newRound);
   }
 
-  const flow = teamTurns({ shell, teams, scores, timer: T, onStart: (i) => { turn = i; round = 0; lives = opts.lives; renderLives(); newRound(); }, onSkip: () => { T.clearAll(); newRound(); }, onEnd: end });
+  const flow = teamTurns({ shell, teams, scores, timer: T, onStart: (i) => { turn = i; round = 0; renderLives(); newRound(); }, onSkip: () => { T.clearAll(); newRound(); }, onEnd: end });
 
   function end() {
     if (Math.max(...scores) > 0) celebrate('small');

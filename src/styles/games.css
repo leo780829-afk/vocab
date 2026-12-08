@@ -1087,3 +1087,24 @@ svg.map-lines {
 .mole-sign { font-size:clamp(30px,4vh,90px); padding:.2em .7em; }
 .mole-sign .emo { width:clamp(60px,8vh,170px); height:clamp(60px,8vh,170px); }
 .turn-controls { top:.5vh; bottom:auto; }
+.bc-actions,.spell-actions { display:flex; justify-content:center; gap:.5rem; }
+.bc-actions .btn { flex:1; font-size:clamp(20px,1.5vw,48px); }
+.bc-grid.reshuffle { animation: shuffle-card .35s ease; }
+@keyframes shuffle-card { 50% { transform:scale(.94) rotate(1deg); opacity:.6; } }
+.bomb-team.out { opacity:.65; filter:grayscale(1); }
+.bomb-stamp { color:#b80000; border:3px solid; padding:.1em .3em; transform:rotate(-8deg); }
+.bomb-icon .emo { width:clamp(100px,14vh,300px); height:clamp(100px,14vh,300px); }
+.bomb-q .pics .opt .emo,.bomb-q .pics .opt img { width:18vh; height:18vh; max-width:100%; object-fit:contain; }
+.bc-cell { font-size:clamp(20px,1.7vw,60px); }
+.bc-cell .emo { width:clamp(45px,6vh,130px); height:clamp(45px,6vh,130px); }
+.bingo-top [hidden] { display:none; }
+.game-header .header-controls { position:static; flex:none; margin-left:.4rem; }
+.game-header .header-controls .btn { font-size:clamp(14px,.85vw,30px); padding:.35em .55em; }
+.memory-board .mem-back .emo { width:clamp(55px,7vh,150px); height:clamp(55px,7vh,150px); }
+img.flash-pic { width:clamp(180px,28vh,600px); height:clamp(180px,28vh,600px); }
+.bomb-q .prompt-pic { width:clamp(110px,17vh,360px); height:clamp(110px,17vh,360px); }
+.game-wrap[data-mode="quiz"] .options { max-width:none; width:85%; }
+.game-wrap[data-mode="quiz"] .opt-pic .opt-emo { width:clamp(110px,16vh,320px); height:clamp(110px,16vh,320px); }
+.slot.wrong-key { color:#b00020; border-color:#d51635; background:#ffe3e8; }
+.spelling .prompt-zh { font-size:clamp(28px,3vh,64px); }
+.spelling .prompt-pic { width:clamp(110px,15vh,300px); height:clamp(110px,15vh,300px); }

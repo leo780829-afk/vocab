@@ -5,7 +5,7 @@ import { sfx } from '../core/sfx.js';
 import { speak, stopSpeech } from '../core/speech.js';
 import { questionSource, QTYPES } from '../core/words.js';
 import { renderPrompt, renderOption, revealOptions, countdown, celebrate } from '../core/ui.js';
-import { answerTracker, timers } from './common.js';
+import { answerTracker, timers, teacherControls } from './common.js';
 
 const FUSE = { short: [15, 30], normal: [25, 45], long: [40, 70] };
 
@@ -18,6 +18,8 @@ export function startBomb(ctx) {
   const scores = teams.map(() => 0);
   let holder = 0;
   let bombNo = 0;
+  const eliminated = [];
+  let starter = 0;
   let q = null;
   let fuseId = 0;
   let exploded = false;
@@ -35,18 +37,19 @@ export function startBomb(ctx) {
   function renderRing() {
     clear(ring);
     teams.forEach((t, i) => {
-      const b = h('div.bomb-team', { style: { '--tc': t.color } }, emo(t.emoji), t.name, h('span.tb-score', String(scores[i])));
-      if (i === holder) b.classList.add('holding');
+      const b = h('div.bomb-team', { style: { '--tc': t.color } }, emo(t.emoji), t.name, eliminated.includes(i) ? h('strong.bomb-stamp', '淘汰') : null);
+      if (eliminated.includes(i)) b.classList.add('out');
+      else if (i === holder) b.classList.add('holding');
       ring.appendChild(b);
     });
   }
 
   function setStatus() {
-    shell.setStatus(`第 ${Math.min(bombNo, opts.bombs)} / ${opts.bombs} 顆炸彈`);
+    shell.setStatus(`第 ${bombNo} 回合・剩下 ${teams.length - eliminated.length} 隊`);
   }
 
   function startBomb() {
-    if (bombNo >= opts.bombs) return end();
+    if (eliminated.length === teams.length - 1) return end();
     bombNo++;
     setStatus();
     exploded = false;
@@ -87,15 +90,16 @@ export function startBomb(ctx) {
       sfx('correct');
       sfx('whoosh');
       [...wrap.children].forEach((c, k) => k === i && c.classList.add('right'));
-      holder = (holder + 1) % teams.length;
+      do { holder = (holder + 1) % teams.length; } while (eliminated.includes(holder));
       renderRing();
       T.after(450, nextQuestion);
     } else {
       track.wrong(q.word);
       sfx('wrong');
       btn.classList.add('wrong');
-      btn.disabled = true;
+      locked = true;
       flash(stage, 'shake', 400);
+      T.after(500, nextQuestion);
     }
   }
 
@@ -103,23 +107,38 @@ export function startBomb(ctx) {
     exploded = true;
     T.cancel(fuseId);
     sfx('boom');
-    scores[holder] = Math.max(0, scores[holder] - 1);
+    const victim = holder;
+    eliminated.push(victim);
+    scores[victim] = eliminated.length;
     const flashEl = h('div.boom-flash', '💥');
     stage.appendChild(flashEl);
-    const victim = ring.children[holder];
-    victim && victim.classList.add('out');
-    T.after(900, () => {
+    renderRing();
+    T.after(1100, () => {
       flashEl.remove();
-      holder = (holder + 1) % teams.length; // next bomb starts with the next team
-      startBomb();
+      const overlay = h('div.turn-overlay', h('div.turn-card',
+        h('h1', `${teams[victim].name} 淘汰！`),
+        h('p', `剩下 ${teams.length - eliminated.length} 隊`),
+        h('button.btn.primary.big', { onclick: () => {
+          overlay.remove();
+          if (eliminated.length === teams.length - 1) return end();
+          do { starter = (starter + 1) % teams.length; } while (eliminated.includes(starter));
+          holder = starter;
+          startBomb();
+        } }, '下一回合')));
+      shell.body.append(overlay);
     });
   }
 
   function end() {
-    const best = Math.max(...scores);
-    if (best > 0) celebrate('big');
-    ctx.finish({ scores, missed: track.missed, stats: track.stats, delay: 500 });
+    const winner = teams.findIndex((_, i) => !eliminated.includes(i));
+    T.clearAll(); exploded = true;
+    scores[winner] = teams.length;
+    celebrate('big');
+    const overlay = h('div.turn-overlay.bomb-champion', h('div.turn-card', h('h1', `🏆 冠軍 ${teams[winner].name}！`), h('p', '恭喜最後留下的隊伍！'), h('button.btn.primary.big', { onclick: () => ctx.finish({ scores, winner, missed: track.missed, stats: track.stats }) }, '查看最終排名')));
+    shell.body.append(overlay);
   }
+
+  teacherControls({ shell, timer: T, onSkip: nextQuestion, onEnd: () => { T.clearAll(); exploded = true; teams.forEach((_, i) => { if (!eliminated.includes(i)) scores[i] = teams.length; }); ctx.finish({ scores, missed: track.missed, stats: track.stats, note: '老師提早結束，存活隊伍並列。' }); } });
 
   return {
     el: shell.el,

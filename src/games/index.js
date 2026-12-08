@@ -260,16 +260,6 @@ export const MODES = [
     allowAudio: true,
     options: [
       {
-        key: 'bombs',
-        label: '炸彈數量（回合）',
-        choices: [
-          { v: 3, label: '3 顆' },
-          { v: 5, label: '5 顆' },
-          { v: 8, label: '8 顆' },
-        ],
-        default: 5,
-      },
-      {
         key: 'fuse',
         label: '引信長度',
         choices: [
@@ -294,32 +284,12 @@ export const MODES = [
     options: [
       roundsOpt(10, [5, 8, 10, 15]),
       {
-        key: 'style',
-        label: '玩法',
+        key: 'difficulty', label: '難度',
         choices: [
-          { v: 'tiles', label: '字母方塊（照順序）' },
-          { v: 'keyboard', label: '猜字母（26 個字母）' },
-        ],
-        default: 'tiles',
-      },
-      {
-        key: 'lives',
-        label: '氣球（生命）',
-        choices: [
-          { v: 3, label: '3 顆' },
-          { v: 5, label: '5 顆' },
-          { v: 7, label: '7 顆' },
-        ],
-        default: 5,
-      },
-      {
-        key: 'hint',
-        label: '提示',
-        choices: [
-          { v: 'none', label: '無' },
-          { v: 'first', label: '給第一個字母' },
-        ],
-        default: 'none',
+          { v: 'easy', label: '簡單・7 顆氣球・首字提示' },
+          { v: 'normal', label: '普通・5 顆氣球・2 個干擾字母' },
+          { v: 'hard', label: '困難・3 顆氣球・4 個干擾字母' },
+        ], default: 'normal',
       },
     ],
     start: startSpelling,

@@ -4,7 +4,7 @@ import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
 import { questionSource } from '../core/words.js';
 import { renderPrompt, renderOption, revealOptions, markCorrect, countdown, burstAt } from '../core/ui.js';
-import { answerTracker, timers } from './common.js';
+import { answerTracker, timers, teacherControls } from './common.js';
 
 const LOCK_MS = 1000;
 
@@ -119,6 +119,8 @@ export function startRace(ctx) {
       delay: 1400,
     });
   }
+
+  teacherControls({ shell, timer: T, onSkip: () => lanes.forEach(l => l.next()), onEnd: () => finish(-1) });
 
   return {
     el: shell.el,

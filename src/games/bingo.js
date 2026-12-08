@@ -4,7 +4,7 @@ import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
 import { speak, stopSpeech } from '../core/speech.js';
 import { speakBtn, countdown, celebrate, burstAt } from '../core/ui.js';
-import { answerTracker, timers } from './common.js';
+import { answerTracker, timers, teacherControls } from './common.js';
 
 // Team bingo. Each team has its own card; the app calls words aloud and teams
 // tap the matching cell on their own card (true simultaneous multi-touch).
@@ -20,6 +20,7 @@ export function startBingo(ctx) {
   let queue = [];
   let destroyed = false;
   let over = false;
+  let started = false;
 
   const cellMode = opts.cell === 'auto' ? ((ctx.cfg.maxGrade || 3) <= 2 ? 'pic' : 'en') : opts.cell;
 
@@ -27,7 +28,10 @@ export function startBingo(ctx) {
   const callWord = h('div.bingo-call');
   const calledWrap = h('div.bingo-called');
   const nextBtn = h('button.btn.primary.big', { onclick: callNext }, emo('📣'), h('span', '叫下一個'));
-  const top = h('div.bingo-top', callWord, opts.auto ? null : nextBtn);
+  const force = h('button.btn.primary.big', { onclick: begin }, '老師強制開始');
+  const top = h('div.bingo-top', callWord, opts.auto ? null : nextBtn, force);
+  nextBtn.hidden = true;
+  callWord.textContent = '各隊洗牌並準備';
   const cardsWrap = h('div.bingo-cards', { style: { gridTemplateColumns: `repeat(${teams.length}, 1fr)` } });
   shell.body.append(h('div.bingo', top, cardsWrap, calledWrap));
 
@@ -45,9 +49,21 @@ export function startBingo(ctx) {
       grid.appendChild(cell);
       return { el: cell, word: w, marked: false };
     });
-    const el = h('div.bingo-card', { style: { '--tc': team.color } }, h('div.bc-head', emo(team.emoji), team.name), grid);
+    const shuffleBtn = h('button.btn.big.bc-shuffle', '🔀 洗牌');
+    const readyBtn = h('button.btn.primary.big.bc-ready', '準備好了');
+    const el = h('div.bingo-card', { style: { '--tc': team.color } }, h('div.bc-head', emo(team.emoji), team.name), grid, h('div.bc-actions', shuffleBtn, readyBtn));
+    onTap(shuffleBtn, () => { if (started || readyBtn.disabled) return; const previous = cells.map(c => c.word); let order = shuffle(previous); if (order.every((w, j) => w.id === previous[j].id) && order.length > 1) order = [...order.slice(1), order[0]]; cells.forEach((c, j) => { c.word = order[j]; c.el.dataset.wid = order[j].id; clear(c.el); if (cellMode === 'pic' && order[j].img) c.el.appendChild(wordPic(order[j], 'bc-pic')); else c.el.appendChild(h('span', cellMode === 'zh' ? order[j].zh : order[j].en)); }); grid.classList.remove('reshuffle'); void grid.offsetWidth; grid.classList.add('reshuffle'); });
+    onTap(readyBtn, () => { readyBtn.disabled = true; readyBtn.textContent = '已準備'; if (cards.every(c => c.readyBtn.disabled)) begin(); });
     cardsWrap.appendChild(el);
-    return { team, el, cells, lines: 0 };
+    return { team, el, cells, readyBtn, lines: 0 };
+  }
+
+  function begin() {
+    if (started) return;
+    started = true; force.remove(); nextBtn.hidden = false;
+    cards.forEach(c => c.el.querySelector('.bc-actions').remove());
+    callNext();
+    if (opts.auto) T.every(opts.auto * 1000, callNext);
   }
 
   function renderCalled() {
@@ -56,7 +72,7 @@ export function startBingo(ctx) {
   }
 
   function callNext() {
-    if (over) return;
+    if (over || !started) return;
     if (!queue.length) {
       const all = new Map();
       cards.forEach((c) => c.cells.forEach((cell) => all.set(cell.word.id, cell.word)));
@@ -74,7 +90,7 @@ export function startBingo(ctx) {
   }
 
   function mark(ti, idx) {
-    if (over) return;
+    if (over || !started) return;
     const card = cards[ti];
     const cell = card.cells[idx];
     if (cell.marked) return;
@@ -129,13 +145,12 @@ export function startBingo(ctx) {
     });
   }
 
+  teacherControls({ shell, timer: T, onSkip: callNext, onEnd: () => end(-1) });
+
   return {
     el: shell.el,
     mounted: async () => {
-      await countdown(shell.body);
-      if (destroyed) return;
-      callNext();
-      if (opts.auto) T.every(opts.auto * 1000, callNext);
+      // Each team chooses its layout before the first call.
     },
     destroy: () => {
       destroyed = true;

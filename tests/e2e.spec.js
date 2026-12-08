@@ -158,6 +158,10 @@ test('bingo: teams mark called words until a line', async ({ page }, info) => {
   await gotoHome(page);
   await startMode(page, 'bingo', { size: 3, lines: 1, auto: 0, cell: 'en', teamCount: 2 });
   await expect(page.locator('.bingo-cards')).toBeVisible();
+  if (hd(info)) await shot(page, '16_bingo_shuffle.png');
+  await page.locator('.bc-shuffle').nth(0).click();
+  await page.locator('.bc-ready').nth(0).click();
+  await page.locator('.bc-ready').nth(1).click();
   if (hd(info)) await shot(page, '16_bingo.png');
   for (let i = 0; i < 30 && !(await page.locator('.result').isVisible()); i++) {
     const call = await page.locator('.bingo-call').getAttribute('data-call');
@@ -176,6 +180,7 @@ test('bingo: teams mark called words until a line', async ({ page }, info) => {
 });
 
 test('bomb: pass by answering correctly', async ({ page }, info) => {
+  test.setTimeout(150000);
   await gotoHome(page);
   await startMode(page, 'bomb', { bombs: 1, fuse: 'short', teamCount: 4 });
   await expect(page.locator('.bomb')).toBeVisible();
@@ -183,11 +188,15 @@ test('bomb: pass by answering correctly', async ({ page }, info) => {
   const firstHolder = await page.locator('.bomb-holder').textContent();
   expect(await clickCorrect(page, '.bomb-q')).toBe(true);
   await expect(page.locator('.bomb-holder')).not.toHaveText(firstHolder);
-  for (let i = 0; i < 90 && !(await page.locator('.result').isVisible()); i++) {
-    await clickCorrect(page, '.bomb-q');
-    await page.waitForTimeout(400);
+  for (let round = 0; round < 3; round++) {
+    await expect(page.locator('.bomb-team.out')).toHaveCount(round + 1, { timeout: 35000 });
+    if (round === 0 && hd(info)) await shot(page, '17_bomb_eliminated.png');
+    await expect(page.locator('.turn-card', { hasText: '淘汰！' })).toBeVisible();
+    await page.locator('.turn-card .btn').click();
   }
-  await expect(page.locator('.result')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('.bomb-champion')).toHaveCount(1);
+  await page.locator('.bomb-champion .btn').click();
+  await expect(page.locator('.result')).toBeVisible();
 });
 
 test('spelling: build words with tiles', async ({ page }, info) => {
@@ -196,6 +205,20 @@ test('spelling: build words with tiles', async ({ page }, info) => {
   await page.getByText('準備好了').click();
   await expect(page.locator('.spelling')).toBeVisible();
   if (hd(info)) await shot(page, '18_spelling.png');
+  const beforeLives = await page.locator('.mem-turn').textContent();
+  const answer0 = await page.locator('.spell-stage').getAttribute('data-answer');
+  for (let i = 0; i < answer0.length; i++) { const tile = page.locator('.tiles .tile:not(.used)').last(); if (await tile.count()) await tile.click(); }
+  expect(await page.locator('.mem-turn').textContent()).toBe(beforeLives);
+  await page.getByText('清除', { exact: true }).click();
+  // Deliberately fill the first position with a different letter, then submit.
+  const wrong = page.locator('.tiles .tile').filter({ hasNotText: new RegExp(`^${answer0[0]}$`, 'i') }).first();
+  await wrong.click();
+  for (let i = 1; i < answer0.length; i++) await page.locator('.tiles .tile:not(.used)').first().click();
+  expect(await page.locator('.mem-turn').textContent()).toBe(beforeLives);
+  await page.getByText('確認', { exact: true }).click();
+  await expect(page.locator('.mem-turn [data-lives]').nth(0)).toHaveAttribute('data-lives', '4');
+  await expect(page.locator('.mem-turn [data-lives]').nth(1)).toHaveAttribute('data-lives', '5');
+  await page.getByText('清除', { exact: true }).click();
   for (let i = 0; i < 20 && !(await page.locator('.result').isVisible()); i++) {
     if (await page.locator('.turn-card').count()) await page.locator('.turn-card .btn').click();
     const answer = (await page.locator('.spell-stage').getAttribute('data-answer')) || ''; 
@@ -204,6 +227,7 @@ test('spelling: build words with tiles', async ({ page }, info) => {
       if (await tile.count()) await tile.click({ force: true });
       await page.waitForTimeout(80);
     }
+    if (await page.locator('.spell-actions .primary').count()) await page.locator('.spell-actions .primary').click({ force: true });
     await page.waitForTimeout(1400);
   }
   await expect(page.locator('.result')).toBeVisible({ timeout: 20000 });

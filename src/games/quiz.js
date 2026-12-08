@@ -4,7 +4,7 @@ import { speak, stopSpeech } from '../core/speech.js';
 import { questionSource, QTYPES } from '../core/words.js';
 import { renderPrompt, renderOption, revealOptions, markCorrect, answerCaption, timerBar, countdown, celebrate } from '../core/ui.js';
 import { onTap } from '../core/touch.js';
-import { answerTracker, timers } from './common.js';
+import { answerTracker, timers, teacherControls } from './common.js';
 
 // Whole-class quick quiz. Also the review-round mode (source = wrong words).
 export function startQuiz(ctx) {
@@ -80,9 +80,13 @@ export function startQuiz(ctx) {
   }
 
   function end() {
+    T.clearAll();
+    qTimer.stop();
     if (right >= opts.rounds * 0.6) celebrate(right === opts.rounds ? 'big' : 'small');
     ctx.finish({ scores: [], stats: track.stats, missed: track.missed, note: `答對 ${right} / ${opts.rounds} 題`, delay: 400 });
   }
+
+  teacherControls({ shell, timer: T, onSkip: next, onEnd: end, onPause: () => qTimer.pause(), onResume: () => { if (!answered) qTimer.resume(); } });
 
   return {
     el: shell.el,

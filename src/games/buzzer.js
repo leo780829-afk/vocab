@@ -5,7 +5,7 @@ import { sfx } from '../core/sfx.js';
 import { speak, stopSpeech } from '../core/speech.js';
 import { questionSource, QTYPES } from '../core/words.js';
 import { renderPrompt, renderOption, revealOptions, markCorrect, answerCaption, timerBar, burstAt, countdown } from '../core/ui.js';
-import { answerTracker, timers } from './common.js';
+import { answerTracker, timers, teacherControls } from './common.js';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 const ANSWER_SECONDS = 10;
@@ -26,7 +26,7 @@ export function startBuzzer(ctx) {
   let paused = false;
   let destroyed = false;
 
-  const shell = ctx.shell({ onPause: () => togglePause() });
+  const shell = ctx.shell();
   const qTimer = timerBar();
   const stage = h('section.bz-stage');
   const msg = h('div.bz-msg');
@@ -205,24 +205,15 @@ export function startBuzzer(ctx) {
     T.after(2600, nextQuestion);
   }
 
-  let pauseOv = null;
-  function togglePause() {
-    paused = !paused;
-    if (paused) {
-      qTimer.pause();
-      pauseOv = h('div.pause-overlay', h('div.pause-box', h('h2', '暫停中'), h('button.btn.primary.big', { onclick: togglePause }, '▶ 繼續')));
-      shell.el.appendChild(pauseOv);
-    } else {
-      pauseOv && pauseOv.remove();
-      if (state === 'open') qTimer.resume();
-    }
-  }
-
   function end() {
+    T.clearAll();
+    qTimer.stop();
     state = 'done';
     qTimer.stop();
     ctx.finish({ scores, missed: track.missed, stats: track.stats, delay: 300 });
   }
+
+  teacherControls({ shell, timer: T, onSkip: nextQuestion, onEnd: end, onPause: () => { paused = true; qTimer.pause(); }, onResume: () => { paused = false; if (state === 'open') qTimer.resume(); } });
 
   return {
     el: shell.el,

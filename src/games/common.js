@@ -97,3 +97,28 @@ export function teamTurns({ shell, teams, scores, onStart, onSkip, onEnd, timer 
     },
   };
 }
+
+/** Shared controls for games that do not use the team-round flow. */
+export function teacherControls({ shell, timer, onSkip, onEnd, onPause = () => {}, onResume = () => {} }) {
+  const controls = document.createElement('div');
+  controls.className = 'turn-controls';
+  const add = (label, action) => {
+    const button = document.createElement('button');
+    button.className = 'btn'; button.textContent = label;
+    button.addEventListener('pointerdown', e => { e.preventDefault(); action(); });
+    controls.append(button);
+  };
+  if (onSkip) add('跳過這題', onSkip);
+  add('暫停', () => {
+    timer.pause(); onPause();
+    const overlay = document.createElement('div'); overlay.className = 'turn-overlay';
+    const card = document.createElement('div'); card.className = 'turn-card';
+    const title = document.createElement('h1'); title.textContent = '暫停中';
+    const resume = document.createElement('button'); resume.className = 'btn primary big'; resume.textContent = '繼續';
+    resume.addEventListener('pointerdown', e => { e.preventDefault(); overlay.remove(); timer.resume(); onResume(); });
+    card.append(title, resume); overlay.append(card); shell.body.append(overlay);
+  });
+  add('提早結束', onEnd);
+  controls.classList.add('header-controls');
+  shell.header.append(controls);
+}

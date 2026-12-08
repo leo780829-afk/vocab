@@ -4,7 +4,7 @@ import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
 import { speak, stopSpeech } from '../core/speech.js';
 import { teamBadge, countdown, burstAt, celebrate } from '../core/ui.js';
-import { answerTracker, timers } from './common.js';
+import { answerTracker, timers, teacherControls } from './common.js';
 
 // Memory match. Each word becomes two cards (an English card + a picture/Chinese
 // card) sharing a key. Teams take turns; a match keeps the turn.
@@ -118,6 +118,8 @@ export function startMemory(ctx) {
     celebrate('big');
     ctx.finish({ scores, missed: track.missed, stats: track.stats, delay: 1200 });
   }
+
+  teacherControls({ shell, timer: T, onSkip: null, onEnd: win });
 
   return {
     el: shell.el,

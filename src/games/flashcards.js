@@ -30,7 +30,7 @@ export function startFlashcards(ctx) {
     const showEn = flipped || front === 'en';
     const showZh = flipped || front === 'zh';
     if (showPic) card.appendChild(wordPic(w, 'flash-pic'));
-    else if (front === 'pic') card.appendChild(h('div.flash-pic', emo('🔤')));
+    else if (front === 'pic') card.appendChild(h('div.flash-en', w.en));
     if (showEn) card.appendChild(h('div.flash-en', w.en));
     if (flipped && w.pos) card.appendChild(h('div.flash-pos', (w.pos.split('/').map((p) => POS_ZH[p] || p).join('・'))));
     if (showZh) card.appendChild(h('div.flash-zh', w.zh));
