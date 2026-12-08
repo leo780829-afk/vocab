@@ -1142,10 +1142,11 @@ img.flash-pic { width:clamp(180px,28vh,600px); height:clamp(180px,28vh,600px); }
 .prompt-ring-hint { font-size:clamp(16px,1.3vw,40px); color:#8a6d1f; margin-top:.3em; }
 
 /* Picture prompts: bigger (Leo: 字是主角). Sign cards get extra room. */
-.prompt-pic { width: clamp(220px, 30vh, 680px); height: clamp(220px, 30vh, 680px); }
+.prompt-pic { width: clamp(240px, 34vh, 760px); height: clamp(240px, 34vh, 760px); }
 .prompt.compact .prompt-pic { width: clamp(150px, 20vh, 460px); height: clamp(150px, 20vh, 460px); }
-.prompt-pic.small { width: clamp(150px, 18vh, 420px); height: clamp(150px, 18vh, 420px); }
+.prompt-pic.small { width: clamp(150px, 22vh, 500px); height: clamp(150px, 22vh, 500px); }
 .prompt-pic[src*="/sign_"], .prompt-pic[src*="signs/"] { width: clamp(260px, 36vh, 800px); height: clamp(260px, 36vh, 800px); }
 .prompt.compact .prompt-pic[src*="/sign_"], .prompt.compact .prompt-pic[src*="signs/"] { width: clamp(170px, 24vh, 540px); height: clamp(170px, 24vh, 540px); }
 .bomb-q .prompt-pic { width: clamp(180px, 26vh, 560px); height: clamp(180px, 26vh, 560px); }
 .spelling .prompt-pic { width: clamp(200px, 28vh, 600px); height: clamp(200px, 28vh, 600px); }
+img.flash-pic { width: clamp(180px, 34vh, 760px); height: clamp(180px, 34vh, 760px); }
