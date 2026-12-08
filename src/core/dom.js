@@ -15,7 +15,7 @@ export function h(tag, props, ...children) {
   for (const [k, v] of Object.entries(props)) {
     if (v == null || v === false) continue;
     if (k === 'class' || k === 'className') el.className += (el.className ? ' ' : '') + v;
-    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k === 'style' && typeof v === 'object') for (const [sk, sv] of Object.entries(v)) { if (sk.startsWith('--')) el.style.setProperty(sk, sv); else el.style[sk] = sv; }
     else if (k === 'dataset') Object.assign(el.dataset, v);
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
     else if (k === 'html') el.innerHTML = v;
@@ -75,4 +75,12 @@ export function flash(el, cls, ms = 600) {
   void el.offsetWidth;
   el.classList.add(cls);
   setTimeout(() => el.classList.remove(cls), ms);
+}
+
+// Make Element.append/prepend ignore null/undefined/false instead of rendering the text "null".
+for (const m of ['append', 'prepend']) {
+  const orig = Element.prototype[m];
+  Element.prototype[m] = function (...nodes) {
+    return orig.apply(this, nodes.filter((n) => n != null && n !== false));
+  };
 }
