@@ -1133,3 +1133,6 @@ img.flash-pic { width:clamp(180px,28vh,600px); height:clamp(180px,28vh,600px); }
 .bc-cell:not(.marked):has(.word-art),
 .wb-card:has(.word-art) { background-color: #fdf6ed; }
 .answer-caption .word-art { border-radius: 14%; }
+
+/* Pictures shown straight on the page background (question prompt, flashcards, answer caption): multiply the cream paper into the page colour. */
+.prompt-pic.word-art, img.flash-pic.word-art, .answer-caption .word-art { mix-blend-mode: multiply; }
