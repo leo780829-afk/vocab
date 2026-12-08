@@ -91,7 +91,7 @@ export function startRace(ctx) {
     timeLeft--;
     const m = Math.floor(timeLeft / 60);
     const s = String(timeLeft % 60).padStart(2, '0');
-    shell.setStatus(`⏱ ${m}:${s}　🏁 ${target} 題`);
+    shell.setStatus(h('span', emo('⏱'), ` ${m}:${s}　`, emo('🏁'), ` ${target} 題`));
     if (timeLeft <= 10 && timeLeft > 0) sfx('tick');
     if (timeLeft <= 0) finish(-1);
   }
@@ -125,7 +125,7 @@ export function startRace(ctx) {
   return {
     el: shell.el,
     mounted: async () => {
-      shell.setStatus(`🏁 ${target} 題`);
+      shell.setStatus(h('span', emo('🏁'), ` ${target} 題`));
       await countdown(shell.body);
       if (destroyed) return;
       running = true;

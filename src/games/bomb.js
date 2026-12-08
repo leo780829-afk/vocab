@@ -134,7 +134,7 @@ export function startBomb(ctx) {
     T.clearAll(); exploded = true;
     scores[winner] = teams.length;
     celebrate('big');
-    const overlay = h('div.turn-overlay.bomb-champion', h('div.turn-card', h('h1', `🏆 冠軍 ${teams[winner].name}！`), h('p', '恭喜最後留下的隊伍！'), h('button.btn.primary.big', { onclick: () => ctx.finish({ scores, winner, missed: track.missed, stats: track.stats }) }, '查看最終排名')));
+    const overlay = h('div.turn-overlay.bomb-champion', h('div.turn-card', h('h1', emo('🏆'), ` 冠軍 ${teams[winner].name}！`), h('p', '恭喜最後留下的隊伍！'), h('button.btn.primary.big', { onclick: () => ctx.finish({ scores, winner, missed: track.missed, stats: track.stats }) }, '查看最終排名')));
     shell.body.append(overlay);
   }
 

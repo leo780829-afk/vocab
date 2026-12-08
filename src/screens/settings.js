@@ -59,7 +59,7 @@ export function renderSettings() {
     row('正常語速', null, slider('rateNormal', 0.5, 1.2, 0.05, (v) => v.toFixed(2))),
     row('慢速', '低年級或聽寫時使用', slider('rateSlow', 0.4, 1.0, 0.05, (v) => v.toFixed(2))),
     row('系統語音', '僅在使用 Web Speech 時有效', voiceSel),
-    row('試聽', null, h('button.btn.small', { onclick: () => speak(BANK.find((w) => w.en === 'apple') || BANK[0]) }, '🔊 播放 apple')),
+    row('試聽', null, h('button.btn.small', { onclick: () => speak(BANK.find((w) => w.en === 'apple') || BANK[0]) }, emo('🔊'), h('span', ' 播放 apple'))),
   );
 
   // offline audio

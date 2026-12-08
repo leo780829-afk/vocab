@@ -99,7 +99,7 @@ export function startBuzzer(ctx) {
 
   function judgePanel() {
     const reveal = h('div.judge-answer.hidden', answerCaption(q.word));
-    const show = h('button.btn.small', { onclick: () => reveal.classList.toggle('hidden') }, '👀 老師看答案');
+    const show = h('button.btn.small', { onclick: () => reveal.classList.toggle('hidden') }, emo('👀'), h('span', ' 老師看答案'));
     const yes = h('button.judge-btn.yes', emo('✅'), '答對');
     const no = h('button.judge-btn.no', emo('❌'), '答錯');
     onTap(yes, () => state === 'answering' && resolveAnswer(true));

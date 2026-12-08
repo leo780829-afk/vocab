@@ -35,7 +35,7 @@ export const MODES = [
     icon: '🔔',
     color: '#FF5A5F',
     desc: '各隊搶按自己的大按鈕，先答對的隊伍得分！',
-    teams: { min: 2, max: 4, def: 3 },
+    teams: { min: 2, max: 5, def: 3 },
     usesTypes: true,
     allowAudio: true,
     options: [
@@ -160,7 +160,7 @@ export const MODES = [
     icon: '🔨',
     color: '#A0522D',
     desc: '每隊輪流完成相同題數，打中正確的地鼠！',
-    teams: { min: 1, max: 2, def: 2 },
+    teams: { min: 1, max: 5, def: 2 },
     usesTypes: false,
     options: [
       roundsOpt(10),
@@ -202,7 +202,7 @@ export const MODES = [
     icon: '🎱',
     color: '#22B573',
     desc: '每隊一張賓果卡，聽到單字就蓋章，先連線的贏！',
-    teams: { min: 2, max: 4, def: 2 },
+    teams: { min: 2, max: 5, def: 2 },
     usesTypes: false,
     options: [
       {
@@ -255,7 +255,7 @@ export const MODES = [
     icon: '💣',
     color: '#E63946',
     desc: '答對才能把炸彈傳給下一隊，別讓它在你手上爆炸！',
-    teams: { min: 2, max: 4, def: 4 },
+    teams: { min: 2, max: 5, def: 4 },
     usesTypes: true,
     allowAudio: true,
     options: [
@@ -278,7 +278,7 @@ export const MODES = [
     icon: '🔤',
     color: '#00A6A6',
     desc: '各隊輪流拼字，每隊重新獲得氣球！（建議三年級以上）',
-    teams: { min: 1, max: 4, def: 2 },
+    teams: { min: 1, max: 5, def: 2 },
     usesTypes: false,
     minGradeHint: 3,
     options: [

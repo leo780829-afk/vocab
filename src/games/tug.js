@@ -90,7 +90,7 @@ export function startTug(ctx) {
     timeLeft--;
     const m = Math.floor(timeLeft / 60);
     const s = String(timeLeft % 60).padStart(2, '0');
-    shell.setStatus(`⏱ ${m}:${s}`);
+    shell.setStatus(h('span', emo('⏱'), ` ${m}:${s}`));
     if (timeLeft <= 10 && timeLeft > 0) sfx('tick');
     if (timeLeft <= 0) finish(pos < 0 ? 0 : pos > 0 ? 1 : -1);
   }
@@ -121,7 +121,7 @@ export function startTug(ctx) {
   return {
     el: shell.el,
     mounted: async () => {
-      shell.setStatus(`⏱ ${Math.floor(timeLeft / 60)}:${String(timeLeft % 60).padStart(2, '0')}`);
+      shell.setStatus(h('span', emo('⏱'), ` ${Math.floor(timeLeft / 60)}:${String(timeLeft % 60).padStart(2, '0')}`));
       await countdown(shell.body);
       if (destroyed) return;
       running = true;

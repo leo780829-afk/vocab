@@ -1,4 +1,5 @@
 import { h, clear } from '../core/dom.js';
+import { emo } from '../core/emoji.js';
 import { sfx } from '../core/sfx.js';
 import { speak, stopSpeech } from '../core/speech.js';
 import { questionSource, QTYPES } from '../core/words.js';
@@ -26,7 +27,7 @@ export function startQuiz(ctx) {
   let optButtons = [];
 
   function setStatus() {
-    shell.setStatus(`第 ${Math.min(round, opts.rounds)} / ${opts.rounds} 題　✅ ${right}`);
+    shell.setStatus(h('span', `第 ${Math.min(round, opts.rounds)} / ${opts.rounds} 題　`, emo('✅'), ` ${right}`));
   }
 
   function next() {

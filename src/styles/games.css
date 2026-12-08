@@ -1118,3 +1118,18 @@ img.flash-pic { width:clamp(180px,28vh,600px); height:clamp(180px,28vh,600px); }
 .spelling .slot { width:clamp(64px,5vw,160px); height:clamp(80px,9vh,200px); font-size:clamp(44px,4vw,120px); }
 .spelling .tile { width:clamp(80px,6vw,190px); height:clamp(80px,8.5vh,190px); font-size:clamp(40px,3.4vw,110px); }
 .spelling .spell-actions .btn { font-size:clamp(24px,2.2vw,64px); }
+
+/* ---------------- word-picture paper square ----------------
+   The original word illustrations (public/art/words/*.webp) sit on a faint cream
+   "paper" (~#fdf6ed). On the white option cards that paper shows as a visible
+   square. Round the picture corners and tint the host tiles with the same cream
+   so the edge disappears; revealed/marked states keep their own colour. */
+.word-art { border-radius: 9%; }
+/* Picture option cards are tinted uniformly (not only the word-art ones) so a
+   question mixing original art with a Twemoji picture keeps one consistent card
+   colour instead of alternating white/cream. */
+.opt-pic:not(.right):not(.wrong):not(.dim),
+.mem-card:not(.done):not(.miss) .mem-front:has(.word-art),
+.bc-cell:not(.marked):has(.word-art),
+.wb-card:has(.word-art) { background-color: #fdf6ed; }
+.answer-caption .word-art { border-radius: 14%; }

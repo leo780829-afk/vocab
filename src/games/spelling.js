@@ -58,7 +58,7 @@ export function startSpelling(ctx) {
     teams.forEach((t, i) => {
       const b = teamBadge(t, scores[i]);
       b.dataset.lives = lives[i];
-      b.append(h('span', ` 🎈${lives[i]} / ${maxLives}`));
+      b.append(emo('🎈'), h('span', ` ${lives[i]} / ${maxLives}`));
       if (i === turn) b.classList.add('on');
       head.appendChild(b);
     });

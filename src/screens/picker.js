@@ -27,7 +27,7 @@ export function renderPicker() {
   function renderTabs() {
     clear(tabs);
     const chip = (id, label) => h(`button.chip${mode === id ? '.on' : ''}`, { style: { '--mc': '#EC4899' }, onclick: () => setMode(id) }, label);
-    tabs.append(chip('student', '🧒 抽學生'), chip('team', '🚩 抽隊伍'), chip('group', '👥 隨機分組'));
+    tabs.append(chip('student', [emo('🧒'), ' 抽學生']), chip('team', [emo('🚩'), ' 抽隊伍']), chip('group', [emo('👥'), ' 隨機分組']));
   }
 
   function spin() {

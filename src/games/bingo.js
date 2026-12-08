@@ -49,7 +49,7 @@ export function startBingo(ctx) {
       grid.appendChild(cell);
       return { el: cell, word: w, marked: false };
     });
-    const shuffleBtn = h('button.btn.big.bc-shuffle', '🔀 洗牌');
+    const shuffleBtn = h('button.btn.big.bc-shuffle', emo('🔀'), h('span', ' 洗牌'));
     const readyBtn = h('button.btn.primary.big.bc-ready', '準備好了');
     const el = h('div.bingo-card', { style: { '--tc': team.color } }, h('div.bc-head', emo(team.emoji), team.name), grid, h('div.bc-actions', shuffleBtn, readyBtn));
     onTap(shuffleBtn, () => { if (started || readyBtn.disabled) return; const previous = cells.map(c => c.word); let order = shuffle(previous); if (order.every((w, j) => w.id === previous[j].id) && order.length > 1) order = [...order.slice(1), order[0]]; cells.forEach((c, j) => { c.word = order[j]; c.el.dataset.wid = order[j].id; clear(c.el); if (cellMode === 'pic' && order[j].img) c.el.appendChild(wordPic(order[j], 'bc-pic')); else c.el.appendChild(h('span', cellMode === 'zh' ? order[j].zh : order[j].en)); }); grid.classList.remove('reshuffle'); void grid.offsetWidth; grid.classList.add('reshuffle'); });

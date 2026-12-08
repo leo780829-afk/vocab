@@ -33,7 +33,7 @@ export function renderClasses() {
         st.classes.map((x) => h('option', { value: x.id, selected: x.id === c.id }, `${x.name}（${GRADE_NAMES[x.grade] || ''}）`)),
       ),
       h('button.btn.small', { onclick: () => editClass(null) }, emo('➕'), h('span', '新班級')),
-      h('button.btn.small', { onclick: () => editClass(c) }, '✏️ 改名／年級'),
+      h('button.btn.small', { onclick: () => editClass(c) }, emo('✏️'), h('span', ' 改名／年級')),
       st.classes.length > 1 ? h('button.btn.small.danger', { onclick: () => removeCls(c) }, '刪除班級') : null,
     );
 

@@ -1,4 +1,5 @@
 import { recordAnswer } from '../core/store.js';
+import { emo } from '../core/emoji.js';
 
 /** Collects answers for the result screen and the class's wrong-word review list. */
 export function answerTracker() {
@@ -69,11 +70,13 @@ export function teamTurns({ shell, teams, scores, onStart, onSkip, onEnd, timer 
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); action(); });
     return b;
   };
-  const show = (title, detail, label, action) => {
+  const show = (title, detail, label, action, icon) => {
     overlay?.remove();
     overlay = document.createElement('div'); overlay.className = 'turn-overlay';
     const card = document.createElement('div'); card.className = 'turn-card';
-    const heading = document.createElement('h1'); heading.textContent = title;
+    const heading = document.createElement('h1');
+    if (icon) heading.append(emo(icon), ' ');
+    heading.append(title);
     const text = document.createElement('p'); text.textContent = detail;
     const next = button(label, () => { overlay.remove(); overlay = null; action(); });
     next.classList.add('primary', 'big'); card.append(heading, text, next); overlay.append(card); shell.body.append(overlay);
@@ -90,10 +93,10 @@ export function teamTurns({ shell, teams, scores, onStart, onSkip, onEnd, timer 
     intro,
     roundEnd() {
       const t = teams[index];
-      show(`${t.emoji} ${t.name} 回合成績`, `答對 ${scores[index]} 題`, index + 1 < teams.length ? '下一隊' : '查看最終排名', () => {
+      show(`${t.name} 回合成績`, `答對 ${scores[index]} 題`, index + 1 < teams.length ? '下一隊' : '查看最終排名', () => {
         index++;
         if (index < teams.length) intro(); else onEnd();
-      });
+      }, t.emoji);
     },
   };
 }
