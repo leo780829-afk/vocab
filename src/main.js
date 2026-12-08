@@ -1,0 +1,87 @@
+import '@fontsource/nunito/latin-400.css';
+import '@fontsource/nunito/latin-700.css';
+import '@fontsource/nunito/latin-800.css';
+import '@fontsource/fredoka/latin-500.css';
+import '@fontsource/fredoka/latin-600.css';
+import '@fontsource/fredoka/latin-700.css';
+import './styles/base.css';
+import './styles/screens.css';
+import './styles/games.css';
+
+import { installGlobalTouchGuards } from './core/touch.js';
+import { unlockAudio } from './core/sfx.js';
+import { settings } from './core/store.js';
+import { toast } from './core/ui.js';
+import { BANK } from './core/words.js';
+import { canCacheAudio, prefetchAudio } from './core/speech.js';
+import { initRouter, go } from './router.js';
+
+installGlobalTouchGuards();
+
+function applyUiSettings() {
+  const s = settings();
+  document.documentElement.style.setProperty('--ui-scale', String(s.uiScale || 1));
+  document.documentElement.classList.toggle('reduce-motion', !!s.reduceMotion);
+}
+applyUiSettings();
+document.addEventListener('settings-changed', applyUiSettings);
+
+const unlockOnce = () => {
+  unlockAudio();
+  window.removeEventListener('pointerdown', unlockOnce, true);
+};
+window.addEventListener('pointerdown', unlockOnce, true);
+
+document.addEventListener('speech-unavailable', () => {
+  toast('這台裝置目前無法播放英文發音，請看螢幕上的單字或到「設定」檢查語音。', 4000);
+});
+
+initRouter(document.getElementById('app'));
+go('home', {}, { replace: true });
+
+// PWA: offline support when served over http(s). (Opened from file:// it still runs, just without caching.)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then(() => navigator.serviceWorker.ready)
+      .then(() => {
+        if (canCacheAudio() && settings().autoPrefetchAudio) {
+          const idle = window.requestIdleCallback || ((f) => setTimeout(f, 3000));
+          idle(() => prefetchAudio(BANK));
+        }
+      })
+      .catch((e) => console.warn('Service worker 註冊失敗', e));
+  });
+}
+
+window.__vocabApp = { go, BANK };
+
+// Test harness: lets the e2e suite launch any mode with deterministic settings
+// without clicking through the setup screen. No effect on normal use.
+import { MODE_BY_ID } from './games/index.js';
+import { buildPool, recommendedTypes } from './core/words.js';
+import { activeClass } from './core/store.js';
+window.__test = {
+  go,
+  startMode(modeId, params = {}) {
+    const { grades = [3], teamCount, ...opts } = params;
+    const mode = MODE_BY_ID[modeId];
+    const source = { type: 'bank', grades, themes: [], extended: false };
+    const pool = buildPool(source);
+    const cls = activeClass();
+    const teamN = teamCount || (mode.teams ? mode.teams.def : 0);
+    const teams = mode.teams
+      ? teamN === 1
+        ? [{ name: '全班', color: '#0D2543', emoji: '🌟', classWide: true }]
+        : cls.teams.slice(0, teamN).map((t) => ({ ...t }))
+      : [];
+    const cfgOpts = {};
+    for (const o of mode.options) cfgOpts[o.key] = o.key in opts ? opts[o.key] : o.default;
+    const types = mode.usesTypes ? recommendedTypes(Math.max(...grades)) : [];
+    go('game', {
+      cfg: { mode: modeId, source, types, teams, teamIndexes: teams.map((t, i) => (t.classWide ? -1 : i)), opts: cfgOpts, maxGrade: Math.max(...grades) },
+      pool,
+    });
+  },
+};

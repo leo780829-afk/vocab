@@ -1,0 +1,202 @@
+import { test, expect } from '@playwright/test';
+import { watchErrors, gotoHome, startMode, shot, clickCorrect, multiTouch, centerOf } from './helpers.js';
+
+let errors;
+test.beforeEach(async ({ page }) => {
+  errors = watchErrors(page);
+});
+test.afterEach(async () => {
+  expect(errors, 'no console errors / failed requests').toEqual([]);
+});
+
+const hd = (info) => info.project.name === 'hd';
+
+test('home + teacher tools render', async ({ page }, info) => {
+  await gotoHome(page);
+  await expect(page.locator('.mode-tile')).toHaveCount(12);
+  if (hd(info)) await shot(page, '00_home.png');
+
+  // setup screen
+  await page.locator('.mode-tile[data-mode="buzzer"]').click();
+  await expect(page.locator('.setup')).toBeVisible();
+  if (hd(info)) await shot(page, '01_setup.png');
+  await page.locator('.btn.back').click();
+
+  // teacher tools
+  await page.locator('.tool-btn', { hasText: '班級' }).click();
+  await expect(page.locator('.plain-screen')).toBeVisible();
+  if (hd(info)) await shot(page, '02_classes.png');
+  await page.locator('.btn.back').click();
+
+  await page.locator('.tool-btn', { hasText: '單字庫' }).click();
+  await expect(page.locator('.wb-grid')).toBeVisible();
+  if (hd(info)) await shot(page, '03_wordbank.png');
+  await page.locator('.btn.back').click();
+
+  await page.locator('.tool-btn', { hasText: '自訂' }).click();
+  if (hd(info)) await shot(page, '04_lists.png');
+  await page.locator('.btn.back').click();
+
+  await page.locator('.tool-btn', { hasText: '設定' }).click();
+  if (hd(info)) await shot(page, '05_settings.png');
+  await page.locator('.btn.back').click();
+
+  // map + picker from tiles
+  await page.locator('.mode-tile[data-mode="map"]').click();
+  await expect(page.locator('.map-screen')).toBeVisible();
+  if (hd(info)) await shot(page, '06_map.png');
+  await page.locator('.btn.back').click();
+
+  await page.locator('.mode-tile[data-mode="picker"]').click();
+  await expect(page.locator('.picker-stage')).toBeVisible();
+  if (hd(info)) await shot(page, '07_picker.png');
+});
+
+test('buzzer: teams buzz & answer to completion', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'buzzer', { rounds: 3, timer: 0, teamCount: 3 });
+  await expect(page.locator('.buzzer')).toBeVisible();
+  if (hd(info)) await shot(page, '10_buzzer.png');
+  for (let i = 0; i < 30 && !(await page.locator('.result').isVisible()); i++) {
+    // if a pad is open, buzz team 0
+    if (await page.locator('.pad.ready').count()) {
+      await page.locator('.pad[data-team="0"]').click({ force: true });
+      await page.waitForTimeout(150);
+    }
+    await clickCorrect(page, '.bz-stage');
+    await page.waitForTimeout(500);
+  }
+  await expect(page.locator('.result')).toBeVisible({ timeout: 15000 });
+});
+
+test('quiz: whole-class to completion', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'quiz', { rounds: 3, timer: 0 });
+  await expect(page.locator('.buzzer')).toBeVisible();
+  if (hd(info)) await shot(page, '11_quiz.png');
+  for (let i = 0; i < 20 && !(await page.locator('.result').isVisible()); i++) {
+    await clickCorrect(page, '.bz-stage');
+    await page.waitForTimeout(500);
+  }
+  await expect(page.locator('.result')).toBeVisible({ timeout: 15000 });
+});
+
+test('tug: two halves answer to a winner', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'tug', { steps: 3, time: 180 });
+  await expect(page.locator('.tug')).toBeVisible();
+  if (hd(info)) await shot(page, '12_tug.png');
+  for (let i = 0; i < 40 && !(await page.locator('.result').isVisible()); i++) {
+    await clickCorrect(page, '.half.side-0');
+    await clickCorrect(page, '.half.side-1');
+    await page.waitForTimeout(250);
+  }
+  await expect(page.locator('.result')).toBeVisible({ timeout: 20000 });
+});
+
+test('race: split-screen players reach the goal', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'race', { target: 3, time: 180, teamCount: 4 });
+  await expect(page.locator('.race-grid')).toBeVisible();
+  if (hd(info)) await shot(page, '13_race.png');
+  for (let i = 0; i < 40 && !(await page.locator('.result').isVisible()); i++) {
+    for (let k = 0; k < 4; k++) await clickCorrect(page, `.lane[data-team="${k}"]`);
+    await page.waitForTimeout(250);
+  }
+  await expect(page.locator('.result')).toBeVisible({ timeout: 20000 });
+});
+
+test('memory: match all pairs', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'memory', { pairs: 6, pairType: 'pic', teamCount: 2 });
+  await expect(page.locator('.memory-board')).toBeVisible();
+  if (hd(info)) await shot(page, '14_memory.png');
+  // group cards by key and flip each pair
+  const keys = await page.locator('.mem-card').evaluateAll((els) => els.map((e) => e.dataset.key));
+  const byKey = {};
+  keys.forEach((k, i) => (byKey[k] = byKey[k] || []).push(i));
+  for (const k of Object.keys(byKey)) {
+    if (await page.locator('.result').isVisible()) break;
+    const [a, b] = byKey[k];
+    await page.locator(`.mem-card[data-i="${a}"]`).click({ force: true });
+    await page.waitForTimeout(120);
+    await page.locator(`.mem-card[data-i="${b}"]`).click({ force: true });
+    await page.waitForTimeout(600);
+  }
+  await expect(page.locator('.result')).toBeVisible({ timeout: 20000 });
+});
+
+test('mole: whack the right mole each round', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'mole', { rounds: 3, speed: 'fast', label: 'en', prompt: 'zh', timer: 0 });
+  await expect(page.locator('.mole-field')).toBeVisible();
+  if (hd(info)) await shot(page, '15_mole.png');
+  for (let i = 0; i < 60 && !(await page.locator('.result').isVisible()); i++) {
+    const up = page.locator('.mole.up[data-correct="1"]').first();
+    if (await up.count()) await up.click({ force: true }).catch(() => {});
+    await page.waitForTimeout(250);
+  }
+  await expect(page.locator('.result')).toBeVisible({ timeout: 30000 });
+});
+
+test('bingo: teams mark called words until a line', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'bingo', { size: 3, lines: 1, auto: 0, cell: 'en', teamCount: 2 });
+  await expect(page.locator('.bingo-cards')).toBeVisible();
+  if (hd(info)) await shot(page, '16_bingo.png');
+  for (let i = 0; i < 30 && !(await page.locator('.result').isVisible()); i++) {
+    const call = await page.locator('.bingo-call').getAttribute('data-call');
+    if (call) {
+      // mark that word on every card
+      const cells = page.locator(`.bc-cell[data-wid="${call}"]`);
+      const n = await cells.count();
+      for (let j = 0; j < n; j++) await cells.nth(j).click({ force: true });
+    }
+    await page.waitForTimeout(150);
+    const next = page.locator('.btn.primary', { hasText: '叫下一個' });
+    if (await next.count()) await next.click({ force: true });
+    await page.waitForTimeout(250);
+  }
+  await expect(page.locator('.result')).toBeVisible({ timeout: 25000 });
+});
+
+test('bomb: pass by answering correctly', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'bomb', { bombs: 2, fuse: 'long', teamCount: 4 });
+  await expect(page.locator('.bomb')).toBeVisible();
+  if (hd(info)) await shot(page, '17_bomb.png');
+  for (let i = 0; i < 30 && !(await page.locator('.result').isVisible()); i++) {
+    await clickCorrect(page, '.bomb-q');
+    await page.waitForTimeout(400);
+  }
+  await expect(page.locator('.result')).toBeVisible({ timeout: 30000 });
+});
+
+test('spelling: build words with tiles', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'spelling', { rounds: 3, lives: 7, style: 'tiles', hint: 'none', grades: [3] });
+  await expect(page.locator('.spelling')).toBeVisible();
+  if (hd(info)) await shot(page, '18_spelling.png');
+  for (let i = 0; i < 12 && !(await page.locator('.result').isVisible()); i++) {
+    const answer = (await page.locator('.spell-stage').getAttribute('data-answer')) || '';
+    for (const ch of answer.toLowerCase().replace(/ /g, '')) {
+      const tile = page.locator(`.tiles .tile:not(.used)`, { hasText: new RegExp(`^${ch}$`, 'i') }).first();
+      if (await tile.count()) await tile.click({ force: true });
+      await page.waitForTimeout(80);
+    }
+    await page.waitForTimeout(900);
+  }
+  await expect(page.locator('.result')).toBeVisible({ timeout: 20000 });
+});
+
+test('flashcards: navigate and flip', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'flashcards', { front: 'pic', autoplay: 0 });
+  await expect(page.locator('.flash-card')).toBeVisible();
+  if (hd(info)) await shot(page, '19_flashcards.png');
+  await page.locator('.flash-card').click();
+  await page.waitForTimeout(300);
+  await page.locator('.flash-nav .btn.big', { hasText: '›' }).click();
+  await page.waitForTimeout(300);
+  await expect(page.locator('.flash-card')).toBeVisible();
+});

@@ -1,0 +1,71 @@
+import { test, expect } from '@playwright/test';
+import { watchErrors, gotoHome, startMode, multiTouch, centerOf } from './helpers.js';
+
+let errors;
+test.beforeEach(async ({ page }) => {
+  errors = watchErrors(page);
+});
+test.afterEach(async () => {
+  expect(errors, 'no console errors / failed requests').toEqual([]);
+});
+
+// Two players answering at the SAME TIME in their own regions must each register.
+test('race: concurrent touches in two lanes both register', async ({ page }) => {
+  await gotoHome(page);
+  await startMode(page, 'race', { target: 5, time: 180, teamCount: 4 });
+  await expect(page.locator('.race-grid')).toBeVisible();
+  const client = await page.context().newCDPSession(page);
+  const o0 = page.locator('.lane[data-team="0"] .opt[data-correct="1"]').first();
+  const o1 = page.locator('.lane[data-team="1"] .opt[data-correct="1"]').first();
+  await o0.waitFor();
+  await o1.waitFor();
+  const p0 = await centerOf(o0);
+  const p1 = await centerOf(o1);
+  await multiTouch(client, [p0, p1]); // one dispatch, two simultaneous touch points
+  await page.waitForTimeout(500);
+  const c0 = await page.locator('.lane[data-team="0"] .lane-count').textContent();
+  const c1 = await page.locator('.lane[data-team="1"] .lane-count').textContent();
+  expect(c0.startsWith('1/')).toBeTruthy();
+  expect(c1.startsWith('1/')).toBeTruthy();
+});
+
+test('tug: both halves score from a single simultaneous two-finger press', async ({ page }) => {
+  await gotoHome(page);
+  await startMode(page, 'tug', { steps: 7, time: 180 });
+  await expect(page.locator('.tug')).toBeVisible();
+  const client = await page.context().newCDPSession(page);
+  const a = page.locator('.half.side-0 .opt[data-correct="1"]').first();
+  const b = page.locator('.half.side-1 .opt[data-correct="1"]').first();
+  await a.waitFor();
+  await b.waitFor();
+  await multiTouch(client, [await centerOf(a), await centerOf(b)]);
+  await page.waitForTimeout(700);
+  await expect(page.locator('.half.side-0 .half-score')).toHaveText('1');
+  await expect(page.locator('.half.side-1 .half-score')).toHaveText('1');
+});
+
+test('bingo: two teams stamp their own cards at the same time', async ({ page }) => {
+  await gotoHome(page);
+  await startMode(page, 'bingo', { size: 3, lines: 3, auto: 0, cell: 'en', teamCount: 2 });
+  await expect(page.locator('.bingo-cards')).toBeVisible();
+  const client = await page.context().newCDPSession(page);
+  const call = await page.locator('.bingo-call').getAttribute('data-call');
+  const cells = page.locator(`.bc-cell[data-wid="${call}"]`);
+  expect(await cells.count()).toBeGreaterThanOrEqual(2);
+  await multiTouch(client, [await centerOf(cells.nth(0)), await centerOf(cells.nth(1))]);
+  await page.waitForTimeout(300);
+  await expect(cells.nth(0)).toHaveClass(/marked/);
+  await expect(cells.nth(1)).toHaveClass(/marked/);
+});
+
+test('buzzer: simultaneous buzz on two pads registers exactly one winner (no merge/crash)', async ({ page }) => {
+  await gotoHome(page);
+  await startMode(page, 'buzzer', { rounds: 3, timer: 0, teamCount: 3 });
+  await expect(page.locator('.pad.ready').first()).toBeVisible();
+  const client = await page.context().newCDPSession(page);
+  const p0 = await centerOf(page.locator('.pad[data-team="0"]'));
+  const p1 = await centerOf(page.locator('.pad[data-team="1"]'));
+  await multiTouch(client, [p0, p1]);
+  await page.waitForTimeout(300);
+  await expect(page.locator('.pad.active')).toHaveCount(1);
+});

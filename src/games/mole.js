@@ -1,0 +1,146 @@
+import { h, clear, shuffle, pick } from '../core/dom.js';
+import { emo, wordPic } from '../core/emoji.js';
+import { onTap } from '../core/touch.js';
+import { sfx } from '../core/sfx.js';
+import { speak, stopSpeech } from '../core/speech.js';
+import { speakBtn, teamBadge, countdown, burstAt, celebrate } from '../core/ui.js';
+import { pickDistractors } from '../core/words.js';
+import { answerTracker, timers } from './common.js';
+
+const HOLES = 6;
+const SPEED = { slow: 2600, normal: 1800, fast: 1100 };
+
+// Hear/See a word, then whack the mole holding the matching answer.
+export function startMole(ctx) {
+  const { pool, teams, opts } = ctx;
+  const track = answerTracker();
+  const T = timers();
+  const scores = teams.map(() => 0);
+  const classMode = teams.length === 1;
+  let turn = 0;
+  let round = 0;
+  let target = null;
+  let moles = [];
+  let solved = false;
+  let destroyed = false;
+
+  const useListen = opts.prompt === 'listen';
+  const showPic = opts.label === 'pic' || (opts.label === 'auto' && (ctx.cfg.maxGrade || 3) <= 2);
+
+  const shell = ctx.shell();
+  const head = h('div.mole-head');
+  const field = h('div.mole-field');
+  shell.body.append(h('div.mole', head, field));
+
+  const holeEls = Array.from({ length: HOLES }, () => {
+    const mole = h('div.mole');
+    const hole = h('div.mole-hole', mole);
+    return { hole, mole, word: null, up: false };
+  });
+  field.append(...holeEls.map((x) => x.hole));
+
+  function setStatus() {
+    shell.setStatus(`第 ${Math.min(round, opts.rounds)} / ${opts.rounds} 題`);
+  }
+
+  function renderHead() {
+    clear(head);
+    if (!classMode) teams.forEach((t, i) => {
+      const b = teamBadge(t, scores[i]);
+      if (i === turn) b.classList.add('on');
+      head.appendChild(b);
+    });
+    if (useListen) head.append(speakBtn(target, { big: false, label: '再聽一次' }));
+    else head.append(h('div.bz-msg', target.zh));
+  }
+
+  function newRound() {
+    T.clearAll();
+    if (round >= opts.rounds) return end();
+    round++;
+    setStatus();
+    solved = false;
+    target = pick(pool);
+    const distractors = pickDistractors(target, HOLES - 1, pool, { needImg: showPic });
+    const words = shuffle([target, ...distractors]).slice(0, HOLES);
+    while (words.length < HOLES) words.push(pick(pool));
+    holeEls.forEach((hp, i) => {
+      hp.word = words[i];
+      clear(hp.mole);
+      const sign = h('div.mole-sign');
+      if (showPic && hp.word.img) sign.appendChild(wordPic(hp.word, 'mole-pic'));
+      else sign.appendChild(h('span', hp.word.en));
+      hp.mole.append(h('div.mole-body', emo('🐹')), sign);
+      hp.mole.className = 'mole';
+      hp.mole.dataset.correct = hp.word.id === target.id ? '1' : '0';
+      hp.up = false;
+      onTapOnce(hp);
+    });
+    renderHead();
+    if (useListen) T.after(300, () => speak(target));
+    bob();
+  }
+
+  function onTapOnce(hp) {
+    hp.mole.onpointerdown = null;
+    onTap(hp.mole, () => whack(hp));
+  }
+
+  function bob() {
+    holeEls.forEach((hp) => {
+      const cycle = () => {
+        if (solved || destroyed) return;
+        hp.up = !hp.up;
+        hp.mole.classList.toggle('up', hp.up);
+        T.after(SPEED[opts.speed] * (0.5 + Math.random()), cycle);
+      };
+      T.after(Math.random() * SPEED[opts.speed], cycle);
+    });
+  }
+
+  function whack(hp) {
+    if (solved || !hp.up) return;
+    if (hp.word.id === target.id) {
+      solved = true;
+      T.clearAll();
+      scores[turn]++;
+      track.right(target);
+      sfx('whack');
+      sfx('correct');
+      const splat = h('div.mole-splat', '💥');
+      hp.hole.appendChild(splat);
+      burstAt(hp.hole, teams[turn].color);
+      renderHead();
+      if (!classMode) turn = (turn + 1) % teams.length;
+      T.after(1100, () => {
+        splat.remove();
+        newRound();
+      });
+    } else {
+      track.wrong(target);
+      sfx('wrong');
+      hp.mole.classList.add('bonked');
+      hp.hole.classList.add('shake');
+      T.after(400, () => hp.hole.classList.remove('shake'));
+    }
+  }
+
+  function end() {
+    const best = Math.max(...scores);
+    if (best > 0) celebrate('small');
+    ctx.finish({ scores, missed: track.missed, stats: track.stats, note: classMode ? `答對 ${scores[0]} 題` : null, delay: 400 });
+  }
+
+  return {
+    el: shell.el,
+    mounted: async () => {
+      await countdown(shell.body);
+      if (!destroyed) newRound();
+    },
+    destroy: () => {
+      destroyed = true;
+      T.clearAll();
+      stopSpeech();
+    },
+  };
+}
