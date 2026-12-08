@@ -307,7 +307,8 @@ export function renderPrompt(q, { compact = false, showTitle = true } = {}) {
       break;
     case 'en-zh':
       main.appendChild(h('div.prompt-en', w.en));
-      if (w.img && w.g && w.g <= 2) main.appendChild(wordPic(w, 'prompt-pic small'));
+      // sign cards print the Chinese meaning, which is exactly the answer here -> blank sign
+      if (w.img && w.g && w.g <= 2) main.appendChild(wordPic(w, 'prompt-pic small', { blankSign: true }));
       break;
     case 'zh-en':
       main.appendChild(h('div.prompt-zh', w.zh));

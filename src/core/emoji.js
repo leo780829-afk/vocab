@@ -49,7 +49,11 @@ export function emo(ch, cls = '', file) {
   return img;
 }
 
-export function wordPic(w, cls = '') {
-  if (!w || !w.img) return null;
+// Sign cards: the fawn holds a sign with the Chinese meaning. When the Chinese meaning
+// itself is being asked (or has to be recalled), pass { blankSign: true } to show the blank sign.
+export function wordPic(w, cls = '', opts = {}) {
+  if (!w) return null;
+  if (opts.blankSign && w.sign) return emo(w.e, cls, `art:../signs/${w.sign}`);
+  if (!w.img) return null;
   return emo(w.e, cls, w.img);
 }

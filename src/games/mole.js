@@ -71,7 +71,7 @@ export function startMole(ctx) {
       hp.word = words[i];
       clear(hp.mole);
       const sign = h('div.mole-sign');
-      if (showPic && hp.word.img) sign.appendChild(wordPic(hp.word, 'mole-pic'));
+      if (showPic && hp.word.img) sign.appendChild(wordPic(hp.word, 'mole-pic', { blankSign: !useListen }));
       else sign.appendChild(h('span', hp.word.en));
       hp.mole.append(h('div.mole-body', emo('🐹')), sign);
       hp.mole.className = 'mole';

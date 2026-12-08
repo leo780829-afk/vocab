@@ -29,7 +29,8 @@ export function startFlashcards(ctx) {
     const showPic = flipped ? !!w.img : front === 'pic' && w.img;
     const showEn = flipped || front === 'en';
     const showZh = flipped || front === 'zh';
-    if (showPic) card.appendChild(wordPic(w, 'flash-pic'));
+    // front = picture: a sign card would print the Chinese answer before the flip -> blank sign
+    if (showPic) card.appendChild(wordPic(w, 'flash-pic', { blankSign: !flipped && front === 'pic' }));
     else if (front === 'pic') card.appendChild(h('div.flash-en', w.en));
     if (showEn) card.appendChild(h('div.flash-en', w.en));
     if (flipped && w.pos) card.appendChild(h('div.flash-pos', (w.pos.split('/').map((p) => POS_ZH[p] || p).join('・'))));
