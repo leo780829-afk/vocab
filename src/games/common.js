@@ -28,34 +28,28 @@ export function answerTracker() {
 
 /** setTimeout/setInterval registry so a game can cancel everything when it is left. */
 export function timers() {
-  const ids = new Set();
-  const ints = new Set();
+  const jobs = new Set();
+  let paused = false;
+  function schedule(job) {
+    job.started = Date.now();
+    job.id = setTimeout(() => {
+      if (!jobs.has(job)) return;
+      if (job.repeat) { job.remaining = job.delay; schedule(job); }
+      else jobs.delete(job);
+      job.fn();
+    }, job.remaining);
+  }
+  function add(ms, fn, repeat) {
+    const job = { delay: ms, remaining: ms, fn, repeat };
+    jobs.add(job); if (!paused) schedule(job); return job;
+  }
   return {
-    after(ms, fn) {
-      const id = setTimeout(() => {
-        ids.delete(id);
-        fn();
-      }, ms);
-      ids.add(id);
-      return id;
-    },
-    every(ms, fn) {
-      const id = setInterval(fn, ms);
-      ints.add(id);
-      return id;
-    },
-    cancel(id) {
-      clearTimeout(id);
-      clearInterval(id);
-      ids.delete(id);
-      ints.delete(id);
-    },
-    clearAll() {
-      ids.forEach(clearTimeout);
-      ints.forEach(clearInterval);
-      ids.clear();
-      ints.clear();
-    },
+    after: (ms, fn) => add(ms, fn, false),
+    every: (ms, fn) => add(ms, fn, true),
+    cancel(job) { if (!job) return; clearTimeout(job.id); jobs.delete(job); },
+    clearAll() { jobs.forEach((job) => clearTimeout(job.id)); jobs.clear(); },
+    pause() { if (paused) return; paused = true; jobs.forEach((job) => { clearTimeout(job.id); job.remaining = Math.max(0, job.remaining - (Date.now() - job.started)); }); },
+    resume() { if (!paused) return; paused = false; jobs.forEach(schedule); },
   };
 }
 
@@ -64,7 +58,7 @@ export function rankTeams(teams, scores) {
 }
 
 /** Shared teacher-controlled whole-team round flow. */
-export function teamTurns({ shell, teams, scores, onStart, onSkip, onEnd }) {
+export function teamTurns({ shell, teams, scores, onStart, onSkip, onEnd, timer }) {
   let index = 0;
   let overlay;
   const controls = document.createElement('div');
@@ -89,7 +83,7 @@ export function teamTurns({ shell, teams, scores, onStart, onSkip, onEnd }) {
     show(`輪到 ${t.emoji} ${t.name}！`, '準備好後，開始這一隊的回合', '準備好了', () => onStart(index));
   }
   controls.append(button('跳過本題', () => { if (!overlay) onSkip(); }), button('暫停', () => {
-    if (!overlay) show('暫停中', '準備好後繼續', '繼續', () => {});
+    if (!overlay) { timer.pause(); show('暫停中', '準備好後繼續', '繼續', () => timer.resume()); }
   }), button('提早結束', () => { overlay?.remove(); onEnd(); }));
   shell.body.append(controls);
   return {

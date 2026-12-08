@@ -19,6 +19,7 @@ export function startMole(ctx) {
   const classMode = teams.length === 1;
   let turn = 0;
   let round = 0;
+  const roundWords = Array.from({ length: opts.rounds }, () => pick(pool));
   let target = null;
   let moles = [];
   let solved = false;
@@ -62,7 +63,7 @@ export function startMole(ctx) {
     round++;
     setStatus();
     solved = false;
-    target = pick(pool);
+    target = roundWords[round - 1];
     const distractors = pickDistractors(target, HOLES - 1, pool, { needImg: showPic });
     const words = shuffle([target, ...distractors]).slice(0, HOLES);
     while (words.length < HOLES) words.push(pick(pool));
@@ -120,7 +121,7 @@ export function startMole(ctx) {
     }
   }
 
-  const flow = teamTurns({ shell, teams, scores, onStart: (i) => { turn = i; round = 0; newRound(); }, onSkip: () => { solved = true; T.clearAll(); newRound(); }, onEnd: end });
+  const flow = teamTurns({ shell, teams, scores, timer: T, onStart: (i) => { turn = i; round = 0; newRound(); }, onSkip: () => { solved = true; T.clearAll(); newRound(); }, onEnd: end });
 
   function end() {
     const best = Math.max(...scores);

@@ -133,6 +133,7 @@ test('mole: whack the right mole each round', async ({ page }, info) => {
   if (hd(info)) await shot(page, '15_mole_turn.png');
   await page.getByText('準備好了').click();
   await expect(page.locator('.mole-field')).toBeVisible();
+  await expect(page.locator('.mole.up').first()).toBeVisible();
   if (hd(info)) await shot(page, '15_mole.png');
   for (let i = 0; i < 60 && !(await page.locator('.result').isVisible()); i++) {
     if (await page.getByText('回合成績', { exact: false }).count()) {
@@ -190,7 +191,7 @@ test('spelling: build words with tiles', async ({ page }, info) => {
   await page.getByText('準備好了').click();
   await expect(page.locator('.spelling')).toBeVisible();
   if (hd(info)) await shot(page, '18_spelling.png');
-  for (let i = 0; i < 12 && !(await page.locator('.result').isVisible()); i++) {
+  for (let i = 0; i < 20 && !(await page.locator('.result').isVisible()); i++) {
     if (await page.locator('.turn-card').count()) await page.locator('.turn-card .btn').click();
     const answer = (await page.locator('.spell-stage').getAttribute('data-answer')) || ''; 
     for (const ch of answer.toLowerCase().replace(/ /g, '')) {
@@ -198,7 +199,7 @@ test('spelling: build words with tiles', async ({ page }, info) => {
       if (await tile.count()) await tile.click({ force: true });
       await page.waitForTimeout(80);
     }
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(1400);
   }
   await expect(page.locator('.result')).toBeVisible({ timeout: 20000 });
 });

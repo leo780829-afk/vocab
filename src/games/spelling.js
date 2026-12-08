@@ -177,7 +177,7 @@ export function startSpelling(ctx) {
     T.after(1200, newRound);
   }
 
-  const flow = teamTurns({ shell, teams, scores, onStart: (i) => { turn = i; round = 0; lives = opts.lives; renderLives(); newRound(); }, onSkip: () => { T.clearAll(); newRound(); }, onEnd: end });
+  const flow = teamTurns({ shell, teams, scores, timer: T, onStart: (i) => { turn = i; round = 0; lives = opts.lives; renderLives(); newRound(); }, onSkip: () => { T.clearAll(); newRound(); }, onEnd: end });
 
   function end() {
     if (Math.max(...scores) > 0) celebrate('small');

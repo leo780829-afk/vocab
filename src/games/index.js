@@ -159,7 +159,7 @@ export const MODES = [
     name: '打地鼠',
     icon: '🔨',
     color: '#A0522D',
-    desc: '聽單字，打中舉著正確答案的地鼠！',
+    desc: '每隊輪流完成相同題數，打中正確的地鼠！',
     teams: { min: 1, max: 2, def: 2 },
     usesTypes: false,
     options: [
@@ -287,7 +287,7 @@ export const MODES = [
     name: '拼字挑戰',
     icon: '🔤',
     color: '#00A6A6',
-    desc: '用字母方塊拼出單字，拼錯會飛走一顆氣球！（建議三年級以上）',
+    desc: '各隊輪流拼字，每隊重新獲得氣球！（建議三年級以上）',
     teams: { min: 1, max: 4, def: 2 },
     usesTypes: false,
     minGradeHint: 3,

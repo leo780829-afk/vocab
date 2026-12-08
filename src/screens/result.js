@@ -41,7 +41,7 @@ export function renderResult({ cfg, pool, result }) {
             h(
               'div.podium-bar',
               { style: { '--tc': r.team.color, height: `${6 + 10 * (topScore ? r.score / topScore : 0)}rem` } },
-              h('div.podium-rank', MEDAL[i] || ''),
+              h('div.podium-rank', MEDAL[ranked.findIndex((entry) => entry.score === r.score)] || ''),
               h('div.podium-score', String(r.score)),
             ),
             h('div.podium-name', r.team.name),
