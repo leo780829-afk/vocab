@@ -135,8 +135,10 @@ test('mole: whack the right mole each round', async ({ page }, info) => {
   await expect(page.locator('.mole-field')).toBeVisible();
   await expect(page.locator('.mole.up').first()).toBeVisible();
   if (hd(info)) await shot(page, '15_mole.png');
-  for (let i = 0; i < 60 && !(await page.locator('.result').isVisible()); i++) {
+  let roundResults = 0;
+  for (let i = 0; i < 90 && !(await page.locator('.result').isVisible()); i++) {
     if (await page.getByText('回合成績', { exact: false }).count()) {
+      roundResults++;
       if (hd(info)) await shot(page, '20_turn_result.png');
       await page.locator('.turn-card .btn').click();
     }
@@ -146,6 +148,8 @@ test('mole: whack the right mole each round', async ({ page }, info) => {
     await page.waitForTimeout(250);
   }
   await expect(page.locator('.result')).toBeVisible({ timeout: 30000 });
+  expect(roundResults).toBe(2);
+  await expect(page.locator('.podium-col')).toHaveCount(2);
   if (hd(info)) await shot(page, '21_final_ranking.png');
 });
 
