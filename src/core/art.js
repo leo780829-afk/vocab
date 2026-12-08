@@ -1,5 +1,101 @@
 // UI art keys map to optional PNGs; absent files fall back to bundled emoji.
 export const UI_ART = {
+  "icon_26a1": {
+    "path": "art/ui/icon_26a1.png",
+    "emoji": "⚡"
+  },
+  "icon_26f0": {
+    "path": "art/ui/icon_26f0.png",
+    "emoji": "⛰️"
+  },
+  "icon_1f436": {
+    "path": "art/ui/icon_1f436.png",
+    "emoji": "🐶"
+  },
+  "icon_1f354": {
+    "path": "art/ui/icon_1f354.png",
+    "emoji": "🍔"
+  },
+  "icon_1f3a8": {
+    "path": "art/ui/icon_1f3a8.png",
+    "emoji": "🎨"
+  },
+  "icon_1f522": {
+    "path": "art/ui/icon_1f522.png",
+    "emoji": "🔢"
+  },
+  "icon_family": {
+    "path": "art/ui/icon_family.png",
+    "emoji": "👨‍👩‍👧"
+  },
+  "icon_1f440": {
+    "path": "art/ui/icon_1f440.png",
+    "emoji": "👀"
+  },
+  "icon_1fa7a": {
+    "path": "art/ui/icon_1fa7a.png",
+    "emoji": "🩺"
+  },
+  "icon_1f60a": {
+    "path": "art/ui/icon_1f60a.png",
+    "emoji": "😊"
+  },
+  "icon_1f455": {
+    "path": "art/ui/icon_1f455.png",
+    "emoji": "👕"
+  },
+  "icon_1f68c": {
+    "path": "art/ui/icon_1f68c.png",
+    "emoji": "🚌"
+  },
+  "icon_26c5": {
+    "path": "art/ui/icon_26c5.png",
+    "emoji": "⛅"
+  },
+  "icon_23f0": {
+    "path": "art/ui/icon_23f0.png",
+    "emoji": "⏰"
+  },
+  "icon_1f9d1_1f692": {
+    "path": "art/ui/icon_1f9d1_1f692.png",
+    "emoji": "🧑‍🚒"
+  },
+  "icon_26bd": {
+    "path": "art/ui/icon_26bd.png",
+    "emoji": "⚽"
+  },
+  "icon_1f389": {
+    "path": "art/ui/icon_1f389.png",
+    "emoji": "🎉"
+  },
+  "icon_1f4b0": {
+    "path": "art/ui/icon_1f4b0.png",
+    "emoji": "💰"
+  },
+  "icon_1f53a": {
+    "path": "art/ui/icon_1f53a.png",
+    "emoji": "🔺"
+  },
+  "icon_1f30f": {
+    "path": "art/ui/icon_1f30f.png",
+    "emoji": "🌏"
+  },
+  "icon_1f3c3": {
+    "path": "art/ui/icon_1f3c3.png",
+    "emoji": "🏃"
+  },
+  "icon_2728": {
+    "path": "art/ui/icon_2728.png",
+    "emoji": "✨"
+  },
+  "icon_1f4e6": {
+    "path": "art/ui/icon_1f4e6.png",
+    "emoji": "📦"
+  },
+  "icon_27a1": {
+    "path": "art/ui/icon_27a1.png",
+    "emoji": "➡️"
+  },
   "bomb": {
     "path": "art/ui/bomb.png",
     "emoji": "💣"
@@ -233,4 +329,5 @@ export const UI_ART = {
     "emoji": "🚪"
   }
 };
-export const uiArtForEmoji = emoji => Object.values(UI_ART).find(art => art.emoji === emoji);
+const stripVs = s => String(s || '').replace(/\uFE0F/g, '');
+export const uiArtForEmoji = emoji => Object.values(UI_ART).find(art => stripVs(art.emoji) === stripVs(emoji));

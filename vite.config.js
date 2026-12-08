@@ -51,7 +51,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,woff2,json,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,webp,svg,woff2,json,webmanifest}'],
         globIgnores: ['audio/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: 'index.html',

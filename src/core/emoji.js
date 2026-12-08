@@ -17,6 +17,12 @@ export function emojiFile(ch) {
 
 /** <img> for an emoji (bundled Twemoji SVG) with text-emoji fallback. */
 export function emo(ch, cls = '', file) {
+  if (file && String(file).startsWith('art:')) {
+    // Original word illustration (public/art/words/<id>.webp); falls back to text.
+    const img = h('img', { class: `emo word-art ${cls}`, src: `art/words/${String(file).slice(4)}.webp`, alt: ch || '', draggable: 'false', loading: 'lazy' });
+    img.addEventListener('error', () => img.replaceWith(ch ? emo(ch, cls) : h('span', { class: `emo emo-text ${cls}` }, '')), { once: true });
+    return img;
+  }
   if (ch === '⛶') return h('span', { class: `emo emo-text ${cls}` }, ch);
   const character = !file && CHARACTERS.find(c => c.emoji === ch);
   const art = !file && (character ? character.art.portrait : uiArtForEmoji(ch)?.path);
