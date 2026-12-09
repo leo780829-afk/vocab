@@ -154,6 +154,16 @@ test('sign cards: picture prompt shows the fawn sign with Chinese; blank sign wh
   }
 });
 
+test('new sign cards (former text-only words): pic-en prompt shows the fawn sign', async ({ page }, info) => {
+  await gotoHome(page);
+  await startMode(page, 'quiz', { rounds: 2, timer: 0, grades: [3, 4, 5, 6], types: ['pic-en'], ids: ['kilogram', 'r_o_c', 'second'] });
+  await expect(page.locator('.buzzer')).toBeVisible();
+  const src = await page.locator('.prompt-pic').first().getAttribute('src');
+  expect(src).toMatch(/art\/words\/sign_(kilogram|r_o_c|second)\.webp$/);
+  await page.waitForTimeout(300);
+  await shot(page, hd(info) ? 'sign_card_textonly_ingame.png' : 'sign_card_textonly_ingame_uhd.png');
+});
+
 test('tug: two halves answer to a winner', async ({ page }, info) => {
   await gotoHome(page);
   await startMode(page, 'tug', { steps: 3, time: 180 });
