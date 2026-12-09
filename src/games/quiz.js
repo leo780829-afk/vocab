@@ -1,7 +1,7 @@
 import { h, clear } from '../core/dom.js';
 import { emo } from '../core/emoji.js';
 import { sfx } from '../core/sfx.js';
-import { speak, stopSpeech } from '../core/speech.js';
+import { speak, stopSpeech, holdTimer } from '../core/speech.js';
 import { questionSource, QTYPES } from '../core/words.js';
 import { renderPrompt, renderOption, revealOptions, markCorrect, answerCaption, timerBar, countdown, celebrate } from '../core/ui.js';
 import { onTap } from '../core/touch.js';
@@ -21,6 +21,7 @@ export function startQuiz(ctx) {
 
   const shell = ctx.shell();
   const qTimer = timerBar();
+  const releaseHold = holdTimer(qTimer);
   const stage = h('section.bz-stage');
   const msg = h('div.bz-msg');
   shell.body.append(h('div.buzzer', stage));
@@ -97,6 +98,7 @@ export function startQuiz(ctx) {
     },
     destroy: () => {
       destroyed = true;
+      releaseHold();
       T.clearAll();
       qTimer.stop();
     },

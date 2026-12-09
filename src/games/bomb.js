@@ -2,7 +2,7 @@ import { h, clear, flash } from '../core/dom.js';
 import { emo } from '../core/emoji.js';
 import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
-import { speak, stopSpeech } from '../core/speech.js';
+import { speak, stopSpeech, holdTimer } from '../core/speech.js';
 import { questionSource, QTYPES } from '../core/words.js';
 import { renderPrompt, renderOption, revealOptions, countdown, celebrate } from '../core/ui.js';
 import { answerTracker, timers, teacherControls } from './common.js';
@@ -15,6 +15,7 @@ export function startBomb(ctx) {
   const src = questionSource(pool, { types: cfg.types, allowAudio: true });
   const track = answerTracker();
   const T = timers();
+  const releaseHold = holdTimer(T);
   const scores = teams.map(() => 0);
   let holder = 0;
   let bombNo = 0;
@@ -149,6 +150,7 @@ export function startBomb(ctx) {
     },
     destroy: () => {
       destroyed = true;
+      releaseHold();
       T.clearAll();
       stopSpeech();
     },

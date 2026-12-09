@@ -41,6 +41,8 @@ function rate(speed) {
 }
 
 export function stopSpeech() {
+  token++;
+  setActive(false);
   if (currentAudio) {
     currentAudio.pause();
     currentAudio = null;
@@ -116,23 +118,94 @@ function speakTTS(text, speed) {
 }
 
 let warned = false;
+
+/* ---------- slow-then-normal double reading (Leo t1050u) ----------
+ * Every pronunciation plays the slow take, a short pause, then the normal take.
+ * Recordings: audio/ws + audio/w (words), audio/ss + audio/s (sentences) are separate
+ * natural-pitch takes from the TTS engine, so no playbackRate tricks are needed.
+ * Timers: while a reading is in progress, registered game timers (see holdTimer) are paused,
+ * so the longer audio does not eat into the answer time. */
+export const DOUBLE_GAP_MS = 600;
+let token = 0;
+let active = false;
+const holds = new Set(); // { pause, resume, speechPaused }
+function setActive(on) {
+  if (active === on) return;
+  active = on;
+  for (const h of holds) {
+    if (on) {
+      if (!h.isPaused()) { h.pause(); h.speechPaused = true; }
+    } else if (h.speechPaused) {
+      h.speechPaused = false;
+      h.resume();
+    }
+  }
+  if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('speech-active', { detail: { active: on } }));
+}
+export const isSpeechActive = () => active;
 /**
- * Speak a word object ({en, id, a, ...}) or a plain string.
- * @returns {Promise<boolean>} whether any audio could be played
+ * Register a pausable timer: { pause(), resume(), isPaused() }.
+ * isPaused() must report whether the timer is currently paused (e.g. by the teacher),
+ * so a reading never resumes a timer the teacher paused.
  */
-export async function speak(word, { kind = 'word', speed } = {}) {
-  stopSpeech();
-  const text = typeof word === 'string' ? word : kind === 'sentence' ? word.s : word.en;
-  if (!text) return false;
+export function holdTimer(t) {
+  const h = { ...t, speechPaused: false };
+  holds.add(h);
+  if (active && !h.isPaused()) { h.pause(); h.speechPaused = true; }
+  return () => holds.delete(h);
+}
+const sleep = (ms, my) => new Promise((r) => setTimeout(() => r(my === token), ms));
+
+function logPlay(kind, speed, source) {
+  if (typeof window === 'undefined') return;
+  (window.__speechLog ||= []).push({ t: Math.round(performance.now()), kind, speed, source });
+}
+async function playOne(word, text, kind, speed, my) {
+  if (my !== token) return false;
   if (typeof word === 'object' && settings().preferRecorded) {
     const ok = await playRecorded(audioUrl(word, kind, speed), speed);
+    if (ok) logPlay(kind, speed, 'recorded');
+    if (my !== token) return false;
     if (ok) return true;
   }
   const ok = await speakTTS(text, speed);
+  if (ok) logPlay(kind, speed, 'tts');
+  if (my !== token) return false;
   if (!ok && typeof word === 'object') {
     const ok2 = await playRecorded(audioUrl(word, kind, speed), speed);
+    if (my !== token) return false;
     if (ok2) return true;
   }
+  return ok;
+}
+
+/**
+ * Speak a word object ({en, id, a, ...}) or a plain string.
+ * Plays slow, pauses ~0.6 s, then plays normal speed (unless { double: false }).
+ * @returns {Promise<boolean>} whether any audio could be played
+ */
+export async function speak(word, { kind = 'word', speed, double = true } = {}) {
+  stopSpeech();
+  const my = token;
+  const text = typeof word === 'string' ? word : kind === 'sentence' ? word.s : word.en;
+  if (!text) return false;
+  setActive(true);
+  let ok = false;
+  try {
+    if (double && !speed) {
+      const a = await playOne(word, text, kind, 'slow', my);
+      if (my !== token) return a;
+      await sleep(DOUBLE_GAP_MS, my);
+      if (my !== token) return a;
+      const b = await playOne(word, text, kind, 'normal', my);
+      ok = a || b;
+    } else {
+      ok = await playOne(word, text, kind, speed, my);
+    }
+  } finally {
+    if (my === token) setActive(false);
+  }
+  if (my !== token) return ok;
   if (!ok && !warned) {
     warned = true;
     document.dispatchEvent(new CustomEvent('speech-unavailable'));

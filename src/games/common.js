@@ -51,6 +51,7 @@ export function timers() {
     clearAll() { jobs.forEach((job) => clearTimeout(job.id)); jobs.clear(); },
     pause() { if (paused) return; paused = true; jobs.forEach((job) => { clearTimeout(job.id); job.remaining = Math.max(0, job.remaining - (Date.now() - job.started)); }); },
     resume() { if (!paused) return; paused = false; jobs.forEach(schedule); },
+    isPaused: () => paused,
   };
 }
 

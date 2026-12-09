@@ -2,7 +2,7 @@ import { h, clear, flash } from '../core/dom.js';
 import { emo } from '../core/emoji.js';
 import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
-import { speak, stopSpeech } from '../core/speech.js';
+import { speak, stopSpeech, holdTimer } from '../core/speech.js';
 import { questionSource, QTYPES } from '../core/words.js';
 import { renderPrompt, renderOption, revealOptions, markCorrect, answerCaption, timerBar, burstAt, countdown } from '../core/ui.js';
 import { answerTracker, timers, teacherControls } from './common.js';
@@ -28,6 +28,7 @@ export function startBuzzer(ctx) {
 
   const shell = ctx.shell();
   const qTimer = timerBar();
+  const releaseHold = holdTimer(qTimer);
   const stage = h('section.bz-stage');
   const msg = h('div.bz-msg');
   const pads = teams.map((t, i) => {
@@ -224,6 +225,7 @@ export function startBuzzer(ctx) {
     },
     destroy: () => {
       destroyed = true;
+      releaseHold();
       T.clearAll();
       qTimer.stop();
       window.removeEventListener('keydown', onKey);

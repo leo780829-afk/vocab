@@ -328,3 +328,25 @@ test('flashcards: navigate and flip', async ({ page }, info) => {
   await page.waitForTimeout(300);
   await expect(page.locator('.flash-card')).toBeVisible();
 });
+
+test('pronunciation plays slow then normal (double reading), and replay repeats both', async ({ page }, info) => {
+  await gotoHome(page);
+  await page.evaluate(() => { window.__speechLog = []; });
+  await startMode(page, 'flashcards', { front: 'en' });
+  const btn = page.locator('.speak-btn').first();
+  await expect(btn).toBeVisible();
+  await page.evaluate(() => { window.__speechLog = []; });
+  await btn.click();
+  await expect.poll(() => page.evaluate(() => (window.__speechLog || []).length), { timeout: 15000 }).toBeGreaterThanOrEqual(2);
+  await page.waitForTimeout(1500);
+  const log = await page.evaluate(() => window.__speechLog);
+  expect(log.map((e) => e.speed)).toEqual(['slow', 'normal']);
+  expect(log[1].t - log[0].t).toBeGreaterThanOrEqual(600);
+  // replay: both again
+  await page.evaluate(() => { window.__speechLog = []; });
+  await btn.click();
+  await expect.poll(() => page.evaluate(() => (window.__speechLog || []).length), { timeout: 15000 }).toBeGreaterThanOrEqual(2);
+  await page.waitForTimeout(1500);
+  const log2 = await page.evaluate(() => window.__speechLog);
+  expect(log2.map((e) => e.speed)).toEqual(['slow', 'normal']);
+});

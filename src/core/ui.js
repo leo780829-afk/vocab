@@ -266,6 +266,9 @@ export function timerBar() {
       pausedLeft = null;
       raf = requestAnimationFrame(tick);
     },
+    isPaused() {
+      return pausedLeft != null;
+    },
   };
 }
 
