@@ -243,8 +243,13 @@ export function prefetchAudio(words, onProgress) {
         try {
           const abs = new URL(url, location.href).href;
           if (!(await cache.match(abs))) {
-            const res = await fetch(abs);
-            if (res.ok) await cache.put(abs, res);
+            for (let attempt = 0; attempt < 4; attempt++) {
+              const res = await fetch(abs);
+              if (res.ok) { await cache.put(abs, res); break; }
+              if (res.status !== 429 && res.status !== 503) break;
+              // host rate limit (e.g. GitHub Pages burst): back off and retry
+              await new Promise((r) => setTimeout(r, 1500 * (attempt + 1) + Math.random() * 1000));
+            }
           }
         } catch (e) {
           /* offline or missing — try again next time */
@@ -253,7 +258,7 @@ export function prefetchAudio(words, onProgress) {
         if (onProgress && (done % 20 === 0 || done === urls.length)) onProgress(done, urls.length);
       }
     };
-    await Promise.all(Array.from({ length: 6 }, worker));
+    await Promise.all(Array.from({ length: 3 }, worker));
     prefetching = null;
     return done;
   })();
