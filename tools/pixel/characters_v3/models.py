@@ -143,7 +143,7 @@ def build_fawn():
     m.ell('head', hc, hr, 'fur')
     m.ell('head', (0, 57.5, 22.5), (10, 7.5, 8.5), 'cream')             # muzzle
     cheek_tufts(m, hc, hr, 'fur', y_dirs=(-0.12, -0.36), size=0.9)
-    m.sphere('head', (0, 59.5, 30.0), 2.6, 'hoof')                      # nose (3D bump)
+    m.sphere('head', (0, 59.5, 30.0), 2.6, 'cream')   # v3: shape only; the nose is hand-drawn (faces.py)                      # nose (3D bump)
     # ears (big, sideways, pink inside)
     for side, sx in (('l', 1), ('r', -1)):
         b = 'ear_' + side
@@ -227,7 +227,7 @@ def build_fox():
         m.ell('head', (sx * 9.5, 44.0, 10), (10.0, 6.3, 8.5), 'cream')   # cheeks stay below the eyes
     cheek_tufts(m, (0, 46, 4), (19, 11, 13), 'cream', y_dirs=(0.05, -0.35), size=1.0)
     m.ell('head', (0, 48.5, 17), (7.5, 6.0, 7.5), 'cream')
-    m.sphere('head', (0, 51.0, 24.0), 2.5, 'sock')
+    m.sphere('head', (0, 51.0, 24.0), 2.5, 'cream')   # v3: shape only; nose hand-drawn
     for side, sx in (('l', 1), ('r', -1)):
         b = 'ear_' + side
         R = rot(zd=sx * -16, xd=-6)
@@ -273,7 +273,7 @@ def build_squirrel():
     m.ell('head', (0, 44.5, 12.5), (10.5, 7.0, 6.8), 'cream')         # muzzle / chin
     cheek_tufts(m, hc, hr, 'fur', y_dirs=(-0.05, -0.30), size=0.9)
     m.ell('head', (0, 47.0, 15.5), (5.0, 4.0, 4.5), 'cream')
-    m.sphere('head', (0, 49.2, 20.0), 2.0, 'nose')
+    m.sphere('head', (0, 49.2, 20.0), 2.0, 'cream')   # v3: shape only; nose hand-drawn
     for side, sx in (('l', 1), ('r', -1)):
         b = 'ear_' + side
         R = rot(zd=sx * -12)
@@ -379,7 +379,7 @@ def build_bluetit():
         return [('white', ~cap), ('cap', cap), ('navy', bib)]   # eye stripe is hand-drawn (faces.py)
 
     m.ell('head', hc, hr, 'white', pattern=head_pat)
-    m.ell('head', (0, 40.0, 16.6), (1.6, 1.3, 2.0), 'beak')
+    m.ell('head', (0, 40.0, 16.6), (1.6, 1.3, 2.0), 'white')   # v3: beak is hand-drawn
     def wing_pat(q):
         # feather barbs: separated primary tips (dark, every ~1/5 along the wing) + a soft white
         # wing bar with a scalloped lower edge, like the refs' painted feathers

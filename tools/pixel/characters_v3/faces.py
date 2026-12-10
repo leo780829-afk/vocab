@@ -165,26 +165,26 @@ MOUTH = {
     'cheerP': ['MMMM', 'MmmM', 'MTTM', '.MM.'],
 }
 NOSE = {
-    'fawnF': ['.NNNNN.', 'NnnNNNN', 'NNNNNNN', '.NNNNN.', '...N...'],
-    'fawnQ': ['.NNNN.', 'NnNNNN', 'NNNNNN', '.NNNN.'],
-    'fawnP': ['.NNN', 'NnNN', 'NNNN', '.NN.'],
-    'foxF': ['.NNNNN.', 'NnnNNNN', 'NNNNNNN', '.NNNNN.', '..NNN..'],
-    'foxQ': ['.NNNN.', 'NnNNNN', 'NNNNNN', '.NNNN.'],
-    'foxP': ['.NNN', 'NnNN', 'NNNN', '.NN.'],
-    'squirrelF': ['NNNNN', 'NnNNN', '.NNN.'],
-    'squirrelQ': ['NNNN', 'NnNN', '.NN.'],
-    'squirrelP': ['NNN', 'NnN', '.N.'],
-    'bunnyF': ['ppppp', '.ppp.', '..p..'],
-    'bunnyQ': ['pppp', '.pp.', '.p..'],
-    'bunnyP': ['ppp', '.pp', '.p.'],
+    'fawnF': ['.NNNNNNN.', 'NnnNNNNNN', 'NnNNNNNNN', 'NNNNNNNNN', '.NNNNNNN.', '...NNN...', '....N....'],
+    'fawnQ': ['.NNNNNN.', 'NnnNNNNN', 'NnNNNNNN', 'NNNNNNNN', '.NNNNNN.', '..NNNN..'],
+    'fawnP': ['.NNNN', 'NnNNN', 'NNNNN', 'NNNN.', '.NN..'],
+    'foxF': ['.NNNNNNN.', 'NnnNNNNNN', 'NnNNNNNNN', 'NNNNNNNNN', '.NNNNNNN.', '...NNN...'],
+    'foxQ': ['.NNNNNN.', 'NnnNNNNN', 'NnNNNNNN', 'NNNNNNNN', '.NNNNNN.', '..NNNN..'],
+    'foxP': ['.NNNN', 'NnNNN', 'NNNNN', 'NNNN.', '.NN..'],
+    'squirrelF': ['.NNNNN.', 'NnnNNNN', 'NNNNNNN', '.NNNNN.', '..NNN..'],
+    'squirrelQ': ['.NNNN.', 'NnNNNN', 'NNNNNN', '.NNNN.', '..NN..'],
+    'squirrelP': ['.NNN', 'NnNN', 'NNNN', '.NN.'],
+    'bunnyF': ['ppppppp', '.ppppp.', '..ppp..', '...p...'],
+    'bunnyQ': ['pppppp', '.pppp.', '..pp..'],
+    'bunnyP': ['pppp', '.ppp', '.pp.'],
 }
-BEAK = {   # blue tit beak, closed / open
-    'F': ['NnnNN', '.NNN.', '..N..'],
-    'Q': ['NnNN', '.NNN', '..N.'],
-    'P': ['NnN..', 'NNNNN', 'NNN..'],
-    'oF': ['NnnNN', 'NmmmN', '.NTN.', '..N..'],
-    'oQ': ['NnNN', 'NmmN', '.NTN', '..N.'],
-    'oP': ['NnNN.', 'NmmmN', 'NTTN.', 'NN...'],
+BEAK = {   # blue tit beak, closed / open: grey with a soft dark rim
+    'F': ['.ONNNNO.', 'ONnnNNNO', '.ONNNNO.', '..ONNO..', '...OO...'],
+    'Q': ['.ONNNO.', 'ONnnNNO', '.ONNNNO', '..ONNO.', '...OO..'],
+    'P': ['ONNN...', 'ONnnNNO', 'ONNNNO.', '.OOO...'],
+    'oF': ['.ONNNNO.', 'ONnnNNNO', 'OmmmmmmO', '.OmTTmO.', '..OOOO..'],
+    'oQ': ['.ONNNO.', 'ONnnNNO', 'OmmmmmO', '.OmTTO.', '..OOO..'],
+    'oP': ['ONNN...', 'ONnnNNO', 'OmmmmO.', 'ONNNO..', '.OOO...'],
 }
 BLUSH = {
     'F': ['..d.d.d..', '.dBBBBBd.', 'dBBBBBBBd', '.dBBBBBd.', '..d.d.d..'],
@@ -237,7 +237,7 @@ LAYOUT = {
                   stripe=[[(-8, 23), (-23, 14), (-44, 13), (-64, 16)], [(8, 23), (23, 14), (44, 13), (64, 16)]]),
         'SE': dict(eyes=[('F', 8, 15, 'L'), ('Q', 39, 9, 'R')], beak=('Q', 46, 23),
                    blush=[('F', -8, 29), ('Q', 51, 20)],
-                   stripe=[[(36, 21), (8, 15), (-22, 13), (-64, 13)], [(48, 19), (39, 9), (52, 6), (66, 6)]]),
+                   stripe=[[(36, 21), (8, 15), (-22, 13), (-64, 13)], [(46, 18), (39, 9), (44, 7)]]),
         'E': dict(eyes=[('P', 34, 8, 'L')], beak=('P', 56, 15),
                   blush=[('P', 21, 26)],
                   stripe=[[(50, 13), (34, 8), (10, 6), (-30, 7), (-64, 10)]]),
@@ -392,7 +392,7 @@ def draw(img, model, C, bt, ox, oy, k, direction, expr, f, yaw=None, rest_pose=N
     if bird:
         g, x, y = lay['beak']
         rows = BEAK[('o' + g) if expr == 'cheer' else g]
-        bc = dict(cols, N=(96, 88, 104), n=(170, 166, 180))
+        bc = dict(cols, N=(150, 144, 160), n=(206, 202, 214), O=(84, 76, 96))
         _stamp(img, fx_ + sx * x, fy_ + y, rows, bc, flip=flip)
         return
     # nose + mouth

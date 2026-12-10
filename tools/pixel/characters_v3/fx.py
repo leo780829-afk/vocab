@@ -5,18 +5,21 @@ from __future__ import annotations
 from faces import _stamp
 
 COL = {
-    'S': (255, 222, 120), 's': (255, 250, 228), 'o': (226, 160, 70),
+    'S': (255, 214, 96), 's': (255, 244, 196), 'o': (214, 140, 56), 'W': (255, 255, 250),
     'H': (246, 120, 146), 'h': (255, 200, 210), 'L': (176, 70, 96), 'r': (255, 246, 240),
 }
-SPARK = [
-    ['.....o.....', '.....S.....', '.....S.....', '....SsS....', 'oSSSSsSSSSo', '....SsS....',
-     '.....S.....', '.....S.....', '.....o.....'],
-    ['...o...', '...S...', '..SsS..', 'oSSsSSo', '..SsS..', '...S...', '...o...'],
+SPARK = [   # 4-point twinkles with a warm gold rim (readable on cream paper and on grass)
+    ['.......o.......', '......oSo......', '......oSo......', '.....oSsSo.....', '.....oSsSo.....',
+     '...ooSSsSSoo...', 'ooSSSSsssSSSSoo', 'oSsssssWsssssSo', 'ooSSSSsssSSSSoo', '...ooSSsSSoo...',
+     '.....oSsSo.....', '.....oSsSo.....', '......oSo......', '......oSo......', '.......o.......'],
+    ['....o....', '...oSo...', '...oSo...', '.ooSsSoo.', 'oSssWssSo', '.ooSsSoo.', '...oSo...',
+     '...oSo...', '....o....'],
 ]
-HEART = [
-    ['.LLL...LLL.', 'LHHHL.LHHHL', 'LHrhHLHHHHL', 'LHhhHHHHHHL', 'LHHHHHHHHHL', '.LHHHHHHHL.',
-     '..LHHHHHL..', '...LHHHL...', '....LHL....', '.....L.....'],
-    ['.LL.LL.', 'LrHLHHL', 'LHHHHHL', '.LHHHL.', '..LHL..', '...L...'],
+HEART = [   # soft storybook hearts: rose body, pale highlight, deeper rose rim
+    ['..LLLL...LLLL..', '.LHHHHL.LHHHHL.', 'LHrrhHHLHHHHHHL', 'LHrhhHHHHHHHHHL', 'LHhhHHHHHHHHHHL',
+     'LHHHHHHHHHHHHHL', '.LHHHHHHHHHHHL.', '..LHHHHHHHHHL..', '...LHHHHHHHL...', '....LHHHHHL....',
+     '.....LHHHL.....', '......LHL......', '.......L.......'],
+    ['.LLL.LLL.', 'LHrhLHHHL', 'LHhHHHHHL', 'LHHHHHHHL', '.LHHHHHL.', '..LHHHL..', '...LHL...', '....L....'],
 ]
 RES = 2
 
