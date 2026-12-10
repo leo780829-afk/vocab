@@ -374,7 +374,7 @@
    (~0.15x / 0.4x / 1x of the runner's travel), the runner slides right. Both ease over 0.4s. */
 .lane-track {
   --scene-h: 10rem;
-  --rs: calc(var(--scene-h) * 0.82); /* runner (sprite box) size */
+  --rs: calc(var(--scene-h) * 0.62); /* runner (sprite box) size: ~24% smaller than 0.82 (Leo 05:13) */
   /* Ground line = top of the solid front grass in near.webp. The near layer is 42% of the scene, scaled 1.06
      from its bottom; near.webp is opaque in every column from 84% of its height down (above that are grass
      blades and the pale band behind them; scripts/measure-sprite-feet.py). Feet go on that line, so they
@@ -412,7 +412,7 @@
   transform: translate3d(calc(var(--p, 0) * -6%), 0, 0);
 }
 .layer-mid {
-  bottom: 14%;
+  bottom: 0; /* lowered so the tree bases overlap the front grass: removes the pale band between trees and grass */
   height: 58%;
   transform: translate3d(calc(var(--p, 0) * -16%), 0, 0);
 }
@@ -1226,7 +1226,7 @@
   height: 100%;
 }
 .map-layer-mid {
-  bottom: 4%;
+  bottom: 0; /* lowered so the tree bases overlap the front grass: removes the pale band */
   height: 34%;
 }
 .map-layer-near {
