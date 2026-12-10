@@ -1,5 +1,5 @@
 import { h, clear, flash } from '../core/dom.js';
-import { emo } from '../core/emoji.js';
+import { emo, spriteFor } from '../core/emoji.js';
 import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
 import { questionSource } from '../core/words.js';
@@ -20,12 +20,41 @@ export function startTug(ctx) {
   const correct = [0, 0];
 
   const shell = ctx.shell();
-  const rope = h('div.rope', h('div.rope-line'), h('div.rope-flag', emo('🚩')));
-  const pullers = (t, side) => h(`div.pullers.${side}`, [0, 1, 2].map(() => emo(t.emoji, 'puller')));
+  // Watercolor scene: forest layers (race art), 3 forest friends per side gripping a braided rope, centre flag
+  // over a mud puddle. Presentation only: classes / CSS vars toggled from the game state below.
+  const rope = h('div.rope', h('div.rope-line'), h('div.rope-knot'), h('div.rope-flag', h('img.rope-flag-img', { src: 'art/ui/flag.png', alt: '', draggable: 'false' })));
+  const pullers = (t, side) => {
+    const poses = ['idle', 'run', 'cheer'].map((pose) => [pose, spriteFor(t, pose)]);
+    const art = poses.every(([, src]) => src);
+    return h(
+      `div.pullers.${side}.${art ? 'is-sprite' : 'is-emoji'}`,
+      [0, 1, 2].map((k) =>
+        h(
+          `div.puller.slot-${k}`,
+          { style: { '--k': k } },
+          h('div.puller-shadow'),
+          h('span.puff.p0'),
+          h('span.puff.p1'),
+          h('span.puff.p2'),
+          h('div.puller-body', art ? poses.map(([pose, src]) => h(`img.puller-sprite.sprite-${pose}`, { src, alt: '', draggable: 'false' })) : emo(t.emoji, 'puller-emo')),
+        ),
+      ),
+      h('div.tug-sparkles', ...['✦', '♥', '✧', '♥', '✦'].map((c, k) => h(`span.sp${k}`, c))),
+    );
+  };
   const leftP = pullers(teams[0], 'left');
   const rightP = pullers(teams[1], 'right');
-  const ropeTrack = h('div.rope-track', { style: { '--steps': steps } }, h('div.win-line.left', { style: { '--tc': teams[0].color } }), h('div.center-line'), h('div.win-line.right', { style: { '--tc': teams[1].color } }), h('div.rope-mover', leftP, rope, rightP));
-  const scene = h('section.tug-scene', h('div.tug-label.left', { style: { '--tc': teams[0].color } }, teams[0].name), ropeTrack, h('div.tug-label.right', { style: { '--tc': teams[1].color } }, teams[1].name));
+  const ropeTrack = h(
+    'div.rope-track.tug-play',
+    { style: { '--steps': steps, '--pos': '0%' } },
+    ...['far', 'mid', 'near'].map((k) => h(`div.tug-layer.tug-${k}`, { style: { backgroundImage: `url(art/bg/${k}.webp)` } })),
+    h('div.tug-mud'),
+    h('div.win-line.left', { style: { '--tc': teams[0].color } }),
+    h('div.center-line'),
+    h('div.win-line.right', { style: { '--tc': teams[1].color } }),
+    h('div.rope-mover', leftP, rope, rightP),
+  );
+  const scene = h('section.tug-scene', ropeTrack, h('div.tug-label.left', { style: { '--tc': teams[0].color } }, teams[0].name), h('div.tug-label.right', { style: { '--tc': teams[1].color } }, teams[1].name));
 
   const halves = teams.map((t, i) => makeHalf(t, i));
   shell.body.append(h('div.tug', scene, h('section.tug-halves', halves.map((x) => x.el))));
@@ -65,6 +94,7 @@ export function startTug(ctx) {
       sfx('pull');
       pos += i === 0 ? -1 : 1;
       updateRope();
+      pullFx(i);
       burstAt(half.buttons[k], teams[i].color);
       if (Math.abs(pos) >= steps) return finish(i);
       T.after(350, () => half.next());
@@ -85,6 +115,10 @@ export function startTug(ctx) {
     ropeTrack.classList.toggle('lean-right', pos > 0);
     flash(ropeTrack, 'tug-jolt', 300);
   }
+  // the team that just scored: run pose, extra pull, dust puffs at its feet (~0.5s)
+  function pullFx(i) {
+    flash(ropeTrack, i === 0 ? 'pull-left' : 'pull-right', 550);
+  }
 
   function tick() {
     timeLeft--;
@@ -104,7 +138,9 @@ export function startTug(ctx) {
     if (winner >= 0) {
       scores[winner] += 3;
       ropeTrack.classList.add(winner === 0 ? 'won-left' : 'won-right');
-    }
+      burstAt(winner === 0 ? leftP : rightP, teams[winner].color);
+    } else ropeTrack.classList.add('is-draw');
+    ropeTrack.classList.remove('tug-play', 'pull-left', 'pull-right');
     sfx('win');
     ctx.finish({
       scores,
