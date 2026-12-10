@@ -15,7 +15,7 @@
       "name": "leg_l",
       "w": 6,
       "l": 7,
-      "h": 10,
+      "h": 13,
       "offset": [
         20.0,
         23.0,
@@ -24,18 +24,18 @@
       "pivot": [
         22.5,
         25.125,
-        8.875
+        11.375
       ],
       "axis": null,
       "slices": "bluetit_leg_l_slices.png",
-      "voxels": 116,
+      "voxels": 132,
       "normals": "bluetit_leg_l_normals.png"
     },
     {
       "name": "leg_r",
       "w": 6,
       "l": 7,
-      "h": 10,
+      "h": 13,
       "offset": [
         29.0,
         23.0,
@@ -44,11 +44,11 @@
       "pivot": [
         31.5,
         25.125,
-        8.875
+        11.375
       ],
       "axis": null,
       "slices": "bluetit_leg_r_slices.png",
-      "voxels": 116,
+      "voxels": 132,
       "normals": "bluetit_leg_r_normals.png"
     },
     {
@@ -59,7 +59,7 @@
       "offset": [
         16.0,
         15.0,
-        7.0
+        10.0
       ],
       "pivot": [
         27.0,
@@ -68,7 +68,7 @@
       ],
       "axis": null,
       "slices": "bluetit_body_slices.png",
-      "voxels": 4664,
+      "voxels": 4630,
       "normals": "bluetit_body_normals.png"
     },
     {
@@ -79,16 +79,16 @@
       "offset": [
         23.0,
         8.0,
-        6.0
+        9.0
       ],
       "pivot": [
         27.0,
         16.375,
-        12.0
+        14.5
       ],
       "axis": null,
       "slices": "bluetit_tail_slices.png",
-      "voxels": 162,
+      "voxels": 158,
       "normals": "bluetit_tail_normals.png"
     },
     {
@@ -99,12 +99,12 @@
       "offset": [
         14.0,
         17.0,
-        11.0
+        13.0
       ],
       "pivot": [
         18.25,
         23.25,
-        23.875
+        26.375
       ],
       "axis": null,
       "slices": "bluetit_wing_l_slices.png",
@@ -119,12 +119,12 @@
       "offset": [
         36.0,
         17.0,
-        11.0
+        13.0
       ],
       "pivot": [
         35.75,
         23.25,
-        23.875
+        26.375
       ],
       "axis": null,
       "slices": "bluetit_wing_r_slices.png",
@@ -135,20 +135,20 @@
       "name": "head",
       "w": 33,
       "l": 28,
-      "h": 30,
+      "h": 33,
       "offset": [
         11.0,
         12.0,
-        24.0
+        26.0
       ],
       "pivot": [
         27.0,
         25.125,
-        25.125
+        27.625
       ],
       "axis": null,
       "slices": "bluetit_head_slices.png",
-      "voxels": 14104,
+      "voxels": 14179,
       "normals": "bluetit_head_normals.png"
     }
   ],
@@ -160,7 +160,7 @@
       "origin": [
         11.5,
         37.875,
-        42.625
+        45.125
       ],
       "uAxis": [
         1.0,
@@ -193,7 +193,7 @@
     "head_center": [
       27.0,
       25.125,
-      37.625
+      40.125
     ],
     "character": "bluetit",
     "voxels_per_model_unit": 1.25

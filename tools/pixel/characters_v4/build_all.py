@@ -73,6 +73,11 @@ def build_rig(name):
     for dr in ("SE", "E", "W", "SW"):
         dd = stack4.export_decal(faces4.decal_image(name, dr), d, f"{name}_face_{dr}", origin=(0, 0, 0), part="head")
         log(f"  articulate.export_decal('{name}_face_{dr}') -> {dd['w']} x {dd['h']} px -> {d / dd['image']}")
+    from views_to_slices import thin_runs
+    rig = stack4.Rig(d)
+    for pn, pr in rig.parts.items():
+        tr = thin_runs(pr["vol"])
+        log(f"  views_to_slices.thin_runs({name}_{pn}_slices.png) -> {'OK, no 1px-thin parts' if not tr else 'THIN slices ' + str(tr)}")
     run(["python3", f"{SKILL}/articulate.py", rig_path, "--html", d / f"{name}_rig_viewer.html", "--title", f"{name} v4 rig"])
     return rig_path
 

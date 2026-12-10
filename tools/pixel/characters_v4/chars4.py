@@ -227,11 +227,11 @@ def squirrel():
     parent["head"] = "body"
     for s, n in ((-1, "ear_l"), (1, "ear_r")):
         e = vol()
-        ex = C + s * 7.6
-        ell(e, ex, CY - 0.5, 38.5, 2.6, 1.7, 3.6, fur)
-        ell(e, ex + s * 0.5, CY - 0.8, 42.5, 1.4, 1.2, 1.8, R("cocoa", 1))   # ear tuft
-        paint(e, lambda x, y, z: (y >= CY + 0.5) & (z < 40.5) & (np.abs(x - ex) < 1.4), R("pink", 2))
-        parts[n], piv[n] = e, (ex, CY - 0.5, 36.0)
+        ex = C + s * 7.0          # ears sit on TOP of the head, a little back, so they never cover the face
+        ell(e, ex, CY - 2.0, 40.0, 2.6, 1.7, 3.4, fur)
+        ell(e, ex + s * 0.4, CY - 2.2, 43.4, 1.9, 1.7, 1.7, R("cocoa", 1))   # ear tuft (>= 2 px: skill thin-part rule)
+        paint(e, lambda x, y, z: (y >= CY - 1.0) & (z < 42.0) & (np.abs(x - ex) < 1.4), R("pink", 2))
+        parts[n], piv[n] = e, (ex, CY - 2.0, 37.5)
         parent[n] = "head"
     return parts, piv, parent
 
@@ -276,48 +276,49 @@ def bluetit():
     for s, n in ((-1, "leg_l"), (1, "leg_r")):
         v = vol()
         lx = C + s * 3.6
-        for z in range(0, 8):
+        for z in range(0, 10):
             if z <= 1:
                 ell(v, lx, CY + 1.4, z, 2.4, 3.0, 0.6, R("grey", 1))   # little feet
             else:
                 ell(v, lx, CY + 0.5, z, 1.3, 1.3, 0.6, R("grey", 1))   # 2-3 px legs (never blink)
-        parts[n], piv[n] = v, (lx, CY + 0.5, 7)
+        parts[n], piv[n] = v, (lx, CY + 0.5, 9)
     b = vol()
-    ell(b, C, CY, 13.0, 9.0, 7.8, 7.4, R("blue", 1))
+    ell(b, C, CY, 15.0, 9.0, 7.8, 7.4, R("blue", 1))
     paint(b, lambda x, y, z: (y > CY - 1.5), yellow)          # yellow breast
-    paint(b, lambda x, y, z: (y > CY + 3.0) & (np.abs(x - C) < 1.2) & (z < 18), R("blue", 0))  # dark belly stripe
+    paint(b, lambda x, y, z: (y > CY + 3.0) & (np.abs(x - C) < 1.2) & (z < 20), R("blue", 0))  # dark belly stripe
     # satchel strap (diagonal band across the chest) + satchel on the right hip
-    paint(b, lambda x, y, z: (y > CY - 2) & (np.abs((x - C) - (z - 14) * 0.95) < 1.2), R("cocoa", 2))
-    box(b, C + 8, C + 10, CY - 3, CY + 3, 6, 10, R("cocoa", 2))
-    box(b, C + 8, C + 10, CY - 3, CY + 3, 11, 12, R("cocoa", 3))
+    paint(b, lambda x, y, z: (y > CY - 2) & (np.abs((x - C) - (z - 16) * 0.95) < 1.2), R("cocoa", 2))
+    box(b, C + 8, C + 10, CY - 3, CY + 3, 8, 12, R("cocoa", 2))
+    box(b, C + 8, C + 10, CY - 3, CY + 3, 13, 14, R("cocoa", 3))
     parts["body"], piv["body"] = b, (C, CY, 6)
     for s, n in ((-1, "wing_l"), (1, "wing_r")):
         w = vol()
         wx = C + s * 8.6
-        ell(w, wx, CY - 1.0, 14.5, 2.2, 5.4, 6.4, R("blue", 2))
-        paint(w, lambda x, y, z: (np.abs(z - 16.5) < 1.0), white)    # white wing bar
-        paint(w, lambda x, y, z: (z < 11.5), R("blue", 1))            # darker flight feathers
-        parts[n], piv[n] = w, (C + s * 7.0, CY - 1.0, 19.0)
+        ell(w, wx, CY - 1.0, 16.5, 2.2, 5.4, 6.4, R("blue", 2))
+        paint(w, lambda x, y, z: (np.abs(z - 18.5) < 1.0), white)    # white wing bar
+        paint(w, lambda x, y, z: (z < 13.5), R("blue", 1))            # darker flight feathers
+        parts[n], piv[n] = w, (C + s * 7.0, CY - 1.0, 21.0)
         parent[n] = "body"
     t = vol()
     for k in range(7):
-        ell(t, C, CY - 7.5 - k * 0.8, 9.0 - k * 0.6, 3.6 - k * 0.25, 1.6, 1.0, R("blue", 1))
-    parts["tail"], piv["tail"] = t, (C, CY - 6.5, 9.5)
+        ell(t, C, CY - 7.5 - k * 0.8, 11.0 - k * 0.6, 3.6 - k * 0.25, 1.6, 1.0, R("blue", 1))
+    parts["tail"], piv["tail"] = t, (C, CY - 6.5, 11.5)
     parent["tail"] = "body"
     hd = vol()
-    hz = 30.0
+    hz = 32.0
     ell(hd, C, CY + 0.5, hz, 13.4, 11.2, 11.4, white)                 # white face/cheeks
-    paint(hd, lambda x, y, z: (z > hz + 2.0) | (y < CY - 4.0), R("blue", 2))   # blue cap + nape
+    paint(hd, lambda x, y, z: (z > hz + 5.0 - np.maximum(0, CY + 0.5 - y) * 0.25) | (y < CY - 5.0), R("blue", 2))   # blue cap + nape (white face below)
     paint(hd, lambda x, y, z: (z <= hz - 5.5) & (y < CY + 2.0), R("blue", 0))   # navy collar line at the back
-    ell(hd, C, CY - 2.0, hz + 11.0, 3.0, 3.6, 2.0, R("blue", 2))        # little crest tuft
-    parts["head"], piv["head"] = hd, (C, CY + 0.5, 20.0)
+    ell(hd, C, CY - 2.0, hz + 11.0, 3.4, 4.2, 2.8, R("blue", 2))
+    ell(hd, C, CY - 3.5, hz + 13.0, 2.0, 2.4, 1.6, R("blue", 2))        # little crest tuft
+    parts["head"], piv["head"] = hd, (C, CY + 0.5, 22.0)
     parent["head"] = "body"
     return parts, piv, parent
 
 
 MODELS = {"fawn": fawn, "fox": fox, "squirrel": squirrel, "bunny": bunny, "bluetit": bluetit}
 ORDER = ["leg_l", "leg_r", "body", "tail", "arm_l", "arm_r", "wing_l", "wing_r", "head", "ear_l", "ear_r"]
-HEADS = {"bluetit": (C, CY + 0.5, 30.0)}
+HEADS = {"bluetit": (C, CY + 0.5, 32.0)}
 
 
 def build(name: str, out_dir: Path, face_decal: Image.Image | None = None) -> Path:

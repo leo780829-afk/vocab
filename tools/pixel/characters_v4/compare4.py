@@ -99,12 +99,13 @@ def comparison():
     d = ImageDraw.Draw(out)
     d.text((20, 12), "v3 (watercolour storybook, custom 3D raycaster) vs v4 (Q版 chibi, skill sprite stacks) — SE, in-game size at 1080p",
            fill=INK, font=fx4.font(24))
-    y = lab
+    y = lab + 30
     for label, row in (("v3", v3), ("v4", v4)):
         d.text((20, y + row[0].height // 2 - 20), label, fill=INK, font=fx4.font(40))
         for i, im in enumerate(row):
             x = 200 + i * cw + (cw - im.width) // 2
-            out.paste(tile(im, GRASS), (x, y + (v4[0].height - im.height if label == "v3" and im.height < v4[0].height else 0)))
+            rh = max(r.height for r in row)
+            out.paste(tile(im, GRASS), (x, y + rh - im.height))
             if label == "v3":
                 d.text((200 + i * cw + 10, y - 2), ZH[NAMES[i]], fill=INK, font=fx4.font(26))
         y += max(r.height for r in row) + pad

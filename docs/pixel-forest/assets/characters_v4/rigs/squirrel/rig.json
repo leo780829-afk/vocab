@@ -154,41 +154,41 @@
     {
       "name": "ear_l",
       "w": 6,
-      "l": 4,
-      "h": 12,
+      "l": 5,
+      "h": 11,
       "offset": [
-        15.0,
-        22.0,
-        44.0
+        16.0,
+        20.0,
+        46.0
       ],
       "pivot": [
-        17.5,
-        23.875,
-        45.125
+        18.25,
+        22.0,
+        47.0
       ],
       "axis": null,
       "slices": "squirrel_ear_l_slices.png",
-      "voxels": 145,
+      "voxels": 157,
       "normals": "squirrel_ear_l_normals.png"
     },
     {
       "name": "ear_r",
       "w": 6,
-      "l": 4,
-      "h": 12,
+      "l": 5,
+      "h": 11,
       "offset": [
-        34.0,
-        22.0,
-        44.0
+        33.0,
+        20.0,
+        46.0
       ],
       "pivot": [
-        36.5,
-        23.875,
-        45.125
+        35.75,
+        22.0,
+        47.0
       ],
       "axis": null,
       "slices": "squirrel_ear_r_slices.png",
-      "voxels": 145,
+      "voxels": 157,
       "normals": "squirrel_ear_r_normals.png"
     }
   ],

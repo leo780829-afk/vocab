@@ -60,7 +60,7 @@
     "squirrel": {
       "sheet": "squirrel_sheet.png",
       "colours": 16,
-      "bytes": 61808
+      "bytes": 62602
     },
     "bunny": {
       "sheet": "bunny_sheet.png",
@@ -70,7 +70,7 @@
     "bluetit": {
       "sheet": "bluetit_sheet.png",
       "colours": 24,
-      "bytes": 47318
+      "bytes": 50024
     }
   }
 }

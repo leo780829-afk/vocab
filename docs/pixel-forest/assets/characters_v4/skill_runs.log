@@ -17,6 +17,15 @@
   articulate.export_decal('fawn_face_E') -> 11 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/fawn/fawn_face_E_decal.png
   articulate.export_decal('fawn_face_W') -> 12 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/fawn/fawn_face_W_decal.png
   articulate.export_decal('fawn_face_SW') -> 18 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/fawn/fawn_face_SW_decal.png
+  views_to_slices.thin_runs(fawn_leg_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fawn_leg_r_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fawn_body_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fawn_tail_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fawn_arm_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fawn_arm_r_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fawn_head_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fawn_ear_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fawn_ear_r_slices.png) -> OK, no 1px-thin parts
 $ python3 ~/.claude/skills/sprite-stacking/scripts/articulate.py docs/pixel-forest/assets/characters_v4/rigs/fawn/rig.json --html docs/pixel-forest/assets/characters_v4/rigs/fawn/fawn_rig_viewer.html --title fawn v4 rig
     3D rig viewer -> docs/pixel-forest/assets/characters_v4/rigs/fawn/fawn_rig_viewer.html
 $ python3 ~/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/characters_v4/rigs/fawn/fawn_rest_views.png docs/pixel-forest/assets/characters_v4/rigs/fawn/fawn_rest_hull_slices.png --slices 56 --top-nose down --colours 40 --shade 0 --preview docs/pixel-forest/assets/characters_v4/rigs/fawn/fawn_check.png --html docs/pixel-forest/assets/characters_v4/rigs/fawn/fawn_hull_viewer.html
@@ -39,6 +48,15 @@ $ python3 ~/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel
   articulate.export_decal('fox_face_E') -> 11 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/fox/fox_face_E_decal.png
   articulate.export_decal('fox_face_W') -> 12 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/fox/fox_face_W_decal.png
   articulate.export_decal('fox_face_SW') -> 18 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/fox/fox_face_SW_decal.png
+  views_to_slices.thin_runs(fox_leg_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fox_leg_r_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fox_body_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fox_tail_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fox_arm_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fox_arm_r_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fox_head_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fox_ear_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(fox_ear_r_slices.png) -> OK, no 1px-thin parts
 $ python3 ~/.claude/skills/sprite-stacking/scripts/articulate.py docs/pixel-forest/assets/characters_v4/rigs/fox/rig.json --html docs/pixel-forest/assets/characters_v4/rigs/fox/fox_rig_viewer.html --title fox v4 rig
     3D rig viewer -> docs/pixel-forest/assets/characters_v4/rigs/fox/fox_rig_viewer.html
 $ python3 ~/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/characters_v4/rigs/fox/fox_rest_views.png docs/pixel-forest/assets/characters_v4/rigs/fox/fox_rest_hull_slices.png --slices 56 --top-nose down --colours 40 --shade 0 --preview docs/pixel-forest/assets/characters_v4/rigs/fox/fox_check.png --html docs/pixel-forest/assets/characters_v4/rigs/fox/fox_hull_viewer.html
@@ -53,18 +71,28 @@ $ python3 ~/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel
   articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/squirrel', 'squirrel_arm_l', pivot=(18.25, 25.12, 19.5)) -> 14 slices of 9 x 7 px, 322 voxels -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_arm_l_slices.png
   articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/squirrel', 'squirrel_arm_r', pivot=(35.75, 25.12, 19.5)) -> 14 slices of 9 x 7 px, 322 voxels -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_arm_r_slices.png
   articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/squirrel', 'squirrel_head', pivot=(27.0, 25.12, 22.62)) -> 27 slices of 33 x 29 px, 13043 voxels -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_head_slices.png
-  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/squirrel', 'squirrel_ear_l', pivot=(17.5, 23.88, 45.12)) -> 12 slices of 6 x 4 px, 145 voxels -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_ear_l_slices.png
-  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/squirrel', 'squirrel_ear_r', pivot=(36.5, 23.88, 45.12)) -> 12 slices of 6 x 4 px, 145 voxels -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_ear_r_slices.png
+  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/squirrel', 'squirrel_ear_l', pivot=(18.25, 22.0, 47.0)) -> 11 slices of 6 x 5 px, 157 voxels -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_ear_l_slices.png
+  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/squirrel', 'squirrel_ear_r', pivot=(35.75, 22.0, 47.0)) -> 11 slices of 6 x 5 px, 157 voxels -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_ear_r_slices.png
   articulate.export_decal('squirrel_face', origin=(14.5, 37.88, 40.75), u=(1,0,0), v=(0,0,-1), part='head') -> 25 x 10 px decal -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_face_decal.png
   articulate.write_rig_manifest('docs/pixel-forest/assets/characters_v4/rigs/squirrel', 9 parts, bounds=(55,50,75), decals=1) -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/rig.json
   articulate.export_decal('squirrel_face_SE') -> 21 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_face_SE_decal.png
   articulate.export_decal('squirrel_face_E') -> 11 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_face_E_decal.png
   articulate.export_decal('squirrel_face_W') -> 12 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_face_W_decal.png
   articulate.export_decal('squirrel_face_SW') -> 18 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_face_SW_decal.png
+  views_to_slices.thin_runs(squirrel_leg_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(squirrel_leg_r_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(squirrel_body_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(squirrel_tail_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(squirrel_arm_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(squirrel_arm_r_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(squirrel_head_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(squirrel_ear_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(squirrel_ear_r_slices.png) -> OK, no 1px-thin parts
 $ python3 ~/.claude/skills/sprite-stacking/scripts/articulate.py docs/pixel-forest/assets/characters_v4/rigs/squirrel/rig.json --html docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_rig_viewer.html --title squirrel v4 rig
     3D rig viewer -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_rig_viewer.html
-$ python3 ~/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_rest_views.png docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_rest_hull_slices.png --slices 56 --top-nose down --colours 40 --shade 0 --preview docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_check.png --html docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_hull_viewer.html
-    56 slices of 33 x 41 px -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_rest_hull_slices.png
+$ python3 ~/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_rest_views.png docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_rest_hull_slices.png --slices 57 --top-nose down --colours 40 --shade 0 --preview docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_check.png --html docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_hull_viewer.html
+    57 slices of 33 x 41 px -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_rest_hull_slices.png
+    warning: slices 49-52 hold a 1px-thin part; it will blink as the stack turns. Draw posts, ropes and antennas at least 2px wide in the views.
     preview -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_check.png
     viewer -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/squirrel_hull_viewer.html
 ## bunny: sculpt + export articulated sub-stacks (python: articulate.VoxelVolume / export_part / export_decal / write_rig_manifest)
@@ -83,6 +111,15 @@ $ python3 ~/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel
   articulate.export_decal('bunny_face_E') -> 11 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/bunny/bunny_face_E_decal.png
   articulate.export_decal('bunny_face_W') -> 12 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/bunny/bunny_face_W_decal.png
   articulate.export_decal('bunny_face_SW') -> 18 x 10 px -> docs/pixel-forest/assets/characters_v4/rigs/bunny/bunny_face_SW_decal.png
+  views_to_slices.thin_runs(bunny_leg_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bunny_leg_r_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bunny_body_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bunny_tail_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bunny_arm_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bunny_arm_r_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bunny_head_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bunny_ear_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bunny_ear_r_slices.png) -> OK, no 1px-thin parts
 $ python3 ~/.claude/skills/sprite-stacking/scripts/articulate.py docs/pixel-forest/assets/characters_v4/rigs/bunny/rig.json --html docs/pixel-forest/assets/characters_v4/rigs/bunny/bunny_rig_viewer.html --title bunny v4 rig
     3D rig viewer -> docs/pixel-forest/assets/characters_v4/rigs/bunny/bunny_rig_viewer.html
 $ python3 ~/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/characters_v4/rigs/bunny/bunny_rest_views.png docs/pixel-forest/assets/characters_v4/rigs/bunny/bunny_rest_hull_slices.png --slices 66 --top-nose down --colours 40 --shade 0 --preview docs/pixel-forest/assets/characters_v4/rigs/bunny/bunny_check.png --html docs/pixel-forest/assets/characters_v4/rigs/bunny/bunny_hull_viewer.html
@@ -90,31 +127,38 @@ $ python3 ~/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel
     preview -> docs/pixel-forest/assets/characters_v4/rigs/bunny/bunny_check.png
     viewer -> docs/pixel-forest/assets/characters_v4/rigs/bunny/bunny_hull_viewer.html
 ## bluetit: sculpt + export articulated sub-stacks (python: articulate.VoxelVolume / export_part / export_decal / write_rig_manifest)
-  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_leg_l', pivot=(22.5, 25.12, 8.88)) -> 10 slices of 6 x 7 px, 116 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_leg_l_slices.png
-  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_leg_r', pivot=(31.5, 25.12, 8.88)) -> 10 slices of 6 x 7 px, 116 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_leg_r_slices.png
-  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_body', pivot=(27.0, 24.5, 7.62)) -> 19 slices of 25 x 20 px, 4664 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_body_slices.png
-  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_tail', pivot=(27.0, 16.38, 12.0)) -> 7 slices of 9 x 10 px, 162 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_tail_slices.png
-  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_wing_l', pivot=(18.25, 23.25, 23.88)) -> 16 slices of 5 x 13 px, 613 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_wing_l_slices.png
-  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_wing_r', pivot=(35.75, 23.25, 23.88)) -> 16 slices of 5 x 13 px, 613 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_wing_r_slices.png
-  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_head', pivot=(27.0, 25.12, 25.12)) -> 30 slices of 33 x 28 px, 14104 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_head_slices.png
-  articulate.export_decal('bluetit_face', origin=(11.5, 37.88, 42.62), u=(1,0,0), v=(0,0,-1), part='head') -> 31 x 8 px decal -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_face_decal.png
+  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_leg_l', pivot=(22.5, 25.12, 11.38)) -> 13 slices of 6 x 7 px, 132 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_leg_l_slices.png
+  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_leg_r', pivot=(31.5, 25.12, 11.38)) -> 13 slices of 6 x 7 px, 132 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_leg_r_slices.png
+  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_body', pivot=(27.0, 24.5, 7.62)) -> 19 slices of 25 x 20 px, 4630 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_body_slices.png
+  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_tail', pivot=(27.0, 16.38, 14.5)) -> 7 slices of 9 x 10 px, 158 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_tail_slices.png
+  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_wing_l', pivot=(18.25, 23.25, 26.38)) -> 16 slices of 5 x 13 px, 613 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_wing_l_slices.png
+  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_wing_r', pivot=(35.75, 23.25, 26.38)) -> 16 slices of 5 x 13 px, 613 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_wing_r_slices.png
+  articulate.export_part(VoxelVolume(55,50,75), 'docs/pixel-forest/assets/characters_v4/rigs/bluetit', 'bluetit_head', pivot=(27.0, 25.12, 27.62)) -> 33 slices of 33 x 28 px, 14179 voxels -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_head_slices.png
+  articulate.export_decal('bluetit_face', origin=(11.5, 37.88, 45.12), u=(1,0,0), v=(0,0,-1), part='head') -> 31 x 8 px decal -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_face_decal.png
   articulate.write_rig_manifest('docs/pixel-forest/assets/characters_v4/rigs/bluetit', 7 parts, bounds=(55,50,75), decals=1) -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/rig.json
   articulate.export_decal('bluetit_face_SE') -> 29 x 8 px -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_face_SE_decal.png
   articulate.export_decal('bluetit_face_E') -> 22 x 8 px -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_face_E_decal.png
   articulate.export_decal('bluetit_face_W') -> 18 x 8 px -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_face_W_decal.png
   articulate.export_decal('bluetit_face_SW') -> 27 x 8 px -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_face_SW_decal.png
+  views_to_slices.thin_runs(bluetit_leg_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bluetit_leg_r_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bluetit_body_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bluetit_tail_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bluetit_wing_l_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bluetit_wing_r_slices.png) -> OK, no 1px-thin parts
+  views_to_slices.thin_runs(bluetit_head_slices.png) -> OK, no 1px-thin parts
 $ python3 ~/.claude/skills/sprite-stacking/scripts/articulate.py docs/pixel-forest/assets/characters_v4/rigs/bluetit/rig.json --html docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_rig_viewer.html --title bluetit v4 rig
     3D rig viewer -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_rig_viewer.html
-$ python3 ~/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_rest_views.png docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_rest_hull_slices.png --slices 54 --top-nose down --colours 40 --shade 0 --preview docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_check.png --html docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_hull_viewer.html
-    54 slices of 33 x 32 px -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_rest_hull_slices.png
+$ python3 ~/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_rest_views.png docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_rest_hull_slices.png --slices 59 --top-nose down --colours 40 --shade 0 --preview docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_check.png --html docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_hull_viewer.html
+    59 slices of 33 x 32 px -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_rest_hull_slices.png
     preview -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_check.png
     viewer -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/bluetit_hull_viewer.html
 ## render: pose sub-stacks per frame -> render_stack_image (8 directions x 22 poses per character)
-  bluetit: 176 frames = 22 poses x 8 dirs, each = Rig.compose() + views_to_slices.render_stack_image(squash=0.6, spacing=0.8) x2 (colour + id/z pass); 22 frame strips 75 slices of 55 x 50 px -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/frames  [18.9s]  clipped alpha=0
-  bunny: 176 frames = 22 poses x 8 dirs, each = Rig.compose() + views_to_slices.render_stack_image(squash=0.6, spacing=0.8) x2 (colour + id/z pass); 22 frame strips 75 slices of 55 x 50 px -> docs/pixel-forest/assets/characters_v4/rigs/bunny/frames  [22.4s]  clipped alpha=0
-  fawn: 176 frames = 22 poses x 8 dirs, each = Rig.compose() + views_to_slices.render_stack_image(squash=0.6, spacing=0.8) x2 (colour + id/z pass); 22 frame strips 75 slices of 55 x 50 px -> docs/pixel-forest/assets/characters_v4/rigs/fawn/frames  [22.7s]  clipped alpha=0
-  fox: 176 frames = 22 poses x 8 dirs, each = Rig.compose() + views_to_slices.render_stack_image(squash=0.6, spacing=0.8) x2 (colour + id/z pass); 22 frame strips 75 slices of 55 x 50 px -> docs/pixel-forest/assets/characters_v4/rigs/fox/frames  [23.0s]  clipped alpha=0
-  squirrel: 176 frames = 22 poses x 8 dirs, each = Rig.compose() + views_to_slices.render_stack_image(squash=0.6, spacing=0.8) x2 (colour + id/z pass); 22 frame strips 75 slices of 55 x 50 px -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/frames  [23.0s]  clipped alpha=0
+  bluetit: 176 frames = 22 poses x 8 dirs, each = Rig.compose() + views_to_slices.render_stack_image(squash=0.6, spacing=0.8) x2 (colour + id/z pass); 22 frame strips 75 slices of 55 x 50 px -> docs/pixel-forest/assets/characters_v4/rigs/bluetit/frames  [19.4s]  clipped alpha=0
+  fawn: 176 frames = 22 poses x 8 dirs, each = Rig.compose() + views_to_slices.render_stack_image(squash=0.6, spacing=0.8) x2 (colour + id/z pass); 22 frame strips 75 slices of 55 x 50 px -> docs/pixel-forest/assets/characters_v4/rigs/fawn/frames  [22.8s]  clipped alpha=0
+  bunny: 176 frames = 22 poses x 8 dirs, each = Rig.compose() + views_to_slices.render_stack_image(squash=0.6, spacing=0.8) x2 (colour + id/z pass); 22 frame strips 75 slices of 55 x 50 px -> docs/pixel-forest/assets/characters_v4/rigs/bunny/frames  [23.1s]  clipped alpha=0
+  fox: 176 frames = 22 poses x 8 dirs, each = Rig.compose() + views_to_slices.render_stack_image(squash=0.6, spacing=0.8) x2 (colour + id/z pass); 22 frame strips 75 slices of 55 x 50 px -> docs/pixel-forest/assets/characters_v4/rigs/fox/frames  [23.1s]  clipped alpha=0
+  squirrel: 176 frames = 22 poses x 8 dirs, each = Rig.compose() + views_to_slices.render_stack_image(squash=0.6, spacing=0.8) x2 (colour + id/z pass); 22 frame strips 75 slices of 55 x 50 px -> docs/pixel-forest/assets/characters_v4/rigs/squirrel/frames  [23.1s]  clipped alpha=0
 ## props: sculpt (VoxelVolume, shared palette, albedo only) -> 4-view sheet -> views_to_slices.py carve
 $ python3 ~/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/characters_v4/props/tree_views.png docs/pixel-forest/assets/characters_v4/props/tree_slices.png --slices 50 --top-nose down --colours 0 --shade 0 --preview docs/pixel-forest/assets/characters_v4/props/tree_check.png --html docs/pixel-forest/assets/characters_v4/props/tree_viewer.html --round
     50 slices of 28 x 27 px -> docs/pixel-forest/assets/characters_v4/props/tree_slices.png

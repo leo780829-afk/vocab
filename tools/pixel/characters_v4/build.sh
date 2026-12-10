@@ -23,10 +23,13 @@ PY
 node $T/shoot_mock.mjs                                       # race_mock_v4.html -> 1920x1080 png
 python3 $T/compare4.py                                       # contact + comparison sheets
 python3 $T/palette_audit.py                                  # whole-scene colour count
+python3 $T/face_experiment.py                                # voxel-painted face vs decal face (evidence)
+python3 $T/evidence4.py                                      # skill_evidence.txt
 EVID="${EVIDENCE:-/workspace/vocab_pixel_proto_evidence/characters_v4}"
 if [ "${NO_EVIDENCE:-0}" != "1" ]; then
   mkdir -p "$EVID"
-  cp $A/*.png $A/*.gif $A/skill_runs.log "$EVID/"
+  cp $A/*.png $A/*.gif $A/skill_runs.log $A/palette_audit.txt "$EVID/"
+  mkdir -p "$EVID/critique" && cp $A/critique/*.png "$EVID/critique/"
   [ -f $A/skill_evidence.txt ] && cp $A/skill_evidence.txt "$EVID/"
   echo "evidence -> $EVID"
 fi
