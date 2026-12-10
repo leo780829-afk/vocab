@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "bounds": {
+    "w": 30,
+    "l": 44,
+    "h": 50
+  },
+  "center": [
+    14.5,
+    21.5,
+    0.0
+  ],
+  "parts": [
+    {
+      "name": "fawn_walk_f0",
+      "w": 28,
+      "l": 38,
+      "h": 47,
+      "offset": [
+        1.0,
+        6.0,
+        0.0
+      ],
+      "pivot": [
+        14.5,
+        21.5,
+        0.0
+      ],
+      "axis": null,
+      "slices": "fawn_walk_f0_slices.png",
+      "voxels": 5775,
+      "normals": "fawn_walk_f0_normals.png"
+    },
+    {
+      "name": "fawn_walk_f1",
+      "w": 28,
+      "l": 38,
+      "h": 47,
+      "offset": [
+        1.0,
+        6.0,
+        0.0
+      ],
+      "pivot": [
+        14.5,
+        21.5,
+        0.0
+      ],
+      "axis": null,
+      "slices": "fawn_walk_f1_slices.png",
+      "voxels": 6286,
+      "normals": "fawn_walk_f1_normals.png"
+    },
+    {
+      "name": "fawn_walk_f2",
+      "w": 28,
+      "l": 38,
+      "h": 47,
+      "offset": [
+        1.0,
+        6.0,
+        0.0
+      ],
+      "pivot": [
+        14.5,
+        21.5,
+        0.0
+      ],
+      "axis": null,
+      "slices": "fawn_walk_f2_slices.png",
+      "voxels": 6286,
+      "normals": "fawn_walk_f2_normals.png"
+    },
+    {
+      "name": "fawn_walk_f3",
+      "w": 28,
+      "l": 38,
+      "h": 47,
+      "offset": [
+        1.0,
+        6.0,
+        0.0
+      ],
+      "pivot": [
+        14.5,
+        21.5,
+        0.0
+      ],
+      "axis": null,
+      "slices": "fawn_walk_f3_slices.png",
+      "voxels": 5815,
+      "normals": "fawn_walk_f3_normals.png"
+    },
+    {
+      "name": "fawn_walk_f4",
+      "w": 28,
+      "l": 38,
+      "h": 47,
+      "offset": [
+        1.0,
+        6.0,
+        0.0
+      ],
+      "pivot": [
+        14.5,
+        21.5,
+        0.0
+      ],
+      "axis": null,
+      "slices": "fawn_walk_f4_slices.png",
+      "voxels": 6286,
+      "normals": "fawn_walk_f4_normals.png"
+    },
+    {
+      "name": "fawn_walk_f5",
+      "w": 28,
+      "l": 38,
+      "h": 47,
+      "offset": [
+        1.0,
+        6.0,
+        0.0
+      ],
+      "pivot": [
+        14.5,
+        21.5,
+        0.0
+      ],
+      "axis": null,
+      "slices": "fawn_walk_f5_slices.png",
+      "voxels": 6286,
+      "normals": "fawn_walk_f5_normals.png"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+fawn: 47 slices 28x38 -> 16 frames of 68x104 px in docs/pixel-forest/assets/dirs/fawn
+tree: 50 slices 28x27 -> 16 frames of 59x101 px in docs/pixel-forest/assets/dirs/tree
+pine: 52 slices 26x26 -> 16 frames of 57x101 px in docs/pixel-forest/assets/dirs/pine
+mushroom: 28 slices 24x24 -> 16 frames of 54x75 px in docs/pixel-forest/assets/dirs/mushroom
+stump: 16 slices 20x20 -> 16 frames of 49x59 px in docs/pixel-forest/assets/dirs/stump
+lantern: 42 slices 12x12 -> 16 frames of 37x76 px in docs/pixel-forest/assets/dirs/lantern
+signpost: 31 slices 22x4 -> 16 frames of 43x70 px in docs/pixel-forest/assets/dirs/signpost
+flag: 44 slices 28x28 -> 16 frames of 60x95 px in docs/pixel-forest/assets/dirs/flag

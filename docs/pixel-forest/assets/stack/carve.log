@@ -1,0 +1,41 @@
++ python3 /home/box/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/stack/fawn_views.png docs/pixel-forest/assets/stack/fawn_slices.png --slices 47 --top-nose down --colours 32 --shade 0.15 --preview docs/pixel-forest/assets/stack/fawn_check.png --html docs/pixel-forest/assets/stack/fawn_viewer.html --normals docs/pixel-forest/assets/stack/fawn_normals.png
+47 slices of 28 x 38 px -> docs/pixel-forest/assets/stack/fawn_slices.png
+normals -> docs/pixel-forest/assets/stack/fawn_normals.png
+preview -> docs/pixel-forest/assets/stack/fawn_check.png
+viewer -> docs/pixel-forest/assets/stack/fawn_viewer.html
++ python3 /home/box/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/stack/tree_views.png docs/pixel-forest/assets/stack/tree_slices.png --slices 50 --top-nose down --colours 24 --shade 0.15 --round --preview docs/pixel-forest/assets/stack/tree_check.png --html docs/pixel-forest/assets/stack/tree_viewer.html --normals docs/pixel-forest/assets/stack/tree_normals.png
+50 slices of 28 x 27 px -> docs/pixel-forest/assets/stack/tree_slices.png
+normals -> docs/pixel-forest/assets/stack/tree_normals.png
+preview -> docs/pixel-forest/assets/stack/tree_check.png
+viewer -> docs/pixel-forest/assets/stack/tree_viewer.html
++ python3 /home/box/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/stack/pine_views.png docs/pixel-forest/assets/stack/pine_slices.png --slices 52 --top-nose down --colours 24 --shade 0.15 --round --preview docs/pixel-forest/assets/stack/pine_check.png --html docs/pixel-forest/assets/stack/pine_viewer.html --normals docs/pixel-forest/assets/stack/pine_normals.png
+52 slices of 26 x 26 px -> docs/pixel-forest/assets/stack/pine_slices.png
+normals -> docs/pixel-forest/assets/stack/pine_normals.png
+preview -> docs/pixel-forest/assets/stack/pine_check.png
+viewer -> docs/pixel-forest/assets/stack/pine_viewer.html
++ python3 /home/box/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/stack/mushroom_views.png docs/pixel-forest/assets/stack/mushroom_slices.png --slices 28 --top-nose down --colours 20 --shade 0.15 --round --preview docs/pixel-forest/assets/stack/mushroom_check.png --html docs/pixel-forest/assets/stack/mushroom_viewer.html --normals docs/pixel-forest/assets/stack/mushroom_normals.png
+28 slices of 24 x 24 px -> docs/pixel-forest/assets/stack/mushroom_slices.png
+normals -> docs/pixel-forest/assets/stack/mushroom_normals.png
+preview -> docs/pixel-forest/assets/stack/mushroom_check.png
+viewer -> docs/pixel-forest/assets/stack/mushroom_viewer.html
++ python3 /home/box/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/stack/stump_views.png docs/pixel-forest/assets/stack/stump_slices.png --slices 16 --top-nose down --colours 20 --shade 0.15 --round --preview docs/pixel-forest/assets/stack/stump_check.png --html docs/pixel-forest/assets/stack/stump_viewer.html --normals docs/pixel-forest/assets/stack/stump_normals.png
+16 slices of 20 x 20 px -> docs/pixel-forest/assets/stack/stump_slices.png
+normals -> docs/pixel-forest/assets/stack/stump_normals.png
+preview -> docs/pixel-forest/assets/stack/stump_check.png
+viewer -> docs/pixel-forest/assets/stack/stump_viewer.html
++ python3 /home/box/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/stack/lantern_views.png docs/pixel-forest/assets/stack/lantern_slices.png --slices 42 --top-nose down --colours 20 --shade 0.12 --emissive docs/pixel-forest/assets/stack/lantern_emissive.png --preview docs/pixel-forest/assets/stack/lantern_check.png --html docs/pixel-forest/assets/stack/lantern_viewer.html --normals docs/pixel-forest/assets/stack/lantern_normals.png
+42 slices of 12 x 12 px -> docs/pixel-forest/assets/stack/lantern_slices.png
+normals -> docs/pixel-forest/assets/stack/lantern_normals.png
+emissive -> docs/pixel-forest/assets/stack/lantern_emissive.png
+preview -> docs/pixel-forest/assets/stack/lantern_check.png
+viewer -> docs/pixel-forest/assets/stack/lantern_viewer.html
++ python3 /home/box/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/stack/signpost_views.png docs/pixel-forest/assets/stack/signpost_slices.png --slices 31 --top-nose down --colours 20 --shade 0.15 --preview docs/pixel-forest/assets/stack/signpost_check.png --html docs/pixel-forest/assets/stack/signpost_viewer.html --normals docs/pixel-forest/assets/stack/signpost_normals.png
+31 slices of 22 x 4 px -> docs/pixel-forest/assets/stack/signpost_slices.png
+normals -> docs/pixel-forest/assets/stack/signpost_normals.png
+preview -> docs/pixel-forest/assets/stack/signpost_check.png
+viewer -> docs/pixel-forest/assets/stack/signpost_viewer.html
++ python3 /home/box/.claude/skills/sprite-stacking/scripts/views_to_slices.py docs/pixel-forest/assets/stack/flag_views.png docs/pixel-forest/assets/stack/flag_slices.png --slices 44 --top-nose down --colours 20 --shade 0.15 --preview docs/pixel-forest/assets/stack/flag_check.png --html docs/pixel-forest/assets/stack/flag_viewer.html --normals docs/pixel-forest/assets/stack/flag_normals.png
+44 slices of 28 x 28 px -> docs/pixel-forest/assets/stack/flag_slices.png
+normals -> docs/pixel-forest/assets/stack/flag_normals.png
+preview -> docs/pixel-forest/assets/stack/flag_check.png
+viewer -> docs/pixel-forest/assets/stack/flag_viewer.html

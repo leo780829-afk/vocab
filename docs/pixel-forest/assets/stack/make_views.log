@@ -1,0 +1,8 @@
+fawn: L=44 W=30 H=47 -> docs/pixel-forest/assets/stack/fawn_views.png  (--slices 47)
+tree: L=32 W=32 H=50 -> docs/pixel-forest/assets/stack/tree_views.png  (--slices 50)
+pine: L=26 W=26 H=52 -> docs/pixel-forest/assets/stack/pine_views.png  (--slices 52)
+mushroom: L=26 W=26 H=28 -> docs/pixel-forest/assets/stack/mushroom_views.png  (--slices 28)
+stump: L=26 W=26 H=16 -> docs/pixel-forest/assets/stack/stump_views.png  (--slices 16)
+lantern: L=18 W=18 H=42 -> docs/pixel-forest/assets/stack/lantern_views.png  (--slices 42)
+signpost: L=10 W=24 H=31 -> docs/pixel-forest/assets/stack/signpost_views.png  (--slices 31)
+flag: L=32 W=32 H=44 -> docs/pixel-forest/assets/stack/flag_views.png  (--slices 44)

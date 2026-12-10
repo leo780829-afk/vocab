@@ -1,0 +1,39 @@
+{
+ "frameW": 88,
+ "frameH": 88,
+ "ground": 84,
+ "anims": {
+  "idle": {
+   "row": 0,
+   "frames": 6,
+   "ms": 160
+  },
+  "walk": {
+   "row": 1,
+   "frames": 8,
+   "ms": 90
+  },
+  "celebrate": {
+   "row": 2,
+   "frames": 8,
+   "ms": 110
+  }
+ },
+ "scarfKey": [
+  [
+   255,
+   0,
+   255
+  ],
+  [
+   200,
+   0,
+   200
+  ],
+  [
+   140,
+   0,
+   140
+  ]
+ ]
+}
