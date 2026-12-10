@@ -1,0 +1,120 @@
+{
+  "version": 3,
+  "frameWidth": 224,
+  "frameHeight": 272,
+  "anchor": {
+    "x": 112,
+    "y": 248,
+    "note": "ground contact point inside each frame"
+  },
+  "scale": {
+    "1080p": 1,
+    "2160p": 2
+  },
+  "scaleNote": "v3 is drawn at 2x the pixel density of v2 and shown at 1x on 1080p, so on screen it is the same size as v2 at 2x.",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "yawDeg": {
+    "S": 0,
+    "SE": 45,
+    "E": 90,
+    "NE": 135,
+    "N": 180,
+    "NW": 225,
+    "W": 270,
+    "SW": 315
+  },
+  "directionNote": "S faces the viewer, E faces screen-right, N faces away. Bodies are rendered from the 3D model in every direction (no mirroring). Faces are hand-authored for S / SE / E; SW / W use the SE / E face art mirrored; N / NE / NW show the back of the head.",
+  "raceDirection": "SE",
+  "layout": "row = animIndex * 8 + dirIndex, col = frame; unused cells are empty",
+  "animations": {
+    "idle": {
+      "frames": 6,
+      "msPerFrame": 170,
+      "loop": true,
+      "rowStart": 0
+    },
+    "walk": {
+      "frames": 8,
+      "msPerFrame": 95,
+      "loop": true,
+      "rowStart": 8
+    },
+    "celebrate": {
+      "frames": 8,
+      "msPerFrame": 110,
+      "loop": true,
+      "rowStart": 16
+    }
+  },
+  "characters": {
+    "fawn": {
+      "label": "小鹿",
+      "file": "fawn_sheet.png",
+      "cols": 8,
+      "rows": 24,
+      "opaqueColours": 40,
+      "standingHeightPx": {
+        "S": 197,
+        "SE": 204
+      },
+      "teamAccentMaterial": "leaf"
+    },
+    "fox": {
+      "label": "小狐狸",
+      "file": "fox_sheet.png",
+      "cols": 8,
+      "rows": 24,
+      "opaqueColours": 40,
+      "standingHeightPx": {
+        "S": 210,
+        "SE": 224
+      },
+      "teamAccentMaterial": "blue"
+    },
+    "squirrel": {
+      "label": "小松鼠",
+      "file": "squirrel_sheet.png",
+      "cols": 8,
+      "rows": 24,
+      "opaqueColours": 40,
+      "standingHeightPx": {
+        "S": 208,
+        "SE": 211
+      },
+      "teamAccentMaterial": "pinkscarf"
+    },
+    "bunny": {
+      "label": "小兔",
+      "file": "bunny_sheet.png",
+      "cols": 8,
+      "rows": 24,
+      "opaqueColours": 40,
+      "standingHeightPx": {
+        "S": 220,
+        "SE": 227
+      },
+      "teamAccentMaterial": "yellow"
+    },
+    "bluetit": {
+      "label": "藍山雀",
+      "file": "bluetit_sheet.png",
+      "cols": 8,
+      "rows": 24,
+      "opaqueColours": 40,
+      "standingHeightPx": {
+        "S": 200,
+        "SE": 205
+      },
+      "teamAccentMaterial": "cap"
+    }
+  }
+}

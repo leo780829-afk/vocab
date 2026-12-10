@@ -175,7 +175,7 @@ def build_fawn():
                  nose_pt=(0, 60, 32.5), nose_n=(0, 0.2, 1),
                  blush_dir=(0.66, -0.36, 0.66))
     m.palette = {
-        'fur': M('#dca562', 6, fur=1.0, tuft=True), 'cream': M('#fcefd8', 4, fur=0.7, tuft=True),
+        'fur': M('#dc9c52', 6, fur=1.0, tuft=True), 'cream': M('#fcefd8', 4, fur=0.7, tuft=True),
         'hoof': M('#7a5040', 3), 'antler': M('#b07c55', 3), 'spot': M('#fffaf0', 2),
         'spot2': M('#f8e6c6', 2),
         'pink': M('#f4a9a8', 3), 'leaf': M('#93b966', 3), 'leafdk': M('#6f9a52', 2),

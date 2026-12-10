@@ -67,9 +67,9 @@ def build_ramps(palette):
         n = spec['n']
         pos = POS[n]
         tones = [_tone(spec['base'], p) for p in pos]
-        line = spec['line'] or _line(spec['base'], 0.46)
+        line = spec['line'] or _line(spec['base'], 0.42)
         out[name] = dict(tones=tones, pos=pos, line=line,
-                         line_dk=_line(spec['base'], 0.36),
+                         line_dk=_line(spec['base'], 0.30),
                          line_lt=_line(spec['base'], 0.62, 0.10),
                          inner=_line(spec['base'], 0.60, 0.12),
                          fur=spec['fur'], tuft=spec['tuft'], noinner=not spec.get('inner', True))
@@ -225,17 +225,26 @@ def outline(img, zbuf, matb, mats, ramps, heavy=True):
         out[mk & lit, :3] = ramps[m]['line_lt']
         out[mk, 3] = 255
     if heavy:
-        # second, darker outer pixel on the shadow side (below / right of the shape)
+        # round 3: a second outer pixel ALL ROUND (2 px silhouette, the same physical weight as
+        # v2's 1 px at 2x), still coloured: the part's own dark hue, darkest on the shadow side,
+        # a step softer where the ring pixel is on the lit upper-left
         b = out[..., 3] > 0
         ring_m = np.where(ring, src_m, -1)
-        for dy, dx in ((-1, 0), (0, -1)):       # pixel above / left is ring -> we are below / right
-            nbr = shift(ring_m, -dy, -dx, -1) if False else shift(ring_m, 1 if dy else 0, 1 if dx else 0, -1)
-            add = ~b & (nbr >= 0)
-            for i, m in enumerate(mats):
-                mk = add & (nbr == i)
-                out[mk, :3] = ramps[m]['line_dk']
-                out[mk, 3] = 255
-            b = out[..., 3] > 0
+        ring_lit = np.where(ring, lit, False)
+        nbr_m = np.full(a.shape, -1)
+        nbr_lit = np.zeros(a.shape, bool)
+        for dy, dx in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+            m_ = shift(ring_m, dy, dx, -1)
+            l_ = shift(ring_lit, dy, dx, False)
+            take = (nbr_m < 0) & (m_ >= 0)
+            nbr_m = np.where(take, m_, nbr_m)
+            nbr_lit = np.where(take, l_, nbr_lit)
+        add = ~b & (nbr_m >= 0)
+        for i, m in enumerate(mats):
+            mk = add & (nbr_m == i)
+            out[mk & ~nbr_lit, :3] = ramps[m]['line_dk']
+            out[mk & nbr_lit, :3] = ramps[m]['line']
+            out[mk, 3] = 255
     return out
 
 
