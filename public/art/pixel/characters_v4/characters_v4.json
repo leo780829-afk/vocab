@@ -1,17 +1,18 @@
 {
   "version": 4,
   "frame": {
-    "w": 72,
-    "h": 92,
+    "w": 88,
+    "h": 112,
     "anchor": [
-      36,
-      84
+      44,
+      103
     ]
   },
   "scale": {
-    "1080p": 2,
-    "2160p": 4
+    "1080p": 3,
+    "2160p": 6
   },
+  "grid": "one 640x360 art-px board for 1920x1080",
   "directions": [
     "S",
     "SE",
@@ -48,28 +49,28 @@
   "characters": {
     "fawn": {
       "sheet": "fawn_sheet.png",
-      "colours": 26,
-      "bytes": 38718
+      "colours": 24,
+      "bytes": 50692
     },
     "fox": {
       "sheet": "fox_sheet.png",
       "colours": 22,
-      "bytes": 41653
+      "bytes": 56848
     },
     "squirrel": {
       "sheet": "squirrel_sheet.png",
       "colours": 16,
-      "bytes": 46284
+      "bytes": 61808
     },
     "bunny": {
       "sheet": "bunny_sheet.png",
       "colours": 14,
-      "bytes": 38843
+      "bytes": 52946
     },
     "bluetit": {
       "sheet": "bluetit_sheet.png",
       "colours": 24,
-      "bytes": 35459
+      "bytes": 47318
     }
   }
 }

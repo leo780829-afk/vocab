@@ -119,7 +119,7 @@ def shadow(fr):
     out = np.zeros_like(fr)
     ax, ay = render4.AX, render4.AY
     for y in range(-3, 4):
-        w = int(round(13 * (1 - (y / 3.6) ** 2) ** 0.5))
+        w = int(round(15 * (1 - (y / 3.6) ** 2) ** 0.5))
         out[ay + y, ax - w:ax + w + 1] = (*R("green", 1), 255)
     m = fr[..., 3] > 0
     out[m] = fr[m]

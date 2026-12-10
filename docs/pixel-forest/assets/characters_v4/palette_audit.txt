@@ -1,0 +1,3 @@
+shared palette: 47 colours (12 ramps + ink + white)
+colours used by board + props + 5 character sheets: 47
+art pixels outside the shared palette: 0 []

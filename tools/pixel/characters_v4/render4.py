@@ -12,8 +12,8 @@ import stack4
 from stack4 import Rig, shade, render, inner_lines, outline, project, canvas_geom
 import faces4
 
-FW, FH = 72, 92          # frame size (art px)
-AX, AY = 36, 84          # ground anchor inside the frame
+FW, FH = 88, 112         # frame size (art px)
+AX, AY = 44, 103         # ground anchor inside the frame
 
 # 8 directions, sheet order as v2/v3: S, SE, E, NE, N, NW, W, SW.  turn: front (+y) -> screen.
 DIRS = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"]

@@ -1,206 +1,206 @@
 {
   "version": 1,
   "bounds": {
-    "w": 44,
-    "l": 40,
-    "h": 60
+    "w": 55,
+    "l": 50,
+    "h": 75
   },
   "center": [
-    21.5,
-    19.5,
+    27.0,
+    24.5,
     0.0
   ],
   "parts": [
     {
       "name": "leg_l",
-      "w": 6,
-      "l": 7,
-      "h": 7,
+      "w": 7,
+      "l": 9,
+      "h": 9,
       "offset": [
-        15.0,
-        17.0,
+        19.0,
+        21.0,
         0.0
       ],
       "pivot": [
-        17.5,
-        20.0,
-        6.0
+        22.0,
+        25.125,
+        7.625
       ],
       "axis": null,
       "slices": "fox_leg_l_slices.png",
-      "voxels": 198,
+      "voxels": 286,
       "normals": "fox_leg_l_normals.png"
     },
     {
       "name": "leg_r",
-      "w": 6,
-      "l": 7,
-      "h": 7,
+      "w": 7,
+      "l": 9,
+      "h": 9,
       "offset": [
-        23.0,
-        17.0,
+        29.0,
+        21.0,
         0.0
       ],
       "pivot": [
-        25.5,
-        20.0,
-        6.0
+        32.0,
+        25.125,
+        7.625
       ],
       "axis": null,
       "slices": "fox_leg_r_slices.png",
-      "voxels": 198,
+      "voxels": 286,
       "normals": "fox_leg_r_normals.png"
     },
     {
       "name": "body",
-      "w": 16,
-      "l": 15,
-      "h": 14,
+      "w": 21,
+      "l": 19,
+      "h": 18,
       "offset": [
-        14.0,
-        13.0,
-        6.0
+        17.0,
+        16.0,
+        7.0
       ],
       "pivot": [
-        21.5,
-        19.5,
-        6.0
+        27.0,
+        24.5,
+        7.625
       ],
       "axis": null,
       "slices": "fox_body_slices.png",
-      "voxels": 1886,
+      "voxels": 3681,
       "normals": "fox_body_normals.png"
     },
     {
       "name": "tail",
-      "w": 10,
-      "l": 14,
-      "h": 19,
+      "w": 12,
+      "l": 18,
+      "h": 23,
       "offset": [
-        18.0,
+        23.0,
         3.0,
-        7.0
+        9.0
       ],
       "pivot": [
-        21.5,
-        14.0,
-        10.0
+        27.0,
+        17.625,
+        12.625
       ],
       "axis": null,
       "slices": "fox_tail_slices.png",
-      "voxels": 990,
+      "voxels": 1921,
       "normals": "fox_tail_normals.png"
     },
     {
       "name": "arm_l",
-      "w": 7,
-      "l": 6,
-      "h": 11,
+      "w": 9,
+      "l": 7,
+      "h": 14,
       "offset": [
-        10.0,
-        18.0,
-        7.0
+        13.0,
+        23.0,
+        9.0
       ],
       "pivot": [
-        14.5,
-        20.0,
-        15.5
+        18.25,
+        25.125,
+        19.5
       ],
       "axis": null,
       "slices": "fox_arm_l_slices.png",
-      "voxels": 163,
+      "voxels": 322,
       "normals": "fox_arm_l_normals.png"
     },
     {
       "name": "arm_r",
-      "w": 7,
-      "l": 6,
-      "h": 11,
+      "w": 9,
+      "l": 7,
+      "h": 14,
       "offset": [
-        27.0,
-        18.0,
-        7.0
+        33.0,
+        23.0,
+        9.0
       ],
       "pivot": [
-        28.5,
-        20.0,
-        15.5
+        35.75,
+        25.125,
+        19.5
       ],
       "axis": null,
       "slices": "fox_arm_r_slices.png",
-      "voxels": 163,
+      "voxels": 322,
       "normals": "fox_arm_r_normals.png"
     },
     {
       "name": "head",
-      "w": 26,
-      "l": 23,
-      "h": 25,
+      "w": 33,
+      "l": 30,
+      "h": 31,
       "offset": [
-        9.0,
-        10.0,
-        18.0
+        11.0,
+        12.0,
+        23.0
       ],
       "pivot": [
-        21.5,
-        20.0,
-        18.0
+        27.0,
+        25.125,
+        22.625
       ],
       "axis": null,
       "slices": "fox_head_slices.png",
-      "voxels": 7192,
+      "voxels": 14010,
       "normals": "fox_head_normals.png"
     },
     {
       "name": "ear_l",
-      "w": 8,
-      "l": 6,
-      "h": 10,
+      "w": 10,
+      "l": 7,
+      "h": 12,
       "offset": [
-        10.0,
-        17.0,
-        35.0
+        12.0,
+        22.0,
+        44.0
       ],
       "pivot": [
-        13.1,
-        19.7,
-        35.0
+        16.5,
+        24.75,
+        43.875
       ],
       "axis": null,
       "slices": "fox_ear_l_slices.png",
-      "voxels": 164,
+      "voxels": 248,
       "normals": "fox_ear_l_normals.png"
     },
     {
       "name": "ear_r",
-      "w": 8,
-      "l": 6,
-      "h": 10,
+      "w": 10,
+      "l": 7,
+      "h": 12,
       "offset": [
-        26.0,
-        17.0,
-        35.0
+        33.0,
+        22.0,
+        44.0
       ],
       "pivot": [
-        29.9,
-        19.7,
-        35.0
+        37.5,
+        24.75,
+        43.875
       ],
       "axis": null,
       "slices": "fox_ear_r_slices.png",
-      "voxels": 164,
+      "voxels": 248,
       "normals": "fox_ear_r_normals.png"
     }
   ],
   "decals": [
     {
       "name": "fox_face",
-      "w": 20,
-      "h": 8,
+      "w": 25,
+      "h": 10,
       "origin": [
-        11.5,
-        30.2,
-        32.5
+        14.5,
+        37.875,
+        40.75
       ],
       "uAxis": [
         1.0,
@@ -233,10 +233,11 @@
       "ear_r": "head"
     },
     "head_center": [
-      21.5,
-      20.0,
-      28.5
+      27.0,
+      25.125,
+      35.75
     ],
-    "character": "fox"
+    "character": "fox",
+    "voxels_per_model_unit": 1.25
   }
 }

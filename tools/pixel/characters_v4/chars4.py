@@ -22,16 +22,53 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from stack4 import VoxelVolume, export_part, export_decal, write_rig_manifest, ell, paint, chain, log
+import stack4
+from stack4 import VoxelVolume, export_part, export_decal, write_rig_manifest, log
 from palette4 import R, INK, WHITE
 
+# Models are written in "model units" (44 x 40 x 60 box) and sculpted on a finer voxel grid:
+# SC = 1.25 voxels per model unit (round 2: v4 figures were ~70 % of v3's on-screen height).
+SC = 1.25
 W, L, H = 44, 40, 60
-C, CY = (W - 1) / 2, (L - 1) / 2   # 21.5, 19.5
+VW, VL, VH = round(W * SC), round(L * SC), round(H * SC)   # 55 x 50 x 75 voxels
+C, CY = (W - 1) / 2, (L - 1) / 2   # 21.5, 19.5 (model units) -> voxel centre (27, 24.5)
 HEAD_Z = 28.5
 
 
+def to_v(m):
+    return (m + 0.5) * SC - 0.5
+
+
+def to_m(v):
+    return (v + 0.5) / SC - 0.5
+
+
 def vol():
-    return VoxelVolume(W, L, H)
+    return VoxelVolume(VW, VL, VH)
+
+
+def ell(v, cx, cy, cz, rx, ry, rz, col, keep=None):
+    k = None if keep is None else (lambda x, y, z: keep(to_m(x), to_m(y), to_m(z)))
+    stack4.ell(v, to_v(cx), to_v(cy), to_v(cz), rx * SC, ry * SC, rz * SC, col, keep=k)
+
+
+def paint(v, where, col):
+    stack4.paint(v, lambda x, y, z: where(to_m(x), to_m(y), to_m(z)), col)
+
+
+def chain(v, pts, col_fn):
+    for i in range(len(pts) - 1):
+        a, b = np.array(pts[i], float), np.array(pts[i + 1], float)
+        n = max(2, int(np.linalg.norm(b[:3] - a[:3]) * 2 * SC))
+        for k in range(n + 1):
+            t = k / n
+            p = a + (b - a) * t
+            ell(v, p[0], p[1], p[2], p[3], p[3], p[3], col_fn(i + t))
+
+
+def box(v, x0, x1, y0, y1, z0, z1, col):
+    v.box(to_v(x0 - 0.5) + 0.5, to_v(x1 + 0.5) - 0.5, to_v(y0 - 0.5) + 0.5, to_v(y1 + 0.5) - 0.5,
+          to_v(z0 - 0.5) + 0.5, to_v(z1 + 0.5) - 0.5, col)
 
 
 # ------------------------------------------------------------------ shared body parts
@@ -100,15 +137,14 @@ def fawn():
     for s in (-1, 1):  # antler nubs poking above the head (3 px wide so they never blink)
         ell(hd, C + s * 4.4, CY - 0.5, 41.0, 1.5, 1.5, 2.6, R("cocoa", 2))
         ell(hd, C + s * 5.2, CY - 0.5, 43.4, 1.4, 1.4, 1.2, R("cocoa", 3))
-    # flower crown: 5 big flowers on the FRONT arc of the head (all-round tiny flowers read as noise)
-    for k, a in enumerate((-0.95, -0.5, 0.0, 0.5, 0.95)):
-        fx, fy = C + math.sin(a) * 9.6, CY + 0.5 + math.cos(a) * 6.6
-        fz = 36.0 - abs(a) * 1.5
-        col = (R("pink", 2), R("cream", 3), R("pink", 3), R("cream", 3), R("pink", 2))[k]
-        ell(hd, fx, fy, fz, 2.3, 2.3, 1.6, col)
-        ell(hd, fx, fy, fz + 0.8, 0.9, 0.9, 0.9, R("yellow", 2))
-    for a in (-0.72, -0.25, 0.25, 0.72):
-        ell(hd, C + math.sin(a) * 9.8, CY + 0.5 + math.cos(a) * 6.4, 35.6 - abs(a) * 1.5, 1.3, 1.3, 1.0, R("green", 3))
+    # flower crown: 3 big flowers + leaves across the front-top of the head
+    for k, a in enumerate((-0.8, 0.0, 0.8)):
+        fx, fy = C + math.sin(a) * 8.6, CY + 0.5 + math.cos(a) * 4.0
+        fz = 38.2 - abs(a) * 1.6
+        ell(hd, fx, fy, fz, 2.6, 2.6, 1.8, (R("pink", 2), R("cream", 3), R("pink", 2))[k])
+        ell(hd, fx, fy + 0.5, fz + 1.2, 1.0, 1.0, 0.9, R("yellow", 2))
+    for a in (-0.4, 0.4, -1.15, 1.15):
+        ell(hd, C + math.sin(a) * 9.0, CY + 0.5 + math.cos(a) * 3.6, 38.0 - abs(a) * 1.4, 1.5, 1.5, 1.2, R("green", 2))
     parts["head"], piv["head"] = hd, neck_pivot()
     parent["head"] = "body"
     for s, n in ((-1, "ear_l"), (1, "ear_r")):
@@ -252,10 +288,8 @@ def bluetit():
     paint(b, lambda x, y, z: (y > CY + 3.0) & (np.abs(x - C) < 1.2) & (z < 18), R("blue", 0))  # dark belly stripe
     # satchel strap (diagonal band across the chest) + satchel on the right hip
     paint(b, lambda x, y, z: (y > CY - 2) & (np.abs((x - C) - (z - 14) * 0.95) < 1.2), R("cocoa", 2))
-    for z in range(6, 13):
-        for y in range(int(CY - 3), int(CY + 4)):
-            for x in range(int(C + 7), int(C + 10)):
-                b.set(x + 1, y, z, R("cocoa", 2) if z < 11 else R("cocoa", 3))
+    box(b, C + 8, C + 10, CY - 3, CY + 3, 6, 10, R("cocoa", 2))
+    box(b, C + 8, C + 10, CY - 3, CY + 3, 11, 12, R("cocoa", 3))
     parts["body"], piv["body"] = b, (C, CY, 6)
     for s, n in ((-1, "wing_l"), (1, "wing_r")):
         w = vol()
@@ -293,26 +327,27 @@ def build(name: str, out_dir: Path, face_decal: Image.Image | None = None) -> Pa
     for n in ORDER:
         if n not in parts:
             continue
-        m = export_part(parts[n], out_dir, f"{name}_{n}", pivot=piv[n], export_normals=True)
+        pv = tuple(to_v(p) for p in piv[n])
+        m = export_part(parts[n], out_dir, f"{name}_{n}", pivot=pv, export_normals=True)
         m["name"] = n
         metas.append(m)
-        log(f"  articulate.export_part(VoxelVolume({W},{L},{H}), '{out_dir}', '{name}_{n}', pivot={tuple(round(p, 2) for p in piv[n])}) "
+        log(f"  articulate.export_part(VoxelVolume({VW},{VL},{VH}), '{out_dir}', '{name}_{n}', pivot={tuple(round(p, 2) for p in pv)}) "
             f"-> {m['h']} slices of {m['w']} x {m['l']} px, {m['voxels']} voxels -> {out_dir / m['slices']}")
-    hc = HEADS.get(name, (C, CY + 0.5, HEAD_Z))
+    hc = tuple(to_v(c) for c in HEADS.get(name, (C, CY + 0.5, HEAD_Z)))
     decals = []
     if face_decal is not None:
         # face plane on the front of the head (u = +x, v = -z), owned by the head part
         fw, fh = face_decal.size
-        origin = (hc[0] - fw / 2, hc[1] + 10.2, hc[2] + 4)
+        origin = (hc[0] - fw / 2, hc[1] + 10.2 * SC, hc[2] + 4 * SC)
         d = export_decal(face_decal, out_dir, f"{name}_face", origin=origin, u_axis=(1, 0, 0), v_axis=(0, 0, -1), part="head")
         decals.append(d)
         log(f"  articulate.export_decal('{name}_face', origin={tuple(round(o, 2) for o in origin)}, u=(1,0,0), v=(0,0,-1), part='head') "
             f"-> {d['w']} x {d['h']} px decal -> {out_dir / d['image']}")
-    rig = write_rig_manifest(out_dir, metas, (W, L, H), decals=decals)
+    rig = write_rig_manifest(out_dir, metas, (VW, VL, VH), decals=decals)
     data = json.loads(rig.read_text())
-    data["v4"] = {"parent": parent, "head_center": list(hc), "character": name}
+    data["v4"] = {"parent": parent, "head_center": list(hc), "character": name, "voxels_per_model_unit": SC}
     rig.write_text(json.dumps(data, indent=2) + "\n")
-    log(f"  articulate.write_rig_manifest('{out_dir}', {len(metas)} parts, bounds=({W},{L},{H}), decals={len(decals)}) -> {rig}")
+    log(f"  articulate.write_rig_manifest('{out_dir}', {len(metas)} parts, bounds=({VW},{VL},{VH}), decals={len(decals)}) -> {rig}")
     return rig
 
 

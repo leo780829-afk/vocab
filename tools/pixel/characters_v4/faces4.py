@@ -11,47 +11,49 @@ import numpy as np
 
 from palette4 import INK, WHITE, R
 
+SC = 1.25   # layouts below are in model units (see chars4.SC); glyphs are drawn 1:1
+
 COL = {
-    "K": INK, "W": WHITE, "P": R("pink", 2), "T": R("pink", 1), "B": R("grey", 2), "b": R("grey", 1),
+    "K": INK, "W": WHITE, "P": R("pink", 2), "T": R("pink", 1), "B": R("grey", 1), "b": R("grey", 0),
     "S": R("blue", 0), "N": R("pink", 1), "M": R("cocoa", 1),
 }
 
 G = {
     # eyes (near = full, far = foreshortened for 3/4 views, side = profile)
-    "eye":       [".KK.", "KWKK", "KKKK", "KKKK", ".KK."],
-    "eye_far":   [".K.", "WKK", "KKK", "KKK", ".K."],
-    "eye_far_l": [".K.", "WKK", "KKK", "KKK", ".K."],
-    "eye_side":  [".K.", "WKK", "KKK", "KKK", ".K."],
-    "blink":     ["....", "....", "....", "K..K", ".KK."],
-    "blink_far": ["...", "...", "...", "K.K", ".K."],
-    "blink_far_l": ["...", "...", "...", "K.K", ".K."],
-    "blink_side": ["...", "...", "...", "K.K", ".K."],
-    "happy":     ["....", ".KK.", "K..K", "K..K", "...."],
-    "happy_far": ["...", ".K.", "K.K", "K.K", "..."],
-    "happy_far_l": ["...", ".K.", "K.K", "K.K", "..."],
-    "happy_side": ["...", ".K.", "K.K", "K.K", "..."],
-    "blush":     ["PP"],
+    "eye":       [".KKK.", "KWWKK", "KWKKK", "KKKKK", "KKKKW", ".KKK."],
+    "eye_far":   [".KK.", "WWKK", "WKKK", "KKKK", "KKKK", ".KK."],
+    "eye_far_l": [".KK.", "WWKK", "WKKK", "KKKK", "KKKK", ".KK."],
+    "eye_side":  [".KK.", "WWKK", "WKKK", "KKKK", "KKKK", ".KK."],
+    "blink":     [".....", ".....", ".....", "K...K", ".KKK.", "....."],
+    "blink_far": ["....", "....", "....", "K..K", ".KK.", "...."],
+    "blink_far_l": ["....", "....", "....", "K..K", ".KK.", "...."],
+    "blink_side": ["....", "....", "....", "K..K", ".KK.", "...."],
+    "happy":     [".....", "..K..", ".K.K.", "K...K", ".....", "....."],
+    "happy_far": ["....", ".KK.", "K..K", "K..K", "....", "...."],
+    "happy_far_l": ["....", ".KK.", "K..K", "K..K", "....", "...."],
+    "happy_side": ["....", ".KK.", "K..K", "K..K", "....", "...."],
+    "blush":     ["PPP"],
     "blush1":    ["P"],
     # noses / mouths
-    "nose":      ["KK"],
+    "nose":      ["KKK", ".K."],
     "nose1":     ["K"],
-    "pnose":     ["NN"],
+    "pnose":     ["NNN", ".N."],
     "pnose1":    ["N"],
-    "mouth":     ["K.K", ".K."],          # tiny 'w'-ish smile under the nose
+    "mouth":     ["K.K.K", ".K.K."],      # small 'w' cat smile under the nose
     "mouth_r":   ["K.", ".K"],
     "mouth_l":   [".K", "K."],
-    "cheer":     ["KKK", "KTK", ".K."],
+    "cheer":     ["KKKKK", "KTTTK", ".KTK.", "..K.."],
     "cheer_r":   ["KK", "TK", "K."],
     "cheer_l":   ["KK", "KT", ".K"],
     # blue tit beak + stripe
-    "beak":      ["BB", "bb"],
-    "beak_r":    ["BB", "b."],
-    "beak_l":    ["BB", ".b"],
-    "beak_side": ["BB", "b."],
-    "beak_side_l": ["BB", ".b"],
-    "beak_open": ["BB", "TT", "bb"],
-    "beak_open_r": ["BB", "T.", "b."],
-    "beak_open_l": ["BB", ".T", ".b"],
+    "beak":      ["KBK", ".b."],
+    "beak_r":    ["KBB", ".bK"],
+    "beak_l":    ["BBK", "Kb."],
+    "beak_side": ["BBK", "bK."],
+    "beak_side_l": ["KBB", ".Kb"],
+    "beak_open": ["KBK", "KTK", ".b."],
+    "beak_open_r": ["KBB", "KTK", ".b."],
+    "beak_open_l": ["BBK", "KTK", ".b."],
 }
 
 
@@ -71,14 +73,18 @@ MAMMAL = {
     "SW": [("eye_far_l", -8, 1), ("eye", 1, 1), ("blush1", -9, 5), ("blush", 3, 5), ("NOSE", -5, 6), ("MOUTH_l", -5, 7)],
     "W":  [("eye_side", -6, 1), ("blush", -4, 5), ("NOSE1", -11, 6), ("MOUTH_l", -10, 7)],
 }
+# blue tit: the navy stripe runs THROUGH the eye (rows 2-3 of the eye) out to the nape, the eye
+# gets a 1px white feather rim so it still reads on the stripe, and the beak is a 3x2 grey wedge.
 BIRD = {
-    "S":  [("SL", -12, 1), ("eye", -8, 1), ("eye", 4, 1), ("SR", 8, 1), ("blush", -10, 5), ("blush", 8, 5), ("BEAK", -1, 5)],
-    "SE": [("SL", -9, 1), ("eye", -5, 1), ("eye_far", 6, 1), ("blush", -7, 5), ("BEAK_r", 3, 5)],
-    "E":  [("SL", -2, 1), ("eye_side", 2, 1), ("blush", 1, 5), ("BEAK_side", 10, 4)],
-    "SW": [("eye_far_l", -8, 1), ("eye", 1, 1), ("SR", 5, 1), ("blush", 3, 5), ("BEAK_l", -5, 5)],
-    "W":  [("eye_side", -5, 1), ("SR", -2, 1), ("blush", -4, 5), ("BEAK_side_l", -12, 4)],
+    "S":  [("SL", -13, 2), ("SR", 8, 2), ("eye", -8, 1), ("eye", 4, 1), ("blush", -10, 6), ("blush", 8, 6), ("BEAK", -1, 5)],
+    "SE": [("SL", -11, 2), ("SR4", 9, 2), ("eye", -5, 1), ("eye_far", 6, 1), ("blush", -7, 6), ("BEAK_r", 3, 5)],
+    "E":  [("SL", -6, 2), ("eye_side", 2, 1), ("blush", 1, 6), ("BEAK_side", 9, 4)],
+    "SW": [("SL4", -13, 2), ("SR", 5, 2), ("eye_far_l", -8, 1), ("eye", 1, 1), ("blush", 3, 6), ("BEAK_l", -6, 5)],
+    "W":  [("SR", -2, 2), ("eye_side", -5, 1), ("blush", -5, 6), ("BEAK_side_l", -12, 4)],
 }
-STRIPE = {"SL": ["SSSS", "SSSS"], "SR": ["SSSS", "SSSS"]}
+STRIPE = {"SL": ["SSSSS", "SSSSS"], "SR": ["SSSSS", "SSSSS"], "SR4": ["SSSS", "SSSS"], "SL4": ["SSSS", "SSSS"],
+          "RIM": [".WWW.", "W...W", "W...W", "W...W", "W...W", "W...W", ".WWW."],
+          "RIMF": [".WW.", "W..W", "W..W", "W..W", "W..W", "W..W", ".WW."], "RIMS": [".WW.", "W..W", "W..W", "W..W", "W..W", "W..W", ".WW."]}
 
 NOSE = {"fawn": "nose", "fox": "nose", "squirrel": "nose", "bunny": "pnose"}
 
@@ -113,6 +119,7 @@ def stamp(img, ids, head_id, name, direction, expr, hx, hy, offsets=None):
         return
     off = (offsets or OFFSET).get((name, direction), (0, 0))
     ox, oy = int(round(hx)) + off[0], int(round(hy)) + off[1]
+    lay = [(k, int(round(dx * SC)), int(round(dy * SC))) for k, dx, dy in lay]
     head = ids[..., 0] == head_id
     for key, dx, dy in lay:
         g = glyph_for(name, key, expr)
