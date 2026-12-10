@@ -177,7 +177,7 @@ def build_fox():
     m.bone('ear_r', 'head', (-11, 66, 0))
     # white cheeks + snout
     for sx in (1, -1):
-        m.ell('head', (sx * 9.5, 46.5, 10), (10.5, 7.5, 8.5), 'cream')
+        m.ell('head', (sx * 9.5, 44.0, 10), (10.0, 6.3, 8.5), 'cream')   # cheeks stay below the eyes
     m.ell('head', (0, 48.5, 17), (7.5, 6.0, 7.5), 'cream')
     m.sphere('head', (0, 51.0, 24.0), 2.5, 'sock')
     for side, sx in (('l', 1), ('r', -1)):
