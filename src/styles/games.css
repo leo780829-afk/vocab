@@ -1593,6 +1593,13 @@ img.flash-pic { width: clamp(180px, 34vh, 760px); height: clamp(180px, 34vh, 760
 .lane-body .options.options.options {
   flex: 1;
 }
+/* Leo's live race layout is one vertical column of options; keep it (only the sizes are fixed now). */
+.lane-body {
+  --opt-rows: 4;
+}
+.lane-body .options.options.options {
+  grid-template-columns: minmax(0, 1fr);
+}
 /* text in a half-lane-wide button: long words / phrases step down so they never break mid-word */
 .lane-body .opt.long { font-size: clamp(19px, 1.6vw, 56px); }
 .lane-body .opt.xlong { font-size: clamp(16px, 1.25vw, 44px); }
