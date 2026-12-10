@@ -65,7 +65,7 @@ import { activeClass } from './core/store.js';
 window.__test = {
   go,
   startMode(modeId, params = {}) {
-    const { grades = [3], teamCount, types: forceTypes, ids, ...opts } = params;
+    const { grades = [3], teamCount, types: forceTypes, ids, teamPatch, ...opts } = params;
     const mode = MODE_BY_ID[modeId];
     const source = { type: 'bank', grades, themes: [], extended: false };
     let pool = buildPool(source);
@@ -75,7 +75,7 @@ window.__test = {
     const teams = mode.teams
       ? teamN === 1
         ? [{ name: '全班', color: '#0D2543', emoji: '🌟', classWide: true }]
-        : cls.teams.slice(0, teamN).map((t) => ({ ...t }))
+        : cls.teams.slice(0, teamN).map((t, i) => ({ ...t, ...(teamPatch && teamPatch[i]) }))
       : [];
     const cfgOpts = {};
     for (const o of mode.options) cfgOpts[o.key] = o.key in opts ? opts[o.key] : o.default;

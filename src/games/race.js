@@ -1,5 +1,5 @@
 import { h, clear, flash } from '../core/dom.js';
-import { emo } from '../core/emoji.js';
+import { emo, spriteFor } from '../core/emoji.js';
 import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
 import { questionSource } from '../core/words.js';
@@ -7,6 +7,20 @@ import { renderPrompt, renderOption, revealOptions, markCorrect, countdown, burs
 import { answerTracker, timers, teacherControls } from './common.js';
 
 const LOCK_MS = 1000;
+const RUN_MS = 600; // how long the _run pose + hop shows after a correct answer
+
+// Lane runner: the big watercolor sprite (idle/run/cheer stacked, the pose class picks one,
+// so swapping poses never waits for a download), or the old emoji for custom-emoji teams.
+function makeRunner(team) {
+  const poses = ['idle', 'run', 'cheer'].map((pose) => [pose, spriteFor(team, pose)]);
+  if (poses.some(([, src]) => !src)) return h('div.lane-runner.is-emoji', h('div.lane-shadow'), h('div.lane-bob', emo(team.emoji)));
+  return h(
+    'div.lane-runner.is-sprite.pose-idle',
+    h('div.lane-shadow'),
+    h('div.lane-bob', ...poses.map(([pose, src]) => h(`img.lane-sprite.sprite-${pose}`, { src, alt: '', draggable: 'false' }))),
+    h('div.lane-sparkles', ...['✦', '♥', '✧', '♥', '✦'].map((c, k) => h(`span.sp${k}`, c))),
+  );
+}
 
 // 2–4 players, each in their own screen region, answering at the same time.
 // Every region owns its DOM + questionSource; answers fire on pointerdown so
@@ -33,12 +47,18 @@ export function startRace(ctx) {
     const src = questionSource(pool, { types: cfg.types, allowAudio: false });
     // In a 4-player layout the top row faces the far side of the board; flip it 180°.
     const flipped = false;
-    const el = h(`div.lane${flipped ? '.flip' : ''}`, { style: { '--tc': team.color }, dataset: { team: i } });
-    const runner = h('div.lane-runner', emo(team.emoji));
-    const track_ = h('div.lane-track', runner, h('div.lane-goal', emo('🏁')));
+    const el = h(`div.lane${flipped ? '.flip' : ''}`, { style: { '--tc': team.color, '--p': 0, '--depth': i }, dataset: { team: i } });
+    const runner = makeRunner(team);
+    // 2.5D scene: far/mid/near watercolor layers slide with --p (runner progress 0..1) at different speeds.
+    const track_ = h(
+      'div.lane-track.lane-scene',
+      ...['far', 'mid', 'near'].map((k) => h(`div.lane-layer.layer-${k}`, { style: { backgroundImage: `url(art/bg/${k}.webp)` } })),
+      h('div.lane-goal', emo('🏁')),
+      runner,
+    );
     const body = h('div.lane-body');
     el.append(h('div.lane-head', emo(team.emoji), h('span.grow', team.name), h('span.lane-count', `0/${target}`)), track_, body);
-    const lane = { el, src, body, runner, head: el.querySelector('.lane-count'), q: null, buttons: [], locked: false, done: false };
+    const lane = { el, src, body, runner, head: el.querySelector('.lane-count'), q: null, buttons: [], locked: false, done: false, poseTimer: 0 };
     lane.next = () => {
       if (!running || lane.done) return;
       lane.q = src.next();
@@ -67,7 +87,8 @@ export function startRace(ctx) {
       sfx('step');
       progress[i]++;
       lane.head.textContent = `${progress[i]}/${target}`;
-      lane.runner.style.left = `${Math.min(100, (progress[i] / target) * 100)}%`;
+      lane.el.style.setProperty('--p', String(Math.min(1, progress[i] / target)));
+      hop(lane);
       burstAt(lane.buttons[k], teams[i].color);
       if (progress[i] >= target) return laneWin(lane, i);
       T.after(300, () => lane.next());
@@ -78,6 +99,18 @@ export function startRace(ctx) {
       flash(lane.el, 'shake', 400);
       T.after(LOCK_MS, () => lane.next());
     }
+  }
+
+  // Run pose + small hop/lean, then back to idle. The winner / time-up poses are pure CSS (.winner / .is-over).
+  function hop(lane) {
+    clearTimeout(lane.poseTimer);
+    lane.runner.classList.remove('pose-idle', 'pose-run');
+    void lane.runner.offsetWidth; // restart the hop animation on quick consecutive answers
+    lane.runner.classList.add('pose-run');
+    lane.poseTimer = setTimeout(() => {
+      lane.runner.classList.remove('pose-run');
+      lane.runner.classList.add('pose-idle');
+    }, RUN_MS);
   }
 
   function laneWin(lane, i) {
@@ -134,6 +167,7 @@ export function startRace(ctx) {
     },
     destroy: () => {
       destroyed = true;
+      lanes.forEach((l) => clearTimeout(l.poseTimer));
       running = false;
       T.clearAll();
     },

@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-export const SHOTS = '/workspace/en_vocab_game/screenshots_review';
+export const SHOTS = process.env.SHOTS_DIR || '/workspace/en_vocab_game/screenshots_review';
 
 // Attach console/page error collectors. Resource 404s are surfaced separately so
 // the test can assert on them too.

@@ -369,31 +369,230 @@
 .lane.flip {
   transform: rotate(180deg);
 }
+/* Lane scene: a small 2.5D watercolor diorama. --p (0..1) is the runner's progress, set from race.js;
+   the far/mid/near layers are 2x wide repeat-x strips that slide left by --p at different speeds
+   (~0.15x / 0.4x / 1x of the runner's travel), the runner slides right. Both ease over 0.4s. */
 .lane-track {
+  --scene-h: 10rem;
+  --rs: calc(var(--scene-h) * 0.82); /* runner (sprite box) size */
+  --ease: cubic-bezier(0.3, 1.2, 0.5, 1);
   flex: none;
-  height: 2.4rem;
-  background: rgba(255, 255, 255, 0.6);
-  border-radius: 999px;
+  height: var(--scene-h);
+  border-radius: 1rem;
   position: relative;
   overflow: hidden;
+  background: #cfe6f2;
+  box-shadow: inset 0 0 0 0.15rem rgba(255, 255, 255, 0.7), 0 0.2rem 0.6rem rgba(13, 37, 67, 0.18);
+  isolation: isolate;
 }
-.lane-runner {
+.race-grid.n2 .lane-track {
+  --scene-h: 11rem;
+}
+.lane-layer {
   position: absolute;
-  top: 50%;
   left: 0;
-  transform: translate(0, -50%);
-  transition: left 0.4s cubic-bezier(0.3, 1.2, 0.5, 1);
+  width: 200%; /* half of it = one scene width; the max shift stays inside the extra half */
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  background-position: 0 100%;
+  pointer-events: none;
+  transition: transform 0.4s var(--ease);
 }
-.lane-runner .emo {
-  width: 2rem;
-  height: 2rem;
+.layer-far {
+  top: 0;
+  height: 100%;
+  transform: translate3d(calc(var(--p, 0) * -6%), 0, 0);
+}
+.layer-mid {
+  bottom: 14%;
+  height: 58%;
+  transform: translate3d(calc(var(--p, 0) * -16%), 0, 0);
+}
+.layer-near {
+  bottom: 0;
+  height: 42%;
+  transform-origin: 50% 100%;
+  transform: translate3d(calc(var(--p, 0) * -40%), 0, 0) scale(1.06);
+}
+/* soft watercolor vignette, under the runner */
+.lane-track::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 85% at 50% 55%, transparent 60%, rgba(70, 55, 30, 0.22) 100%);
 }
 .lane-goal {
   position: absolute;
-  right: 0.3rem;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 1.4rem;
+  right: 0.4rem;
+  bottom: 12%;
+  z-index: 2;
+  line-height: 0;
+}
+.lane-goal .emo {
+  width: calc(var(--scene-h) * 0.38);
+  height: calc(var(--scene-h) * 0.38);
+}
+.lane-runner {
+  position: absolute;
+  z-index: 3;
+  /* lanes sit at slightly different depths: later lanes a touch smaller / higher */
+  bottom: calc(5% + var(--depth, 0) * 0.15rem);
+  left: calc(var(--p, 0) * (100% - var(--rs)));
+  width: var(--rs);
+  height: var(--rs);
+  transform: scale(calc(1 - var(--depth, 0) * 0.02));
+  transform-origin: 50% 100%;
+  transition: left 0.4s var(--ease);
+}
+.lane-runner.is-emoji {
+  --rs: calc(var(--scene-h) * 0.5);
+}
+.lane-bob {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: runner-idle 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--depth, 0) * -0.6s);
+}
+.lane-bob .emo,
+.lane-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lane-shadow {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: -4%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(45, 55, 25, 0.5), rgba(45, 55, 25, 0.25) 55%, transparent);
+  animation: shadow-idle 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--depth, 0) * -0.6s);
+}
+/* pose: idle by default, run right after a correct answer, cheer for the winner, idle for the rest at the end */
+.is-sprite .lane-sprite {
+  visibility: hidden;
+}
+.is-sprite.pose-idle .sprite-idle,
+.is-sprite.pose-run .sprite-run {
+  visibility: visible;
+}
+.lane-runner.pose-run .lane-bob {
+  animation: runner-hop 0.6s ease-out;
+}
+.lane-runner.pose-run .lane-shadow {
+  animation: shadow-hop 0.6s ease-out;
+}
+.lane.is-over:not(.winner) .is-sprite .lane-sprite {
+  visibility: hidden;
+}
+.lane.is-over:not(.winner) .is-sprite .sprite-idle {
+  visibility: visible;
+}
+.lane.is-over:not(.winner) .lane-bob {
+  animation: runner-idle 2.4s ease-in-out infinite;
+}
+.lane.is-over:not(.winner) .lane-shadow {
+  animation: shadow-idle 2.4s ease-in-out infinite;
+}
+.lane.winner .is-sprite .lane-sprite {
+  visibility: hidden;
+}
+.lane.winner .is-sprite .sprite-cheer {
+  visibility: visible;
+}
+.lane.winner .lane-bob {
+  animation: runner-cheer 0.8s ease-in-out infinite;
+}
+.lane.winner .lane-shadow {
+  animation: shadow-cheer 0.8s ease-in-out infinite;
+}
+/* the winner's scene (cheering sprite) stays above the trophy overlay */
+.lane.winner .lane-track {
+  z-index: 2;
+}
+.lane.winner::after {
+  z-index: 1;
+}
+.lane-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+.lane.winner .lane-sparkles {
+  display: block;
+}
+.lane-sparkles span {
+  position: absolute;
+  bottom: 55%;
+  font-size: calc(var(--scene-h) * 0.16);
+  line-height: 1;
+  color: #ffc93c;
+  text-shadow: 0 0 0.3rem #fff;
+  opacity: 0;
+  animation: sparkle-up 1.4s ease-out infinite;
+}
+.lane-sparkles .sp0 { left: 2%; animation-delay: 0s; }
+.lane-sparkles .sp1 { left: 22%; color: #ff6f91; animation-delay: 0.3s; }
+.lane-sparkles .sp2 { left: 45%; animation-delay: 0.6s; }
+.lane-sparkles .sp3 { left: 68%; color: #ff6f91; animation-delay: 0.9s; }
+.lane-sparkles .sp4 { left: 88%; animation-delay: 1.15s; }
+@keyframes runner-idle {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-1.5%) scale(0.99, 1.025); }
+}
+@keyframes shadow-idle {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.94); opacity: 0.9; }
+}
+@keyframes runner-hop {
+  0% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-14%) rotate(7deg); }
+  70% { transform: translateY(0) rotate(3deg) scale(1.03, 0.97); }
+  100% { transform: translateY(0) rotate(0); }
+}
+@keyframes shadow-hop {
+  35% { transform: scale(0.7); opacity: 0.55; }
+}
+@keyframes runner-cheer {
+  0%, 100% { transform: translateY(0) scale(1.02, 0.98); }
+  45% { transform: translateY(-16%) scale(0.98, 1.03); }
+}
+@keyframes shadow-cheer {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(0.68); opacity: 0.5; }
+}
+@keyframes sparkle-up {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-160%) scale(1.15) rotate(25deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lane-bob,
+  .lane-shadow,
+  .lane.winner .lane-bob,
+  .lane.winner .lane-shadow,
+  .lane-runner.pose-run .lane-bob,
+  .lane-runner.pose-run .lane-shadow,
+  .lane.is-over:not(.winner) .lane-bob,
+  .lane.is-over:not(.winner) .lane-shadow {
+    animation: none;
+  }
+  .lane-sparkles span {
+    animation: none;
+    opacity: 1;
+  }
+  .lane-runner,
+  .lane-layer {
+    transition: none;
+  }
 }
 .lane-head {
   display: flex;
@@ -971,16 +1170,62 @@
   background: linear-gradient(180deg, #9fe0ff, #d6f5e3);
   color: var(--ink);
 }
+.map-view {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
 .map-body {
   flex: 1;
   position: relative;
   overflow: auto;
+  z-index: 1;
+}
+/* watercolor backdrop behind the scrolling map; JS slides the layers sideways on scroll */
+.map-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #cfe6f2, #e6f2e2);
+}
+.map-layer {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  background-position: 0 100%;
+  will-change: transform;
+}
+.map-layer-far {
+  top: 0;
+  height: 100%;
+}
+.map-layer-mid {
+  bottom: 4%;
+  height: 34%;
+}
+.map-layer-near {
+  bottom: 0;
+  height: 26%;
+}
+/* soft paper wash so the stage labels stay readable over the painting */
+.map-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 80%);
 }
 .map-path {
   position: relative;
   width: 100%;
   min-height: 100%;
   padding: 2rem;
+  margin-top: 6rem; /* room for the class avatars above the first stage */
 }
 .map-stage {
   position: absolute;
@@ -1011,6 +1256,17 @@
   background: #e8f9ee;
   border-color: var(--good);
 }
+.map-stage.current::before {
+  content: '';
+  position: absolute;
+  top: 4.6rem;
+  left: calc(50% - 2.3rem);
+  width: 4.6rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(45, 55, 25, 0.35), transparent);
+  z-index: -1;
+}
 .map-stage.current .bubble {
   border-color: var(--brand);
   animation: breathe 1.4s infinite;
@@ -1030,14 +1286,61 @@
 }
 .map-marker {
   position: absolute;
-  transform: translate(-50%, -115%);
+  display: flex;
+  align-items: flex-end;
+  transform: translate(-50%, calc(-100% - 2.6rem));
   transition: left 0.6s, top 0.6s;
   font-size: 3rem;
   z-index: 3;
+  pointer-events: none;
 }
-.map-marker .emo {
+.map-avatar {
+  position: relative;
+  display: block;
   width: 3.4rem;
   height: 3.4rem;
+  animation: map-bob 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--k, 0) * -0.45s);
+  transform-origin: 50% 100%;
+}
+.map-avatar.is-sprite {
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: 0 -0.9rem;
+}
+.map-marker .emo,
+.map-sprite {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.map-shadow {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -5%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(45, 55, 25, 0.45), transparent);
+}
+.map-stage.current .bubble {
+  animation: breathe 1.4s infinite, map-bubble-bob 2.4s ease-in-out infinite;
+}
+@keyframes map-bob {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-4%) scale(0.99, 1.02); }
+}
+@keyframes map-bubble-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.35rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-avatar,
+  .map-stage.current .bubble {
+    animation: none;
+  }
 }
 .map-points {
   position: absolute;

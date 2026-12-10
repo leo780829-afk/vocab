@@ -1,7 +1,15 @@
 import { h } from './dom.js';
-import { CHARACTERS } from './characters.js';
+import { CHARACTERS, characterForTeam } from './characters.js';
 import { uiArtForEmoji } from './art.js';
 const availableArt = new Set(Object.keys(import.meta.glob('/public/art/**/*.png')).map(path => path.replace('/public/', '')));
+// Full-body character sprites (webp) are only looked up through spriteFor(); emoji/portrait resolution above is png-only.
+const availableSprites = new Set(Object.keys(import.meta.glob('/public/art/characters/*.webp')).map(path => path.replace('/public/', '')));
+
+/** Path of a team's full-body sprite for a pose ('idle' | 'run' | 'cheer'), or null (custom emoji teams). */
+export function spriteFor(team, pose) {
+  const path = characterForTeam(team)?.art?.[pose];
+  return path && availableSprites.has(path) ? path : null;
+}
 
 // Twemoji file name for an emoji: lowercase hex code points joined by "-",
 // dropping FE0F unless the sequence contains a ZWJ (Twemoji's own convention).
