@@ -127,3 +127,16 @@ def stamp(img, ids, head_id, name, direction, expr, hx, hy, offsets=None):
 
 # per-character nudges (e.g. the fox's longer muzzle) - filled in during the critique rounds
 OFFSET: dict = {}
+
+
+def decal_image(name, direction, expr="open"):
+    """The face layout for one direction as a standalone RGBA decal (for articulate.export_decal)."""
+    from PIL import Image
+    S = 40
+    img = np.zeros((S, S, 4), np.uint8)
+    ids = np.zeros((S, S, 4), np.uint8)
+    ids[..., 0] = 1
+    stamp(img, ids, 1, name, direction, expr, S // 2, S // 2 - 6)
+    img[..., 3] = np.where(img[..., :3].any(-1), 255, 0)
+    im = Image.fromarray(img)
+    return im.crop(im.getbbox())

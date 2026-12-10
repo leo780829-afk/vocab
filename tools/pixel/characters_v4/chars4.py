@@ -97,20 +97,18 @@ def fawn():
 
     hd = head(fur, muzzle=cream)
     # flower crown + antler nubs (no forehead spots: they read as noise from the 3/4 camera)
-    for s in (-1, 1):  # antler nubs (2-3 px so they never blink)
-        ell(hd, C + s * 4.0, CY - 1.0, 39.5, 1.3, 1.3, 2.4, R("cocoa", 2))
-        ell(hd, C + s * 4.6, CY - 1.0, 41.5, 1.3, 1.3, 1.2, R("cocoa", 3))
-    ring_z = 36.0
-    for k in range(10):
-        a = k / 10 * math.tau + 0.31
-        fx, fy = C + math.cos(a) * 9.4, CY + 0.5 + math.sin(a) * 8.0
-        if k % 2 == 0:
-            col = R("cream", 3) if k % 4 == 0 else R("pink", 2)
-            ell(hd, fx, fy, ring_z, 2.0, 2.0, 1.4, col)
-            hd.set(fx, fy, ring_z + 1, R("yellow", 2))
-            hd.set(fx, fy + 1, ring_z + 1, R("yellow", 2))
-        else:
-            ell(hd, fx, fy, ring_z - 0.3, 1.4, 1.4, 1.0, R("green", 3))
+    for s in (-1, 1):  # antler nubs poking above the head (3 px wide so they never blink)
+        ell(hd, C + s * 4.4, CY - 0.5, 41.0, 1.5, 1.5, 2.6, R("cocoa", 2))
+        ell(hd, C + s * 5.2, CY - 0.5, 43.4, 1.4, 1.4, 1.2, R("cocoa", 3))
+    # flower crown: 5 big flowers on the FRONT arc of the head (all-round tiny flowers read as noise)
+    for k, a in enumerate((-0.95, -0.5, 0.0, 0.5, 0.95)):
+        fx, fy = C + math.sin(a) * 9.6, CY + 0.5 + math.cos(a) * 6.6
+        fz = 36.0 - abs(a) * 1.5
+        col = (R("pink", 2), R("cream", 3), R("pink", 3), R("cream", 3), R("pink", 2))[k]
+        ell(hd, fx, fy, fz, 2.3, 2.3, 1.6, col)
+        ell(hd, fx, fy, fz + 0.8, 0.9, 0.9, 0.9, R("yellow", 2))
+    for a in (-0.72, -0.25, 0.25, 0.72):
+        ell(hd, C + math.sin(a) * 9.8, CY + 0.5 + math.cos(a) * 6.4, 35.6 - abs(a) * 1.5, 1.3, 1.3, 1.0, R("green", 3))
     parts["head"], piv["head"] = hd, neck_pivot()
     parent["head"] = "body"
     for s, n in ((-1, "ear_l"), (1, "ear_r")):

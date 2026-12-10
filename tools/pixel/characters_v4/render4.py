@@ -33,8 +33,8 @@ def render_frame(rig: Rig, pose, angle, expr="open", jump=0, face=True, directio
     img, ids = render(sv, pid, angle)
     head_id = rig.order.index("head") + 1
     img = inner_lines(img, ids, sv.shape, angle)
+    hx, hy = head_anchor(rig, pose, angle)
     if face and direction is not None:
-        hx, hy = head_anchor(rig, pose, angle)
         faces4.stamp(img, ids, head_id, rig.extra["character"], direction, expr, hx, hy)
     img = outline(img)
     cw, ch, cx, base_y = canvas_geom(sv.shape)
@@ -45,4 +45,4 @@ def render_frame(rig: Rig, pose, angle, expr="open", jump=0, face=True, directio
     ys1, xs1 = min(ch, FH - oy), min(cw, FW - ox)
     out[ys0 + oy:ys1 + oy, xs0 + ox:xs1 + ox] = img[ys0:ys1, xs0:xs1]
     clipped = img[..., 3].sum() - img[ys0:ys1, xs0:xs1, 3].sum()
-    return out, int(clipped)
+    return out, int(clipped), (int(round(hx)) + ox, int(round(hy)) + oy)

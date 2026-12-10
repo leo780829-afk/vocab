@@ -43,6 +43,7 @@ LOG = Path(os.environ.get("SKILL_LOG", ROOT / "docs/pixel-forest/assets/characte
 
 def log(line: str) -> None:
     LOG.parent.mkdir(parents=True, exist_ok=True)
+    line = line.replace(str(ROOT) + "/", "").replace(os.path.expanduser("~"), "~")
     with LOG.open("a", encoding="utf-8") as f:
         f.write(line.rstrip() + "\n")
 

@@ -1,0 +1,75 @@
+{
+  "version": 4,
+  "frame": {
+    "w": 72,
+    "h": 92,
+    "anchor": [
+      36,
+      84
+    ]
+  },
+  "scale": {
+    "1080p": 2,
+    "2160p": 4
+  },
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "anims": {
+    "idle": {
+      "rowStart": 0,
+      "frames": 6,
+      "ms": 170
+    },
+    "walk": {
+      "rowStart": 8,
+      "frames": 8,
+      "ms": 95
+    },
+    "celebrate": {
+      "rowStart": 16,
+      "frames": 8,
+      "ms": 110
+    }
+  },
+  "layout": "row = animIndex*8 + dirIndex, col = frame",
+  "camera": {
+    "squash": 0.6,
+    "spacing": 0.8,
+    "light": "upper-left"
+  },
+  "characters": {
+    "fawn": {
+      "sheet": "fawn_sheet.png",
+      "colours": 26,
+      "bytes": 38718
+    },
+    "fox": {
+      "sheet": "fox_sheet.png",
+      "colours": 22,
+      "bytes": 41653
+    },
+    "squirrel": {
+      "sheet": "squirrel_sheet.png",
+      "colours": 16,
+      "bytes": 46284
+    },
+    "bunny": {
+      "sheet": "bunny_sheet.png",
+      "colours": 14,
+      "bytes": 38843
+    },
+    "bluetit": {
+      "sheet": "bluetit_sheet.png",
+      "colours": 24,
+      "bytes": 35459
+    }
+  }
+}

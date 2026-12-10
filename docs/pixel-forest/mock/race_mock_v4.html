@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Mock 分組競速 — forest friends v4: unified Q版 sprite-stacked board (not wired into the game)</title>
+<style>
+  html, body { margin: 0; background: #42283a; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+           image-rendering: pixelated; image-rendering: crisp-edges; }
+  .ui { position: absolute; font-family: 'Noto Sans CJK TC', 'Noto Sans TC', sans-serif; }
+  .team { left: 18px; width: 236px; height: 92px; border-radius: 22px; color: #fff;
+          display: flex; flex-direction: column; justify-content: center; padding-left: 22px;
+          box-sizing: border-box; border: 5px solid #422832; box-shadow: 0 6px 0 #422832; }
+  .team b { font-size: 44px; line-height: 1.0; letter-spacing: 2px; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+  .team span { font-size: 24px; opacity: .95; margin-top: 4px; }
+  .header { left: 50%; top: 10px; transform: translateX(-50%); background: #fff6e2; color: #422832;
+            border: 5px solid #422832; border-radius: 26px; padding: 6px 34px; font-size: 40px;
+            font-weight: 900; box-shadow: 0 6px 0 #422832; white-space: nowrap; }
+  .header em { font-style: normal; color: #c84a48; }
+  .score { right: 14px; width: 96px; text-align: center; font-size: 40px; font-weight: 900; color: #422832;
+           background: #fff6e2; border: 5px solid #422832; border-radius: 20px; box-shadow: 0 5px 0 #422832; }
+  .note { left: 280px; bottom: 6px; font-size: 18px; color: #fff6e2; opacity: .9; text-shadow: 0 2px 0 #422832; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="640" height="360"></canvas></div>
+<script src="v4/layout.js"></script>
+<script>
+// v4: ONE art grid. Board, props and characters are all 1 art px = 3 screen px (640x360 canvas
+// shown at integer 3x, nearest). Board/props/characters share one palette, one camera
+// (squash 0.6 / spacing 0.8), one upper-left light and one 1 art-px ink outline.
+const L = window.LAYOUT;
+const SHEETS = '../../../public/art/pixel/characters_v4/';
+const TEAMS = [ // UI colours from src/core/characters.js (labels are HTML UI, not pixel art)
+  { id: 'fawn', zh: '小鹿隊', en: 'Team Deer', color: '#9A602E', f: 1, score: 6 },
+  { id: 'fox', zh: '狐狸隊', en: 'Team Fox', color: '#506E96', f: 3, score: 5 },
+  { id: 'squirrel', zh: '松鼠隊', en: 'Team Squirrel', color: '#A63E67', f: 5, score: 7 },
+  { id: 'bunny', zh: '兔子隊', en: 'Team Rabbit', color: '#806000', f: 6, score: 4 },
+  { id: 'bluetit', zh: '山雀隊', en: 'Team Bird', color: '#176CA3', f: 2, score: 5 },
+];
+const FW = 72, FH = 92, AX = 36, AY = 84, SE = 1, WALK_ROW = 8;
+const cv = document.getElementById('c');
+const g = cv.getContext('2d');
+g.imageSmoothingEnabled = false;
+const load = (src) => new Promise((ok, err) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => err(src); i.src = src; });
+function ell(cx, cy, rx, ry, col) {            // crisp pixel ellipse, no AA
+  g.fillStyle = col;
+  for (let y = -ry; y <= ry; y++) {
+    const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))));
+    if (w > 0) g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2, 1);
+  }
+}
+(async () => {
+  const board = await load('v4/' + L.board);
+  const sheets = await Promise.all(TEAMS.map((t) => load(SHEETS + t.id + '_sheet.png')));
+  const props = {};
+  for (const p of L.props) if (!props[p.file]) props[p.file] = await load('v4/' + p.file);
+  g.drawImage(board, 0, 0);
+  const items = [];
+  for (const p of L.props) items.push({ y: p.gy, draw: () => g.drawImage(props[p.file], p.x - p.ax, p.gy - p.ay) });
+  TEAMS.forEach((t, i) => {
+    const gy = L.lane0 + i * L.laneDy;
+    const x = Math.round(L.x0 + (L.x1 - L.x0) * L.progress[t.id]);
+    items.push({ y: gy, draw: () => {
+      ell(x + 1, gy + 1, 12, 5, '#a87052');       // ground shadow: sand[0] on the track
+      ell(x + 1, gy + 1, 10, 4, '#d29e6a');        // sand[1]
+      g.drawImage(sheets[i], t.f * FW, (WALK_ROW + SE) * FH, FW, FH, x - AX, gy - AY, FW, FH);
+    } });
+  });
+  items.sort((a, b) => a.y - b.y).forEach((it) => it.draw());
+  const stage = document.getElementById('stage');
+  const div = (cls, html, style) => { const d = document.createElement('div'); d.className = 'ui ' + cls; d.innerHTML = html; Object.assign(d.style, style); stage.appendChild(d); };
+  div('header', '分組競速・森林賽道　<em>第 7 題</em> / 10', {});
+  TEAMS.forEach((t, i) => {
+    const gy = (L.lane0 + i * L.laneDy) * L.scale1080;
+    div('team', `<b>${t.zh}</b><span>${t.en}</span>`, { top: (gy - 70) + 'px', background: t.color });
+    div('score', `${t.score}`, { top: (gy - 60) + 'px' });
+  });
+  div('note', 'MOCK (VO-PX-004) — one 640×360 art grid at integer 3× · board + props + Q版 characters = sprite stacks, one palette / camera / light / outline · not wired into the game', {});
+  document.body.dataset.ready = '1';
+})().catch((e) => { document.body.dataset.ready = 'error:' + e; });
+</script>
+</body>
+</html>
