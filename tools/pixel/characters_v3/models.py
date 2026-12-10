@@ -363,8 +363,8 @@ def build_bluetit():
     for side, sx in (('l', 1), ('r', -1)):
         lb = 'leg_' + side
         m.bone(lb, 'body', (sx * 5.5, 11, 2))
-        m.capsule(lb, (sx * 5.5, 11, 2), (sx * 5.5, 2.5, 3), 2.0, 2.0, 'legs')
-        m.ell(lb, (sx * 5.5, 1.8, 5), (3.0, 1.8, 4.0), 'legs')
+        m.capsule(lb, (sx * 5.5, 11, 2), (sx * 5.5, 2.5, 3), 1.45, 1.45, 'legs')
+        m.ell(lb, (sx * 5.5, 1.8, 5), (2.4, 1.5, 3.4), 'legs')
 
     def body_pat(q):
         return [('yellow', (q[2] > -0.25) & (q[1] < 0.55))]
@@ -398,13 +398,13 @@ def build_bluetit():
     m.ell('body', (13.2, 18.0, 9.5), (4.2, 2.6, 5.2), 'bagdk', R=rot(yd=30, xd=-15))
     bc, br = np.array((0, 24, 0.0)), np.array((16.5, 15.5, 15))
     pts = []
-    for i in range(14):
-        t = i / 13
+    for i in range(40):
+        t = i / 39
         d = np.array((-0.72 + 1.45 * t, 0.60 - 0.85 * t, 0.55 + 0.25 * math.sin(math.pi * t)))
         p, _ = surf(bc, br, d)
         pts.append(p + (p - bc) / np.linalg.norm(p - bc) * 0.6)
     for p in pts:
-        m.sphere('body', p, 1.6, 'bagdk')
+        m.sphere('body', p, 1.3, 'strap')
     face_anchors(m, hc, hr, (0.46, 0.02, 0.88),
                  mouth_pt=(0, 38.5, 18.0), mouth_n=(0, -0.2, 1),
                  nose_pt=None, nose_n=None,
@@ -414,7 +414,7 @@ def build_bluetit():
         'white': M('#fcf9f2', 4, fur=0.4, tuft=True),
         'cap': M('#5d86d6', 5, fur=0.6, tuft=True), 'navy': M('#3b4678', 2), 'beak': M('#8a8496', 2),
         'wing': M('#6488d2', 5, fur=0.9, tuft=True), 'wingdk': M('#46609e', 3, fur=0.6, tuft=True),
-        'legs': M('#8e8494', 3), 'bag': M('#b07a4c', 4, fur=0.25), 'bagdk': M('#87583a', 3),
+        'legs': M('#8e8494', 3), 'bag': M('#b07a4c', 4, fur=0.25), 'bagdk': M('#87583a', 3), 'strap': M('#8d5c3c', 2),
         'bluescarf': M('#a9bde3', 4, fur=0.2),
     }
     m.lash = False
