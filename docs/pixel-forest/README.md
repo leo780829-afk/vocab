@@ -165,7 +165,15 @@ with `image-rendering: pixelated`, and the tests assert the integer ratio.
 - Full run after the change: see `/workspace/vocab_pixel_proto_evidence/test_full.log`
   (result below).
 
-RESULT_PLACEHOLDER
+**Results (playwright.proto.config.js, hd + uhd, 2026-12-10):**
+- `test_full.log`: **54 passed, 0 failed** (42 existing + 12 new), exit 0.
+- `test_full_run1.log` (the earlier full run, kept as-is): 53 passed, **1 failed**. The
+  failure was the existing `[hd] home + teacher tools render`, with two `requestfailed …
+  net::ERR_ABORTED` for existing UI icons (`art/ui/icon_1f407.png`, `icon_1f6aa.png`). Those
+  are lazy images on the buzzer screen that were cut off when the test calls `page.goto('/')`,
+  with pixel mode off. Rerun alone 5× per project (`test_rerun_home.log`): 10/10 passed. I
+  read it as an intermittent navigation-timing flake in the existing test, but I did not prove
+  the cause.
 
 ## Evidence (real Playwright screenshots, 1920×1080)
 
