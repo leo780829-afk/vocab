@@ -433,11 +433,9 @@
   transform: translateY(calc(var(--feet-pad, 0) * 100%));
 }
 .pullers.is-emoji .puller-body .emo {
-  inset: 15%;
-  width: 70%;
-  height: 70%;
-  top: auto;
-  bottom: 0;
+  inset: auto 20% 0;
+  width: 60%;
+  height: 60%;
   transform: none;
 }
 /* contact shadow centred on the feet line */
