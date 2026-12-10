@@ -346,7 +346,7 @@ const LAYOUT_CASES = [
   { types: ['en-zh'] },
   { types: ['en-pic'], ids: PIC_IDS, pics: true },
   { types: ['scene-cloze'], ids: ['about', 'a_lot', 'after', 'again', 'all', 'also', 'and', 'before'] },
-  { types: ['spell-choice'] },
+  { types: ['spell-choice'], ids: PIC_IDS }, // pin single-word picture words: phrases fall back to listen-en
 ];
 for (const mode of ['race', 'quiz', 'tug', 'bomb', 'buzzer']) {
   test(`${mode}: prompt box and option buttons have a fixed size for every question type`, async ({ page }, info) => {
