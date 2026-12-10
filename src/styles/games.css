@@ -669,6 +669,15 @@
   padding: 1rem;
   place-content: center;
   min-height: 0;
+  container-type: size;
+}
+/* card width: as big as fits the board in both directions for --cols x --rows cards (3:4), max 15rem */
+.memory-board > .mem-card {
+  width: min(
+    15rem,
+    calc((100cqw - (var(--cols) - 1) * 0.6rem) / var(--cols) - 1px),
+    calc(((100cqh - (var(--rows) - 1) * 0.6rem) / var(--rows) - 1px) * 0.75)
+  );
 }
 .mem-card {
   --tc: var(--accent);
@@ -705,9 +714,14 @@
   text-align: center;
 }
 .mem-back {
-  background: linear-gradient(160deg, #3a86ff, #1b4b7d);
-  color: #fff;
-  font-size: 2.4rem;
+  /* the whole back face is the watercolor card art (inline background-image from memory.js, over a dark teal
+     fallback gradient); cover keeps the 3:4 art edge-to-edge on the 3:4 card */
+  background-color: #14504a;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 0;
+  box-shadow: var(--shadow), inset 0 0 0 0.12rem rgba(255, 250, 235, 0.35);
 }
 .mem-front {
   background: #fff;
@@ -1442,7 +1456,6 @@ svg.map-lines {
 .bingo-top [hidden] { display:none; }
 .game-header .header-controls { position:static; flex:none; margin-left:.4rem; }
 .game-header .header-controls .btn { font-size:clamp(14px,.85vw,30px); padding:.35em .55em; }
-.memory-board .mem-back .emo { width:clamp(55px,7vh,150px); height:clamp(55px,7vh,150px); }
 img.flash-pic { width:clamp(180px,28vh,600px); height:clamp(180px,28vh,600px); }
 .bomb-q .prompt-pic { width:clamp(110px,17vh,360px); height:clamp(110px,17vh,360px); }
 .game-wrap[data-mode="quiz"] .options { max-width:none; width:85%; }

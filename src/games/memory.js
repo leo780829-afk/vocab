@@ -1,10 +1,14 @@
 import { h, clear, shuffle, sample } from '../core/dom.js';
-import { emo, wordPic } from '../core/emoji.js';
+import { wordPic } from '../core/emoji.js';
 import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
 import { speak, stopSpeech } from '../core/speech.js';
 import { teamBadge, countdown, burstAt, celebrate } from '../core/ui.js';
 import { answerTracker, timers, teacherControls } from './common.js';
+
+// Card back: the watercolor fawn-forest art over a dark teal gradient (still a proper back if the image
+// fails to load). Set inline so the relative URL resolves against the page (base './', file:// builds).
+const CARD_BACK = 'url(art/ui/card_back.webp), linear-gradient(160deg, #2c7a70, #0e3f3b)';
 
 // Memory match. Each word becomes two cards (an English card + a picture/Chinese
 // card) sharing a key. Teams take turns; a match keeps the turn.
@@ -37,9 +41,18 @@ export function startMemory(ctx) {
   });
   const deck = shuffle(cards);
 
-  const cols = Math.ceil(Math.sqrt(deck.length * 1.4));
+  // Columns: the count giving the biggest 3:4 cards for the screen shape; the cards themselves are sized in CSS
+  // from the board's own box (container query units), so every row always fits on screen.
+  const aspect = innerWidth / Math.max(1, innerHeight * 0.85);
+  let cols = 1;
+  let best = 0;
+  for (let c = 1; c <= deck.length; c++) {
+    const size = Math.min(aspect / c, (1 / Math.ceil(deck.length / c)) * 0.75);
+    if (size > best + 1e-9) [best, cols] = [size, c];
+  }
+  const rows = Math.ceil(deck.length / cols);
   const shell = ctx.shell();
-  const board = h('div.memory-board', { style: { gridTemplateColumns: `repeat(${cols}, minmax(5rem, 9rem))` } });
+  const board = h('div.memory-board', { style: { '--cols': cols, '--rows': rows, gridTemplateColumns: `repeat(${cols}, auto)` } });
   const turnBar = h('div.mem-turn');
   shell.body.append(h('div.memory', turnBar, board));
 
@@ -48,7 +61,7 @@ export function startMemory(ctx) {
     if (c.kind === 'en') front.appendChild(h('span', c.word.en));
     else if (c.kind === 'pic') front.appendChild(wordPic(c.word, 'mem-pic') || h('span', c.word.zh));
     else front.appendChild(h('span', c.word.zh));
-    const cardEl = h('div.mem-card', { style: { '--tc': teams[turn].color }, dataset: { i, key: c.key } }, h('div.mem-inner', h('div.mem-face.mem-back', emo('🃏')), front));
+    const cardEl = h('div.mem-card', { style: { '--tc': teams[turn].color }, dataset: { i, key: c.key } }, h('div.mem-inner', h('div.mem-face.mem-back', { style: { backgroundImage: CARD_BACK } }), front));
     onTap(cardEl, () => flip(i, cardEl, c));
     board.appendChild(cardEl);
     return cardEl;
