@@ -157,6 +157,18 @@ def stand_height(fr):
 
 
 # ----------------------------------------------------------------- sheets + manifest
+def save_indexed(arr, path):
+    """Lossless indexed PNG (palette + per-entry alpha): <= 40 opaque colours + shadow +
+    transparent, so the sheets are ~2.4x smaller than RGBA (matters for the PWA precache)."""
+    flat = arr.reshape(-1, 4)
+    flat = np.where(flat[:, 3:4] == 0, 0, flat)
+    cols, inv = np.unique(flat, axis=0, return_inverse=True)
+    assert len(cols) <= 256, len(cols)
+    im = Image.fromarray(inv.reshape(arr.shape[:2]).astype(np.uint8), 'P')
+    im.putpalette(cols[:, :3].astype(np.uint8).flatten().tolist())
+    im.save(path, optimize=True, transparency=bytes(cols[:, 3].astype(np.uint8).tolist()))
+
+
 def write_sheets(data):
     os.makedirs(GAME, exist_ok=True)
     cols = max(FRAMES.values())
@@ -188,7 +200,7 @@ def write_sheets(data):
                     sheet[r * FRAME_H:(r + 1) * FRAME_H, f * FRAME_W:(f + 1) * FRAME_W] = fr
                     allf.append(fr)
         fn = f'{name}_sheet.png'
-        Image.fromarray(sheet, 'RGBA').save(os.path.join(GAME, fn), optimize=True)
+        save_indexed(sheet, os.path.join(GAME, fn))
         m = BUILDERS[name]()
         manifest['characters'][name] = {
             'label': ZH[name], 'file': fn, 'cols': cols, 'rows': rows,
