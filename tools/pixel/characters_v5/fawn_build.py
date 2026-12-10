@@ -183,3 +183,61 @@ def frame(p: Pose) -> Canvas:
     for st, x, y in p.fx:
         c.paste(st, x, y)
     return c
+
+
+def mirror_join(half):
+    return [r + r[::-1] for r in half]
+
+
+HEAD_FRONT = mirror_join(A.HEAD_FRONT_HALF)
+BODY_FRONT = mirror_join(A.BODY_FRONT_HALF)
+
+
+def front_head_layer(expr="open"):
+    M = 14
+    W = len(HEAD_FRONT[0])
+    c = Canvas(W + 2 * M, len(HEAD_FRONT) + 2 * M)
+    ex, ey = A.F_EAR_AT
+    c.paste(A.EAR_NEAR, M + ex, M + ey)
+    c.paste(mirror(A.EAR_NEAR), M + W - ex - len(A.EAR_NEAR[0]), M + ey)
+    (lx, ly), (rx, ry) = A.F_NUB_AT
+    c.paste(A.NUB, M + lx, M + ly)
+    c.paste(mirror(A.NUB), M + rx, M + ry)
+    c.paste(HEAD_FRONT, M, M)
+    en, _, mouth, lashes = FACES[expr]
+    for x in A.F_EYE_X:
+        c.paste(en, M + x, M + A.F_EYE_ROW)
+    if lashes:
+        for (lx, ly) in A.F_LASH:
+            c.paste(["o"], M + lx, M + ly)
+    for x in A.F_BLUSH:
+        c.paste(["p"], M + x, M + A.F_BLUSH_ROW)
+    c.paste(A.NOSE, M + A.F_NOSE_AT[0], M + A.F_NOSE_AT[1])
+    c.paste(mouth, M + A.F_MOUTH_AT[0], M + A.F_MOUTH_AT[1])
+    # crown: left half + mirrored right half, then one ink rim
+    g = [["."] * (W + 4) for _ in range(12)]
+    def put(st, x, y):
+        for j, r in enumerate(st):
+            for i, ch in enumerate(r):
+                if ch != ".":
+                    g[y + j][x + i] = ch
+    for st, x, y in A.F_CROWN_HALF:
+        put(st, x + 2, y + 3)
+        put(mirror(st), W - x - len(st[0]) + 2, y + 3)
+    crown = layer_outline(["".join(r) for r in g])
+    c.paste(crown, M - 2 - 1, M - 3 - 1)
+    return c, M
+
+
+def front_frame(expr="open"):
+    c = Canvas()
+    hind = A.LEG["stand"][:-2] + A.LEG["stand"][-2:]
+    for x in (27, 49):            # hind legs peeking out behind, darker, 2 px higher (further away)
+        c.paste(hind, x, 73 - len(hind) + 1, remap=DARKER)
+    for x in (33, 43):            # front legs, symmetric about x = 40
+        c.paste(A.LEG["stand"], x, 75 - len(A.LEG["stand"]) + 1)
+    c.paste(BODY_FRONT, 25, 47)
+    c.paste(A.SCARF_FRONT, 27, 44)
+    h, M = front_head_layer(expr)
+    c.paste(h.k, 23 - M, 19 - M)
+    return c

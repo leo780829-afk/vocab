@@ -456,3 +456,87 @@ oPpppPo
 ..oPo..
 ...o...
 """)
+
+# ----------------------------------------------------------------------------------------------
+# FRONT (S) still. Left halves are hand-authored and mirrored, so the front face is exactly
+# symmetric about the centre line FRONT_MX = 17 (head space). Eye stamps are NOT mirrored
+# (highlights stay top-left = one light direction); their outlines are symmetric anyway.
+FRONT_MX = 17
+HEAD_FRONT_HALF = grid("""
+..............ooo
+..........oooo554
+........oo5554444
+.......o554444444
+.....oo5444444444
+....o544444444444
+...o4444444444444
+...o4444444444444
+..o44444444444444
+..o44444444444444
+.o444444444444444
+.o444444444444444
+.o444444444444444
+.o444444444444444
+.o444444444444444
+.o4444444444444cc
+.o4444444444444cc
+.o444444444444ccc
+.o334444444444ccc
+..o333444444cccc
+..o3333444444cccc
+...o33333344ccccc
+...o33333333ccccc
+....o333333cccccc
+.....oo3333cccccc
+.......o333CCCCCC
+........oo33CCCCC
+..........ooooCCC
+..............ooo
+""")
+F_EYE_ROW = 11
+F_EYE_X = (6, 23)            # left eye cols 6..10, right eye cols 23..27 (mirror about 17)
+F_LASH = ((5, 11), (28, 11))
+F_NOSE_AT = (15, 21)
+F_MOUTH_AT = (15, 23)
+F_BLUSH_ROW = 20
+F_BLUSH = (7, 8, 25, 26)
+F_EAR_AT = (-8, -6)          # left ear; right ear mirrored to (34 - 17 + 8, -6)
+F_NUB_AT = ((11, -7), (19, -7))
+F_CROWN_HALF = [  # left half (stamp, x, y); mirrored for the right half
+    (LEAF_L, 3, 5), (FLOWER_PINK, 4, 2), (LEAF_L, 8, 1), (FLOWER_WHITE, 9, -1), (LEAF_L, 12, -2),
+    (FLOWER_YELLOW, 13, -2),
+]
+
+BODY_FRONT_HALF = grid("""
+...........oooo
+........oooo544
+......oo5544444
+.....o5444444cc
+....o544444cccc
+...o444444ccccc
+..o4444444ccccc
+..o444444cccccc
+..o444444cccccc
+..o344444cccccc
+..o344444cccccc
+...o33333cccccc
+....o3333cccccc
+.....o333cccccc
+......oo3CCCCCC
+........ooooCCC
+............ooo
+""")
+
+SCARF_FRONT = grid("""
+oo......................oo
+ouoo..................oouo
+osuuoooooooooooooooooouuso
+.ossuuuuuuuuuuuuuuuuuusso.
+.orrssssssssssssssssssrro.
+..oorrrrrooooooorrrrrroo..
+.....oooousssoooooooo.....
+........oussssro..........
+........osssrrso..........
+.........orrrso...........
+..........oooo............
+""")
