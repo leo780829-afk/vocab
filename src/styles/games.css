@@ -210,7 +210,7 @@
   --S: 72cqh; /* puller sprite box */
   --overlap: 0.52; /* each puller behind the next, this far apart (x sprite box) */
   --gap0: 5.5cqw; /* front puller's edge to the centre */
-  --hand: 0.37; /* rope height above the feet (x sprite box) */
+  --hand: 0.32; /* rope height above the feet (x sprite box) */
   --ease: cubic-bezier(0.3, 1.2, 0.5, 1);
   container-type: size;
   flex: 1;
@@ -550,12 +550,17 @@
   animation: runner-idle 2.4s ease-in-out infinite;
   animation-delay: calc(var(--k) * -0.6s);
 }
-.rope-track.won-left .rope-line,
-.rope-track.won-right .rope-line {
-  transform: rotate(-1.5deg);
+/* the loser let go: the rope droops from the winners' paws down to the fallen side */
+.rope-track.won-left .rope-line {
+  transform-origin: 0 50%;
+  transform: rotate(4deg);
 }
 .rope-track.won-right .rope-line {
-  transform: rotate(1.5deg);
+  transform-origin: 100% 50%;
+  transform: rotate(-4deg);
+}
+.rope-line {
+  transition: transform 0.4s ease-out;
 }
 .tug-sparkles {
   position: absolute;
