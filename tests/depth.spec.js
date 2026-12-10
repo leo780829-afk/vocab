@@ -55,7 +55,8 @@ test('race scene: big sprites, run -> idle, parallax, cheer on win', async ({ pa
     await expect(page.locator(`${lane(k)} .lane-runner.is-sprite`)).toBeVisible();
     expect(await visibleSprite(page, k)).toEqual([expect.stringContaining('sprite-idle')]);
     const box = await page.locator(`${lane(k)} .lane-runner`).boundingBox();
-    expect(box.height).toBeGreaterThanOrEqual(7 * rem * 0.94 - 1);
+    // runner is 62% of the 10rem scene (~6.2rem, later lanes x0.94): lower bound 5.5rem keeps it clearly bigger than the old 2rem emoji
+    expect(box.height).toBeGreaterThanOrEqual(5.5 * rem - 1);
     expect(box.height).toBeLessThanOrEqual(9.5 * rem);
   }
   const src = await page.locator(`${lane(0)} .sprite-run`).getAttribute('src');
