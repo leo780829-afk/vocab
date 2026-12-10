@@ -276,10 +276,31 @@ test('tug: mid-game screenshot (rope shifted, dust puffs)', async ({ page }, inf
     await page.waitForTimeout(side === 0 ? 450 : 500);
   }
   await expect(page.locator(`.half.side-0 .opt[data-correct="1"]:not([disabled])`)).toBeVisible();
+  // Evidence shot only: the jolt lasts 0.55s, shorter than a screenshot round-trip, so keep the pull class on and
+  // freeze its animations at their peak (~0.2s) while the picture is taken.
+  await page.evaluate(() => {
+    const cl = document.querySelector('.rope-track').classList;
+    const remove = cl.remove.bind(cl);
+    cl.remove = (...c) => (c.includes('pull-left') ? undefined : remove(...c));
+    window.__unfreezeTug = () => {
+      delete cl.remove;
+      remove('pull-left');
+    };
+  });
   await clickCorrect(page, '.half.side-0');
-  await page.waitForTimeout(140); // puffs at their fullest
+  await expect(page.locator('.rope-track')).toHaveClass(/pull-left/);
+  await page.evaluate(() =>
+    document.getAnimations().forEach((a) => {
+      if (/dust-puff|rope-jolt/.test(a.animationName)) {
+        a.pause();
+        a.currentTime = 200;
+      }
+    }),
+  );
+  await page.waitForTimeout(400);
   expect(await moverX(page)).toBeLessThan(-10);
   if (hd(info)) await shot(page, 'wc4_tug.png');
+  await page.evaluate(() => window.__unfreezeTug());
 });
 
 test('tug: draw = both teams idle upright; custom-emoji team falls back to emoji pullers', async ({ page }) => {
