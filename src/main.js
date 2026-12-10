@@ -7,6 +7,7 @@ import '@fontsource/fredoka/latin-700.css';
 import './styles/base.css';
 import './styles/screens.css';
 import './styles/games.css';
+import './styles/pixel.css';
 
 import { installGlobalTouchGuards } from './core/touch.js';
 import { unlockAudio } from './core/sfx.js';
@@ -15,6 +16,7 @@ import { toast } from './core/ui.js';
 import { BANK } from './core/words.js';
 import { canCacheAudio, prefetchAudio } from './core/speech.js';
 import { initRouter, go } from './router.js';
+import { initPixelFlag } from './pixel/flag.js';
 
 installGlobalTouchGuards();
 
@@ -36,6 +38,7 @@ document.addEventListener('speech-unavailable', () => {
   toast('這台裝置目前無法播放英文發音，請看螢幕上的單字或到「設定」檢查語音。', 4000);
 });
 
+initPixelFlag();
 initRouter(document.getElementById('app'));
 go('home', {}, { replace: true });
 

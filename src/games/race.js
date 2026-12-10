@@ -5,6 +5,8 @@ import { sfx } from '../core/sfx.js';
 import { questionSource } from '../core/words.js';
 import { renderPrompt, renderOption, revealOptions, markCorrect, countdown, burstAt } from '../core/ui.js';
 import { answerTracker, timers, teacherControls } from './common.js';
+import { pixelOn } from '../pixel/flag.js';
+import { createPixelRace } from '../pixel/raceTrack.js';
 
 const LOCK_MS = 1000;
 
@@ -24,10 +26,12 @@ export function startRace(ctx) {
   const progress = teams.map(() => 0);
 
   const shell = ctx.shell();
+  // 像素森林（原型）: visual skin only (pixel tracks + celebrating fawn); off = original look.
+  const px = pixelOn() ? createPixelRace({ teams, target }) : null;
   const grid = h(`div.race-grid.n${n}`);
   const lanes = teams.map((t, i) => makeLane(t, i));
   grid.append(...lanes.map((l) => l.el));
-  shell.body.append(h('div.race', grid));
+  shell.body.append(h(`div.race${px ? '.pixel' : ''}`, grid));
 
   function makeLane(team, i) {
     const src = questionSource(pool, { types: cfg.types, allowAudio: false });
@@ -35,7 +39,7 @@ export function startRace(ctx) {
     const flipped = false;
     const el = h(`div.lane${flipped ? '.flip' : ''}`, { style: { '--tc': team.color }, dataset: { team: i } });
     const runner = h('div.lane-runner', emo(team.emoji));
-    const track_ = h('div.lane-track', runner, h('div.lane-goal', emo('🏁')));
+    const track_ = px ? px.trackEl(i) : h('div.lane-track', runner, h('div.lane-goal', emo('🏁')));
     const body = h('div.lane-body');
     el.append(h('div.lane-head', emo(team.emoji), h('span.grow', team.name), h('span.lane-count', `0/${target}`)), track_, body);
     const lane = { el, src, body, runner, head: el.querySelector('.lane-count'), q: null, buttons: [], locked: false, done: false };
@@ -68,6 +72,7 @@ export function startRace(ctx) {
       progress[i]++;
       lane.head.textContent = `${progress[i]}/${target}`;
       lane.runner.style.left = `${Math.min(100, (progress[i] / target) * 100)}%`;
+      if (px) px.setProgress(i, progress[i]);
       burstAt(lane.buttons[k], teams[i].color);
       if (progress[i] >= target) return laneWin(lane, i);
       T.after(300, () => lane.next());
@@ -84,6 +89,7 @@ export function startRace(ctx) {
     lane.done = true;
     lane.el.classList.add('winner');
     clear(lane.body);
+    if (px) px.celebrate(i, lane.el);
     finish(i);
   }
 
@@ -136,6 +142,7 @@ export function startRace(ctx) {
       destroyed = true;
       running = false;
       T.clearAll();
+      if (px) px.destroy();
     },
   };
 }

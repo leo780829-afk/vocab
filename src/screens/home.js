@@ -7,6 +7,7 @@ import { muteButton, toggleFullscreen, modal } from '../core/ui.js';
 import { BANK } from '../core/words.js';
 import { sfx } from '../core/sfx.js';
 import { GRADE_NAMES } from '../data/themes.js';
+import { pixelOn, setPixel } from '../pixel/flag.js';
 
 export function renderHome() {
   const cls = activeClass();
@@ -68,6 +69,7 @@ export function renderHome() {
             h('span', h('b', `${wrongN} 個`), ' 上次答錯的字', h('br'), h('small', '點這裡快速複習')),
           )
         : null,
+      pixelPanel(),
       h(
         'nav.home-tools',
         toolBtn('📚', '單字庫', () => go('wordbank')),
@@ -81,6 +83,29 @@ export function renderHome() {
   );
 
   return { el };
+}
+
+// 像素森林（原型）toggle (always visible) + the pixel level map entry (only when on).
+function pixelPanel() {
+  const on = pixelOn();
+  const toggle = h(
+    'button.px-toggle',
+    {
+      role: 'switch',
+      'aria-checked': String(on),
+      dataset: { on: on ? '1' : '0' },
+      onclick: () => {
+        sfx('tap');
+        setPixel(!pixelOn());
+        go('home', {}, { replace: true });
+      },
+    },
+    emo('🌳'),
+    h('span.px-toggle-label', '像素森林（原型）'),
+    h('span.px-switch', h('span.px-knob')),
+  );
+  const map = on ? h('button.px-map-btn', { onclick: () => (sfx('tap'), go('pixelmap')) }, emo('🗺️'), h('span', '像素闖關地圖')) : null;
+  return h('div.px-panel', toggle, map);
 }
 
 function toolBtn(icon, label, fn) {

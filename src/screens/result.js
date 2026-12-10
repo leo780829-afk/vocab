@@ -76,6 +76,7 @@ export function renderResult({ cfg, pool, result }) {
       missed.length ? h('button.btn.primary', { onclick: () => go('setup', { mode: 'quiz', preset: { source: { type: 'wrong' } } }) }, emo('📝'), h('span', '複習錯字')) : null,
       h('button.btn', { onclick: () => go('setup', { mode: cfg.mode, preset: cfg.mapChallenge ? { mapChallenge: true } : {} }) }, emo('🔁'), h('span', '再玩一次')),
       cfg.mapChallenge ? h('button.btn', { onclick: () => go('map') }, emo('🗺️'), h('span', '回地圖')) : null,
+      cfg.pixelStage ? h('button.btn.primary', { onclick: () => go('pixelmap', { from: cfg.pixelStage }) }, emo('🗺️'), h('span', '回像素地圖')) : null,
       h('button.btn', { onclick: () => go('home') }, emo('🏠'), h('span', '回首頁')),
     ),
   );

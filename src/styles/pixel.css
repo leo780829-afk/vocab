@@ -1,0 +1,313 @@
+/* ============================================================
+   像素森林（原型）— additive styles. Everything is scoped to
+   .px-* classes or .race.pixel, so with the toggle off nothing changes.
+   Sizes: >=96px touch targets and >=32px text on a 1080p board
+   (1rem ~= 20px at 1920x1080, so 1.6rem ~= 32px, 4.8rem ~= 96px).
+   ============================================================ */
+
+.px-canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
+/* ---------------- home toggle ---------------- */
+.px-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.px-toggle,
+.px-map-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 96px;
+  padding: 0.6rem 0.9rem;
+  border: 3px solid #4a2c24;
+  border-radius: 0.6rem;
+  font-family: var(--fredoka);
+  font-weight: 700;
+  font-size: 1.6rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 4px 0 #4a2c24;
+}
+.px-toggle {
+  background: #f6efe0;
+  color: #4a2c24;
+}
+.px-toggle[data-on='1'] {
+  background: linear-gradient(180deg, #b8d878, #8cbc5c);
+}
+.px-toggle .emo,
+.px-map-btn .emo {
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: none;
+}
+.px-toggle-label {
+  flex: 1;
+  line-height: 1.15;
+}
+.px-switch {
+  flex: none;
+  width: 3.4rem;
+  height: 1.8rem;
+  border: 3px solid #4a2c24;
+  background: #d8cdb8;
+  position: relative;
+}
+.px-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.8rem - 10px);
+  height: calc(1.8rem - 10px);
+  background: #fff;
+  border: 2px solid #4a2c24;
+  transition: left 0.15s steps(3);
+}
+.px-toggle[data-on='1'] .px-switch {
+  background: #e98a6c;
+}
+.px-toggle[data-on='1'] .px-knob {
+  left: calc(100% - 1.8rem + 6px);
+}
+.px-map-btn {
+  background: linear-gradient(180deg, #ffd98a, #f2b04a);
+  color: #4a2c24;
+  font-size: 1.6rem;
+}
+.px-toggle:active,
+.px-map-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #4a2c24;
+}
+
+/* ---------------- race skin ---------------- */
+.race.pixel .lane {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 16%, #f6efe0) 0, #f6efe0 40%);
+}
+.race.pixel .lane-head {
+  font-size: 1.6rem;
+}
+.px-track {
+  flex: none;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  border: 3px solid #4a2c24;
+  border-radius: 0.4rem;
+  background: #e2f0e6;
+  box-sizing: border-box;
+}
+.race.pixel .prompt.compact .prompt-pic {
+  width: clamp(120px, 15vh, 360px);
+  height: clamp(120px, 15vh, 360px);
+}
+.race.pixel .prompt.compact .prompt-pic[src*='/sign_'],
+.race.pixel .prompt.compact .prompt-pic[src*='signs/'] {
+  width: clamp(130px, 17vh, 400px);
+  height: clamp(130px, 17vh, 400px);
+}
+.race.pixel .lane-body .opt {
+  min-height: 96px;
+}
+.race.pixel .lane.winner::after {
+  display: none;
+}
+.px-winner {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: color-mix(in srgb, #f6efe0 86%, transparent);
+}
+.px-winner-text {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--fredoka);
+  font-weight: 700;
+  font-size: 2.4rem;
+  color: #4a2c24;
+}
+.px-winner-text .emo {
+  width: 3rem;
+  height: 3rem;
+}
+
+/* ---------------- 像素闖關地圖 ---------------- */
+.px-map-screen {
+  display: flex;
+  flex-direction: column;
+  background: #9cc46c;
+  color: #4a2c24;
+  height: 100%;
+}
+.px-map-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  background: #5c3a2e;
+  color: #fff6e6;
+  border-bottom: 4px solid #3a2420;
+}
+.px-btn {
+  min-width: 96px;
+  min-height: 96px;
+  padding: 0 1.2rem;
+  border: 3px solid #3a2420;
+  border-radius: 0.5rem;
+  background: #f6efe0;
+  color: #4a2c24;
+  font-family: var(--fredoka);
+  font-weight: 700;
+  font-size: 1.6rem;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #3a2420;
+  touch-action: manipulation;
+}
+.px-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #3a2420;
+}
+.px-map-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-family: var(--fredoka);
+  font-size: 2.2rem;
+}
+.px-map-title .emo {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.px-map-title small {
+  font-size: 1.6rem;
+  opacity: 0.75;
+}
+.px-map-stars {
+  font-family: var(--fredoka);
+  font-weight: 700;
+  font-size: 2rem;
+  color: #ffd25c;
+  padding: 0 0.6rem;
+}
+.px-map-header .icon-btn {
+  min-width: 96px;
+  min-height: 96px;
+}
+.px-map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.px-map-stage > * {
+  position: absolute;
+}
+.px-map-fg {
+  z-index: 3;
+}
+.px-map-nodes {
+  z-index: 2;
+}
+.px-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  font-family: var(--fredoka);
+  color: #4a2c24;
+}
+.px-node-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: max(96px, 6rem);
+  height: max(96px, 6rem);
+  min-width: 96px;
+  min-height: 96px;
+  background: #f6efe0;
+  border: 5px solid #4a2c24;
+  border-radius: 50%;
+  box-shadow: 0 6px 0 #4a2c24, inset 0 -8px 0 #e2d2b4;
+}
+.px-node-badge .emo {
+  width: 3.2rem;
+  height: 3.2rem;
+}
+.px-node-num {
+  position: absolute;
+  top: -0.5rem;
+  left: -0.5rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  display: grid;
+  place-items: center;
+  background: #e98a6c;
+  color: #fff;
+  border: 4px solid #4a2c24;
+  border-radius: 50%;
+  font-size: 1.6rem;
+}
+.px-node-name {
+  font-size: 1.6rem;
+  font-weight: 700;
+  padding: 0.1rem 0.6rem;
+  background: #fff6e6;
+  border: 3px solid #4a2c24;
+  border-radius: 0.4rem;
+  white-space: nowrap;
+}
+.px-node-stars {
+  font-size: 1.8rem;
+  line-height: 1;
+  color: #f2b04a;
+  text-shadow: 0 2px 0 #4a2c24;
+  letter-spacing: 0.1em;
+}
+.px-node.cleared .px-node-badge {
+  background: #fff3c4;
+}
+.px-node.locked .px-node-badge {
+  background: #c9c2b4;
+  box-shadow: 0 6px 0 #4a2c24, inset 0 -8px 0 #b0a898;
+}
+.px-node.locked .px-node-name {
+  opacity: 0.7;
+}
+.px-node.chosen .px-node-badge {
+  background: #ffe08a;
+}
+.px-node:active .px-node-badge {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #4a2c24;
+}
+.px-node.shake {
+  animation: px-shake 0.35s steps(6);
+}
+@keyframes px-shake {
+  0%, 100% { transform: translate(-50%, -50%); }
+  25% { transform: translate(calc(-50% - 6px), -50%); }
+  75% { transform: translate(calc(-50% + 6px), -50%); }
+}

@@ -3,6 +3,7 @@ import { go } from '../router.js';
 import { MODE_BY_ID } from '../games/index.js';
 import { gameShell, confirmDialog } from '../core/ui.js';
 import { stopSpeech } from '../core/speech.js';
+import { recordStage } from '../pixel/stages.js';
 
 export function renderGame({ cfg, pool }) {
   const mode = MODE_BY_ID[cfg.mode];
@@ -20,6 +21,7 @@ export function renderGame({ cfg, pool }) {
     finish: (result) => {
       if (ended) return;
       ended = true;
+      if (cfg.pixelStage) recordStage(cfg.pixelStage, result); // 像素闖關地圖 stars
       setTimeout(() => go('result', { cfg, pool, result }), result.delay ?? 1200);
     },
     shell: (opts = {}) => gameShell({ title: mode.name, icon: mode.icon, onExit: () => ctx.exit(), ...opts }),
