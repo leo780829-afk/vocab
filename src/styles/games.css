@@ -375,6 +375,14 @@
 .lane-track {
   --scene-h: 10rem;
   --rs: calc(var(--scene-h) * 0.82); /* runner (sprite box) size */
+  /* Ground line = top of the solid front grass in near.webp. The near layer is 42% of the scene, scaled 1.06
+     from its bottom; near.webp is opaque in every column from 84% of its height down (above that are grass
+     blades and the pale band behind them; scripts/measure-sprite-feet.py). Feet go on that line, so they
+     stand in the grass, not on the pale band. */
+  --near-h: 0.42;
+  --near-scale: 1.06;
+  --grass-top: 0.84;
+  --ground-y: calc(var(--scene-h) * var(--near-h) * var(--near-scale) * (1 - var(--grass-top)));
   --ease: cubic-bezier(0.3, 1.2, 0.5, 1);
   flex: none;
   height: var(--scene-h);
@@ -410,9 +418,9 @@
 }
 .layer-near {
   bottom: 0;
-  height: 42%;
+  height: calc(var(--near-h) * 100%);
   transform-origin: 50% 100%;
-  transform: translate3d(calc(var(--p, 0) * -40%), 0, 0) scale(1.06);
+  transform: translate3d(calc(var(--p, 0) * -40%), 0, 0) scale(var(--near-scale));
 }
 /* soft watercolor vignette, under the runner */
 .lane-track::before {
@@ -437,8 +445,10 @@
 .lane-runner {
   position: absolute;
   z-index: 3;
-  /* lanes sit at slightly different depths: later lanes a touch smaller / higher */
-  bottom: calc(5% + var(--depth, 0) * 0.15rem);
+  /* The box bottom IS the feet line (each pose img is shifted down by its own transparent bottom padding,
+     see --feet-pad), sunk 1px into the grass. Lanes sit at slightly different depths: later lanes are a
+     touch smaller (scaled around the feet, so they stay on the ground). */
+  bottom: calc(var(--ground-y) - 1px);
   left: calc(var(--p, 0) * (100% - var(--rs)));
   width: var(--rs);
   height: var(--rs);
@@ -463,13 +473,22 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  /* push the transparent padding under the sprite below the box so the lowest feet pixels sit on its bottom */
+  transform: translateY(calc(var(--feet-pad, 0) * 100%));
 }
+/* Transparent rows under the feet, per pose, as a fraction of the 512px sprite (measured with
+   scripts/measure-sprite-feet.py: every idle/run/cheer sprite of all 5 characters has its lowest
+   solid feet row on 496, i.e. 15/512 padding). */
+.sprite-idle { --feet-pad: 0.0293; }
+.sprite-run { --feet-pad: 0.0293; }
+.sprite-cheer { --feet-pad: 0.0293; }
+/* contact shadow: an ellipse centred on the feet line, under the hooves/paws */
 .lane-shadow {
   position: absolute;
-  left: 20%;
-  right: 20%;
+  left: 24%;
+  right: 24%;
   bottom: -4%;
-  height: 12%;
+  height: 8%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(45, 55, 25, 0.5), rgba(45, 55, 25, 0.25) 55%, transparent);
   animation: shadow-idle 2.4s ease-in-out infinite;
@@ -544,13 +563,14 @@
 .lane-sparkles .sp2 { left: 45%; animation-delay: 0.6s; }
 .lane-sparkles .sp3 { left: 68%; color: #ff6f91; animation-delay: 0.9s; }
 .lane-sparkles .sp4 { left: 88%; animation-delay: 1.15s; }
+/* idle: a breath around the feet (transform-origin 50% 100%), no lift, feet stay planted */
 @keyframes runner-idle {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  50% { transform: translateY(-1.5%) scale(0.99, 1.025); }
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.012, 0.982); }
 }
 @keyframes shadow-idle {
   0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(0.94); opacity: 0.9; }
+  50% { transform: scale(1.03, 1); opacity: 1; }
 }
 @keyframes runner-hop {
   0% { transform: translateY(0) rotate(0); }
@@ -1288,7 +1308,8 @@
   position: absolute;
   display: flex;
   align-items: flex-end;
-  transform: translate(-50%, calc(-100% - 2.6rem));
+  /* the marker's bottom edge is the feet line: it sits on a little grass patch (::before) just above the stage bubble */
+  transform: translate(-50%, calc(-100% - 3.6rem));
   transition: left 0.6s, top 0.6s;
   font-size: 3rem;
   z-index: 3;
@@ -1308,6 +1329,18 @@
   height: 6.5rem;
   margin: 0 -0.9rem;
 }
+.map-marker::before {
+  /* soft watercolor grass patch the class stands on, centred on the feet line */
+  content: '';
+  position: absolute;
+  left: -0.6rem;
+  right: -0.6rem;
+  bottom: -0.75rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(150, 185, 80, 0.75), rgba(170, 200, 100, 0.45) 60%, transparent);
+  z-index: -1;
+}
 .map-marker .emo,
 .map-sprite {
   position: relative;
@@ -1316,21 +1349,27 @@
   height: 100%;
   object-fit: contain;
 }
+/* same transparent padding under the feet as the race sprites (all idle sprites: 15/512) */
+.map-sprite {
+  transform: translateY(2.93%);
+}
+/* contact shadow centred on the feet line */
 .map-shadow {
   position: absolute;
-  left: 18%;
-  right: 18%;
-  bottom: -5%;
-  height: 12%;
+  left: 22%;
+  right: 22%;
+  bottom: -4%;
+  height: 8%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(45, 55, 25, 0.45), transparent);
+  background: radial-gradient(closest-side, rgba(45, 55, 25, 0.55), rgba(45, 55, 25, 0.25) 60%, transparent);
 }
 .map-stage.current .bubble {
   animation: breathe 1.4s infinite, map-bubble-bob 2.4s ease-in-out infinite;
 }
+/* breath around the feet, no lift: the avatars stay planted on their patch */
 @keyframes map-bob {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  50% { transform: translateY(-4%) scale(0.99, 1.02); }
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.012, 0.982); }
 }
 @keyframes map-bubble-bob {
   0%, 100% { transform: translateY(0); }
@@ -1453,3 +1492,179 @@ img.flash-pic { width:clamp(180px,28vh,600px); height:clamp(180px,28vh,600px); }
 .bomb-q .prompt-pic { width: clamp(180px, 26vh, 560px); height: clamp(180px, 26vh, 560px); }
 .spelling .prompt-pic { width: clamp(200px, 28vh, 600px); height: clamp(200px, 28vh, 600px); }
 img.flash-pic { width: clamp(180px, 34vh, 760px); height: clamp(180px, 34vh, 760px); }
+
+/* ---------------- fixed question layout (Leo: 題目固定大小) ----------------
+   In race / tug / bomb / quiz / buzzer the prompt is a fixed-height box (--prompt-h): a picture shrinks to
+   fit it (never grows it), text-only prompts are centred vertically in the same box. The option grid has a
+   fixed number of equal rows (--opt-rows), so every option button has the same size and position whatever
+   the question type (picture or text prompt, picture or text options) or the option count (a 3-option
+   question leaves the last slot empty). */
+.lane-body,
+.half,
+.bomb-q,
+.game-wrap[data-mode="quiz"] .bz-stage,
+.game-wrap[data-mode="buzzer"] .bz-stage {
+  --opt-rows: 2;
+  --opt-gap: 0.8rem;
+}
+.lane-body > .prompt,
+.half > .prompt,
+.bomb-q > .prompt,
+.game-wrap[data-mode="quiz"] .bz-stage > .prompt,
+.game-wrap[data-mode="buzzer"] .bz-stage > .prompt {
+  flex: none;
+  box-sizing: border-box;
+  height: var(--prompt-h);
+  width: 100%;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+.lane-body > .prompt > .prompt-main,
+.half > .prompt > .prompt-main,
+.bomb-q > .prompt > .prompt-main,
+.game-wrap[data-mode="quiz"] .bz-stage > .prompt > .prompt-main,
+.game-wrap[data-mode="buzzer"] .bz-stage > .prompt > .prompt-main {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  justify-content: center;
+}
+/* pictures keep their usual size when they fit, and shrink (keeping their aspect) when the box is full */
+.prompt-main > .prompt-pic,
+.prompt-main > .speak-btn.big {
+  flex: 0 1 auto;
+  min-height: 0;
+  object-fit: contain;
+}
+.prompt-main > .prompt-sentence,
+.prompt-main > .prompt-sentence-zh,
+.prompt-main > .prompt-en,
+.prompt-main > .prompt-zh,
+.prompt-main > .prompt-ring-hint {
+  flex: none;
+}
+.lane-body .options.options.options,
+.half .options.options.options,
+.bomb-q .options.options.options,
+.game-wrap[data-mode="quiz"] .bz-stage .options.options.options,
+.game-wrap[data-mode="buzzer"] .bz-stage .options.options.options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--opt-rows), minmax(0, 1fr));
+  grid-auto-rows: 0;
+  gap: var(--opt-gap);
+}
+.lane-body .opt,
+.half .opt,
+.bomb-q .opt,
+.game-wrap[data-mode="quiz"] .bz-stage .opt,
+.game-wrap[data-mode="buzzer"] .bz-stage .opt {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  contain: size; /* the grid alone sizes the button; a big picture inside can never grow it */
+}
+/* picture options: the picture fills the button height (same button as a text option) */
+.lane-body .opt-pic,
+.half .opt-pic,
+.bomb-q .opt-pic,
+.game-wrap[data-mode="quiz"] .bz-stage .opt-pic,
+.game-wrap[data-mode="buzzer"] .bz-stage .opt-pic {
+  padding: 0.35rem;
+}
+.lane-body .opt.opt-pic .opt-emo,
+.half .opt.opt-pic .opt-emo,
+.bomb-q .pics .opt .opt-emo,
+.game-wrap[data-mode="quiz"] .bz-stage .opt-pic .opt-emo,
+.game-wrap[data-mode="buzzer"] .bz-stage .opt-pic .opt-emo {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+}
+
+/* race lane: scene on top, then the fixed prompt box, then a 2x2 grid of equal buttons filling the rest
+   (picture options get big pictures, text options the same button) */
+.lane-body {
+  --prompt-h: 16rem;
+  --opt-gap: 0.55rem;
+  justify-content: flex-start;
+}
+.lane-body .options.options.options {
+  flex: 1;
+}
+/* text in a half-lane-wide button: long words / phrases step down so they never break mid-word */
+.lane-body .opt.long { font-size: clamp(19px, 1.6vw, 56px); }
+.lane-body .opt.xlong { font-size: clamp(16px, 1.25vw, 44px); }
+.race-grid.n4 .lane-body .opt { font-size: clamp(20px, 1.6vw, 56px); }
+.race-grid.n4 .lane-body .opt.long { font-size: clamp(16px, 1.3vw, 46px); }
+.race-grid.n4 .lane-body .opt.xlong { font-size: clamp(14px, 1.05vw, 38px); }
+/* tug halves + bomb: prompt box, options take the rest of the (fixed) area */
+.half {
+  --prompt-h: 15rem;
+  justify-content: flex-start;
+}
+.bomb-q {
+  --prompt-h: 15rem;
+  gap: 0.6rem;
+}
+/* whole-class quiz: fixed prompt + 2 fixed option rows, stacked from the top so the answer caption
+   that appears below after answering never moves the question */
+.game-wrap[data-mode="quiz"] .bz-stage {
+  --prompt-h: 21rem;
+  justify-content: flex-start;
+  padding-top: 1.4rem;
+}
+.game-wrap[data-mode="quiz"] .bz-stage .options.options.options {
+  flex: none;
+  height: calc(2 * 8.5rem + var(--opt-gap));
+}
+/* buzzer: the pads take the bottom 36%, so the stage is shorter */
+.game-wrap[data-mode="buzzer"] .bz-stage {
+  --prompt-h: 12.5rem;
+  gap: 0.6rem;
+}
+.game-wrap[data-mode="buzzer"] .bz-stage .options.options.options {
+  flex: none;
+  height: calc(2 * 6.2rem + var(--opt-gap));
+}
+
+.bomb-stage {
+  min-height: 0;
+}
+/* Wide, short prompt boxes (quiz, buzzer, tug half, bomb): a picture that comes with text (scene + cloze
+   sentence, spelling picture + Chinese, sign + English) goes on the left at the full box height, the text on
+   the right, instead of the picture shrinking to fit above the text. Race lanes are narrow: stacked. */
+:is(.half, .bomb-q, .bz-stage) > .prompt:is([data-type="scene-cloze"], [data-type="spell-choice"], [data-type="en-zh"]) > .prompt-main:has(> .prompt-pic) {
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content);
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 1.6rem;
+  row-gap: 0.4rem;
+  align-items: center;
+  justify-content: center;
+  justify-items: start;
+  text-align: left;
+}
+:is(.half, .bomb-q, .bz-stage) > .prompt:is([data-type="scene-cloze"], [data-type="spell-choice"], [data-type="en-zh"]) > .prompt-main:has(> .prompt-pic) > .prompt-pic {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  width: auto;
+  /* the main area = the box minus the title line (2.3rem, compact 1.9rem); % heights don't resolve in grid rows */
+  max-height: calc(var(--prompt-h) - 2.3rem);
+  aspect-ratio: 1 / 1;
+  justify-self: center;
+}
+:is(.half, .bomb-q, .bz-stage) > .prompt:is([data-type="scene-cloze"], [data-type="spell-choice"], [data-type="en-zh"]) > .prompt-main:has(> .prompt-pic) > :not(.prompt-pic) {
+  grid-column: 2;
+}
+:is(.half, .bomb-q, .bz-stage) > .prompt:is([data-type="scene-cloze"], [data-type="spell-choice"], [data-type="en-zh"]) > .prompt-main:has(> .prompt-pic) > :not(.prompt-pic):nth-child(1 of :not(.prompt-pic)) {
+  grid-row: 2;
+}
+:is(.half, .bomb-q, .bz-stage) > .prompt:is([data-type="scene-cloze"], [data-type="spell-choice"], [data-type="en-zh"]) > .prompt-main:has(> .prompt-pic) > :not(.prompt-pic):nth-child(2 of :not(.prompt-pic)) {
+  grid-row: 3;
+}
+
+:is(.half, .bomb-q) > .prompt.compact:is([data-type="scene-cloze"], [data-type="spell-choice"], [data-type="en-zh"]) > .prompt-main:has(> .prompt-pic) > .prompt-pic {
+  max-height: calc(var(--prompt-h) - 1.9rem);
+}

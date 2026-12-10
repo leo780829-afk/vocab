@@ -212,3 +212,208 @@ test('map: watercolor backdrop layers, sprite avatars, scroll parallax', async (
   await page.waitForTimeout(400);
   if (hd(info)) await shot(page, 'wc_map.png');
 });
+
+// ---------------------------------------------------------------------------------------------
+// WC-002: feet on the ground, fixed-size question area.
+
+// Measured on the art (scripts/measure-sprite-feet.py): every idle/run/cheer sprite has 15/512 transparent
+// rows under its lowest feet pixels; near.webp is opaque in every column from 84% of its height down.
+const FEET_PAD = 15 / 512;
+const GRASS_TOP = 0.84;
+
+// For every lane: the visible sprite's feet (img rect minus its bottom padding) vs. the grass ground line
+// (near layer rect + opaque-start ratio), and the contact shadow rect.
+const laneFeet = (page) =>
+  page.locator('.lane').evaluateAll(
+    (lanes, [pad, grass]) =>
+      lanes.map((l) => {
+        const img = [...l.querySelectorAll('.lane-sprite')].find((i) => getComputedStyle(i).visibility === 'visible');
+        const r = img.getBoundingClientRect();
+        const near = l.querySelector('.layer-near').getBoundingClientRect();
+        const sh = l.querySelector('.lane-shadow').getBoundingClientRect();
+        return {
+          feet: r.bottom - r.height * pad,
+          ground: near.top + near.height * grass,
+          imgX: [r.left, r.right],
+          shadow: { top: sh.top, bottom: sh.bottom, left: sh.left, right: sh.right },
+          cssPad: parseFloat(getComputedStyle(img).getPropertyValue('--feet-pad')),
+          trackBottom: l.querySelector('.lane-track').getBoundingClientRect().bottom,
+        };
+      }),
+    [FEET_PAD, GRASS_TOP],
+  );
+
+function expectOnGround(rows) {
+  for (const r of rows) {
+    expect(r.cssPad).toBeCloseTo(FEET_PAD, 3);
+    // feet on the grass line (sunk at most ~1-2px, never floating)
+    expect(Math.abs(r.feet - r.ground)).toBeLessThanOrEqual(3);
+    expect(r.feet).toBeLessThan(r.trackBottom - 4); // and visibly inside the scene
+    // contact shadow straddles the feet line, under the sprite
+    expect(r.shadow.top).toBeLessThanOrEqual(r.feet);
+    expect(r.shadow.bottom).toBeGreaterThanOrEqual(r.feet);
+    expect(r.shadow.left).toBeGreaterThanOrEqual(r.imgX[0]);
+    expect(r.shadow.right).toBeLessThanOrEqual(r.imgX[1]);
+  }
+}
+
+for (const n of [2, 3, 4]) {
+  test(`race: runners stand on the grass ground line, shadow touching the feet (${n} players)`, async ({ page }) => {
+    await gotoHome(page);
+    await startMode(page, 'race', { target: 5, time: 180, teamCount: n });
+    await expect(page.locator('.lane')).toHaveCount(n);
+    await page.evaluate(() => Promise.all([...document.querySelectorAll('.lane-sprite')].map((i) => i.decode().catch(() => {}))));
+    // idle breath: sample a few phases, the feet never lift
+    for (let k = 0; k < 4; k++) {
+      expectOnGround(await laneFeet(page));
+      await page.waitForTimeout(330);
+    }
+    // later lanes are drawn slightly smaller (depth) but on the same ground
+    const sizes = await page.locator('.lane-runner').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    for (let k = 1; k < n; k++) expect(sizes[k]).toBeLessThan(sizes[k - 1]);
+    // after a correct answer the runner hops (leaves the ground) and lands back on it in idle
+    expect(await clickCorrect(page, lane(0))).toBe(true);
+    await expect(page.locator(`${lane(0)} .lane-runner`)).toHaveClass(/pose-idle/, { timeout: 2000 });
+    await page.waitForTimeout(500);
+    expectOnGround(await laneFeet(page));
+    expect(await page.locator(`${lane(0)} .lane-bob`).evaluate((el) => getComputedStyle(el).animationName)).toBe('runner-idle');
+  });
+}
+
+test('map: class avatars stand on their ground patch with contact shadows', async ({ page }, info) => {
+  await gotoHome(page);
+  await page.locator('.mode-tile[data-mode="map"]').click();
+  await expect(page.locator('.map-screen')).toBeVisible();
+  await expect.poll(() => page.locator('.map-sprite').first().evaluate((i) => i.complete && i.naturalWidth)).toBe(512);
+  for (let k = 0; k < 3; k++) {
+    const r = await page.locator('.map-marker').evaluate((m, pad) => {
+      const mb = m.getBoundingClientRect().bottom;
+      return [...m.querySelectorAll('.map-avatar.is-sprite')].map((a) => {
+        const img = a.querySelector('.map-sprite').getBoundingClientRect();
+        const sh = a.querySelector('.map-shadow').getBoundingClientRect();
+        return { mb, feet: img.bottom - img.height * pad, shTop: sh.top, shBottom: sh.bottom };
+      });
+    }, FEET_PAD);
+    expect(r.length).toBeGreaterThan(0);
+    for (const a of r) {
+      expect(Math.abs(a.feet - a.mb)).toBeLessThanOrEqual(2);
+      expect(a.shTop).toBeLessThanOrEqual(a.feet);
+      expect(a.shBottom).toBeGreaterThanOrEqual(a.feet);
+    }
+    await page.waitForTimeout(500);
+  }
+  // the avatars stand above the current stage bubble, not on top of it
+  const bubbleTop = (await page.locator('.map-stage.current .bubble').boundingBox()).y;
+  const markerBottom = await page.locator('.map-marker').evaluate((m) => m.getBoundingClientRect().bottom);
+  expect(markerBottom).toBeLessThanOrEqual(bubbleTop + 1);
+  if (hd(info)) await shot(page, 'wc2_map.png');
+});
+
+// Prompt box + option buttons of one question area (race: lane 0).
+async function questionRects(page, mode) {
+  const scope = mode === 'race' ? `${lane(0)} .lane-body` : mode === 'tug' ? '.half >> nth=0' : mode === 'bomb' ? '.bomb-q' : '.bz-stage';
+  const area = page.locator(scope);
+  await expect(area.locator('.opt').first()).toBeVisible();
+  await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
+  return area.evaluate((el) => {
+    const R = (e) => {
+      const r = e.getBoundingClientRect();
+      return [r.left, r.top, r.width, r.height];
+    };
+    const prompt = el.querySelector(':scope > .prompt');
+    return {
+      type: prompt.dataset.type,
+      prompt: R(prompt),
+      options: R(el.querySelector('.options')),
+      opts: [...el.querySelectorAll('.opt')].map(R),
+      pics: el.querySelectorAll('.opt-pic').length,
+      overflow: prompt.scrollHeight > prompt.clientHeight + 1 || el.scrollHeight > el.clientHeight + 1,
+    };
+  });
+}
+const expectSameRects = (a, b) => {
+  expect(a.length).toBe(b.length);
+  a.forEach((r, i) => r.forEach((v, j) => expect(Math.abs(v - b[i][j]), `rect ${i}[${j}]`).toBeLessThanOrEqual(1)));
+};
+
+// Picture prompts (pic-en), a scene + sentence prompt, picture options (en-pic) and text-only prompts
+// (zh-en / en-zh) must give the same prompt box and the same option buttons.
+// Picture words (no function words, which would fall back to a scene question).
+const PIC_IDS = ['afternoon', 'airplane', 'airport', 'bakery', 'bank', 'baseball'];
+const LAYOUT_CASES = [
+  { types: ['pic-en'], ids: PIC_IDS },
+  { types: ['zh-en'] },
+  { types: ['en-zh'] },
+  { types: ['en-pic'], ids: PIC_IDS, pics: true },
+  { types: ['scene-cloze'], ids: ['about', 'a_lot', 'after', 'again', 'all', 'also', 'and', 'before'] },
+  { types: ['spell-choice'] },
+];
+for (const mode of ['race', 'quiz', 'tug', 'bomb', 'buzzer']) {
+  test(`${mode}: prompt box and option buttons have a fixed size for every question type`, async ({ page }, info) => {
+    test.setTimeout(150_000);
+    await gotoHome(page);
+    let base = null;
+    for (const c of LAYOUT_CASES) {
+      const params = { target: 5, time: 180, rounds: 5, grades: [3], types: c.types, ...(c.ids ? { ids: c.ids } : {}) };
+      if (mode === 'race') params.teamCount = 3;
+      if (mode === 'tug' || mode === 'bomb' || mode === 'buzzer') params.teamCount = 2;
+      await startMode(page, mode, params);
+      const r = await questionRects(page, mode);
+      expect(r.type).toBe(c.types[0]);
+      expect(r.opts.length).toBe(4);
+      if (c.pics) expect(r.pics).toBe(4);
+      expect(r.overflow, `${c.types[0]} fits its box`).toBe(false);
+      if (!base) base = r;
+      else {
+        expectSameRects([r.prompt, r.options], [base.prompt, base.options]);
+        expectSameRects(r.opts, base.opts);
+      }
+      if (hd(info) && mode === 'quiz' && c.types[0] === 'pic-en') await shot(page, 'wc2_quiz_pic.png');
+      if (hd(info) && mode === 'quiz' && c.types[0] === 'zh-en') await shot(page, 'wc2_quiz_text.png');
+      await page.evaluate(() => window.__test.go('home'));
+      await expect(page.locator('.home')).toBeVisible();
+    }
+    // A 3-option question keeps the same button size/position (the 4th slot just stays empty).
+    await startMode(page, mode, { target: 5, time: 180, rounds: 5, grades: [3], types: ['zh-en'], teamCount: mode === 'race' ? 3 : 2 });
+    const four = await questionRects(page, mode);
+    const scope = mode === 'race' ? `${lane(0)} .lane-body` : mode === 'tug' ? '.half >> nth=0' : mode === 'bomb' ? '.bomb-q' : '.bz-stage';
+    await page.locator(scope).evaluate((el) => {
+      const o = el.querySelector('.options');
+      o.lastElementChild.remove();
+      o.classList.replace('n4', 'n3');
+    });
+    const three = await questionRects(page, mode);
+    expectSameRects(three.opts, four.opts.slice(0, 3));
+  });
+}
+
+test('race: image-card lane and text-only lane side by side have identical question areas', async ({ page }, info) => {
+  await gotoHome(page);
+  // pic-en + zh-en mixed: retry until the 3 lanes show both kinds at once (random per lane)
+  let rects = null;
+  for (let tries = 0; tries < 8 && !rects; tries++) {
+    await startMode(page, 'race', { target: 5, time: 180, teamCount: 3, grades: [3], ids: PIC_IDS, types: ['pic-en', 'zh-en'] });
+    const types = await page.locator('.lane .prompt').evaluateAll((ps) => ps.map((p) => p.dataset.type));
+    if (types.includes('pic-en') && types.includes('zh-en')) {
+      rects = await page.locator('.lane-body').evaluateAll((bodies) =>
+        bodies.map((b) => {
+          const lb = b.getBoundingClientRect();
+          const rel = (e) => {
+            const r = e.getBoundingClientRect();
+            return [r.left - lb.left, r.top - lb.top, r.width, r.height];
+          };
+          return { prompt: rel(b.querySelector('.prompt')), opts: [...b.querySelectorAll('.opt')].map(rel) };
+        }),
+      );
+    } else {
+      await page.evaluate(() => window.__test.go('home'));
+    }
+  }
+  expect(rects, 'got a picture lane and a text lane').not.toBeNull();
+  for (const r of rects.slice(1)) {
+    expectSameRects([r.prompt], [rects[0].prompt]);
+    expectSameRects(r.opts, rects[0].opts);
+  }
+  await assertLanesFit(page);
+  if (hd(info)) await shot(page, 'wc2_race.png');
+});
