@@ -281,21 +281,24 @@ test('seesaw: scene, friends jump on per correct answer, plank tilts toward the 
   // a friend per correct answer, matching the score shown in each half
   for (const [i, side] of [[0, 'left'], [1, 'right']]) expect(String(await friendCount(page, side))).toBe(await page.locator(`.half.side-${i} .half-score`).textContent());
 
-  // left team presses its side down to a win
+  // right again (2 : 2), then the left team presses its side down to a win (5 : 2)
+  await expect(page.locator('.half.side-1 .opt[data-correct="1"]:not([disabled])')).toBeVisible();
+  expect(await clickCorrect(page, '.half.side-1')).toBe(true);
+  await page.waitForTimeout(500);
   for (let i = 0; i < 12 && !(await page.locator('.ss-track.won-left').count()); i++) {
     await clickCorrect(page, '.half.side-0');
     await page.waitForTimeout(450);
   }
   await expect(page.locator('.ss-track.won-left')).toHaveCount(1);
-  expect(await friendCount(page, 'left')).toBe(4);
-  expect(await friendCount(page, 'right')).toBe(1);
+  expect(await friendCount(page, 'left')).toBe(5);
+  expect(await friendCount(page, 'right')).toBe(2);
   await page.waitForTimeout(1250);
   // winners: cheer sprite, jumping; losers (raised side): crying sad sprite, dangling, tear drops
   const win = await visibleSrcs(page, 'left');
-  expect(win).toHaveLength(4);
+  expect(win).toHaveLength(5);
   for (const src of win) expect(src).toMatch(/_cheer\.webp$/);
   const lose = await visibleSrcs(page, 'right');
-  expect(lose).toHaveLength(1);
+  expect(lose).toHaveLength(2);
   for (const src of lose) expect(src).toMatch(/_sad\.webp$/);
   expect(await page.locator('.ss-side.left .ss-body').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('runner-cheer');
   expect(await page.locator('.ss-side.right .ss-body').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('ss-dangle');
