@@ -48,8 +48,22 @@ export function renderHome() {
     extraTile('picker', '🎯', '隨機抽籤', '抽學生、抽隊伍、隨機分組', '#EC4899', () => go('picker')),
   ];
 
+  // Decorative watercolor forest (same layers as the game scenes) and the five friends on the sidebar grass.
+  const forest = h(
+    'div.home-forest',
+    { 'aria-hidden': 'true' },
+    ['far', 'mid', 'near'].map((k) => h(`div.home-layer.home-${k}`, { style: { backgroundImage: `url(art/bg/${k}.webp)` } })),
+  );
+  const friends = h(
+    'div.home-friends',
+    { 'aria-hidden': 'true', style: { backgroundImage: 'url(art/bg/near.webp), url(art/bg/mid.webp), url(art/bg/far.webp)' } },
+    ['fox', 'squirrel', 'deer', 'rabbit', 'bird'].map((k) => h(`img.home-friend.hf-${k}`, { src: `art/characters/${k}_idle.webp`, alt: '', draggable: 'false' })),
+  );
+
   const el = h(
     'div.screen.home',
+    { style: { '--home-paper': 'url(art/ui/paper.webp)' } },
+    forest,
     h(
       'aside.home-side',
       h('div.brand', h('img.brand-logo', { src: 'img/logo.png', alt: '天睿學習秘境', draggable: 'false' }), h('div.brand-text', h('div.brand-sub', '天睿學習秘境'), h('h1.brand-title', '英語單字大冒險'), h('div.brand-en', 'Vocabulary Adventure'))),
@@ -68,6 +82,7 @@ export function renderHome() {
             h('span', h('b', `${wrongN} 個`), ' 上次答錯的字', h('br'), h('small', '點這裡快速複習')),
           )
         : null,
+      friends,
       h(
         'nav.home-tools',
         toolBtn('📚', '單字庫', () => go('wordbank')),

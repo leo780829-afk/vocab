@@ -3,99 +3,166 @@
    picker, settings, map
    ============================================================ */
 
-/* ---------------- home ---------------- */
+/* ---------------- home: 小鹿森林 watercolor storybook ---------------- */
 .home {
+  --h-ink: #3b2a1a;
+  --h-forest: #1f4d3a;
+  --h-wood: #8a5a33;
+  --h-cream: #fbf3e2;
+  --h-edge: #d9c49c;
   display: grid;
-  grid-template-columns: 20rem 1fr;
-  background: radial-gradient(130% 120% at 0% 0%, #1b4b7d 0%, var(--navy) 55%);
-  color: #fff;
+  grid-template-columns: 19rem 1fr;
+  gap: 0.4rem;
+  padding: 0.9rem 0.9rem 0.9rem 1rem;
+  background: linear-gradient(180deg, #dcecf3 0%, #f3efdf 55%, #f6ecd2 100%);
+  color: var(--h-ink);
+  isolation: isolate;
+  overflow: hidden;
 }
+/* the forest world behind everything: soft sky + hills, trees and grass along the bottom */
+.home-forest {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.home-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  background-position: 50% 100%;
+}
+.home-far {
+  top: 0;
+  bottom: 0;
+  background-size: cover;
+  background-position: 50% 100%;
+  opacity: 0.9;
+}
+.home-mid {
+  bottom: 1.6rem;
+  height: 24%;
+}
+.home-near {
+  bottom: 0;
+  height: 4.6rem;
+  background-position: 20% 100%;
+  background-size: auto 7rem;
+}
+.home-forest::after {
+  /* a calm milky veil over the art so the tiles and their text always read first */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 70% at 60% 42%, rgba(251, 246, 232, 0.55), rgba(251, 246, 232, 0.1) 75%, transparent);
+}
+
+/* sidebar: cream parchment panel with a hand-painted border */
 .home-side {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.6rem 1.2rem;
-  background: rgba(0, 0, 0, 0.18);
-  overflow: auto;
+  gap: 0.75rem;
+  padding: 1.1rem 1rem 1rem;
+  background: linear-gradient(180deg, rgba(255, 251, 240, 0.55), rgba(250, 238, 210, 0.35)), var(--home-paper) center / cover, var(--h-cream);
+  border: 0.22rem solid #b98a55;
+  border-radius: 1.6rem 1.3rem 1.5rem 1.4rem / 1.4rem 1.6rem 1.3rem 1.5rem;
+  box-shadow: inset 0 0 0 0.3rem rgba(255, 252, 242, 0.85), inset 0 0 1.6rem rgba(150, 105, 50, 0.25), 0 0.5rem 1.4rem rgba(70, 48, 20, 0.28);
+  overflow: hidden auto;
 }
 .brand {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.35rem;
   text-align: center;
 }
 .brand-logo {
-  width: 9rem;
-  max-width: 70%;
-  filter: drop-shadow(0 0.3rem 0.8rem rgba(0, 0, 0, 0.4));
+  width: 7.6rem;
+  max-width: 62%;
+  filter: drop-shadow(0 0.25rem 0.5rem rgba(80, 50, 20, 0.3));
 }
 .brand-sub {
   font-family: var(--fredoka);
+  font-weight: 600;
   font-size: 1rem;
-  color: var(--brand);
-  letter-spacing: 0.1em;
+  color: var(--h-wood);
+  letter-spacing: 0.14em;
 }
 .brand-title {
   font-family: var(--fredoka);
   font-weight: 700;
-  font-size: 1.9rem;
+  font-size: 1.95rem;
   line-height: 1.1;
+  color: var(--h-forest);
+  text-shadow: 0 0.08rem 0 rgba(255, 255, 255, 0.8);
 }
 .brand-en {
   font-family: var(--fredoka);
   font-size: 0.85rem;
-  opacity: 0.6;
+  font-weight: 600;
+  color: #6b5236;
   letter-spacing: 0.08em;
+}
+/* wood / paper chips */
+.home .class-switch,
+.home .tool-btn,
+.home .icon-btn {
+  background: linear-gradient(180deg, #fffaf0, #f3e4c4);
+  border: 0.14rem solid #c49a64;
+  color: var(--h-ink);
+  box-shadow: inset 0 -0.18rem 0 rgba(150, 100, 45, 0.18), 0 0.15rem 0.35rem rgba(90, 60, 25, 0.18);
 }
 .class-switch {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  background: rgba(255, 255, 255, 0.12);
-  border: none;
-  border-radius: 0.9rem;
-  color: #fff;
-  padding: 0.7rem 0.9rem;
+  border-radius: 1rem;
+  padding: 0.6rem 0.9rem;
   cursor: pointer;
   font-family: var(--body);
   text-align: left;
 }
 .class-switch .emo {
-  width: 1.8rem;
-  height: 1.8rem;
+  width: 1.9rem;
+  height: 1.9rem;
 }
 .cs-text {
   flex: 1;
   display: flex;
   flex-direction: column;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 .cs-text small {
-  font-size: 0.65rem;
-  opacity: 0.7;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #7a5c3a;
 }
 .cs-text b {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   font-family: var(--fredoka);
+  color: var(--h-forest);
 }
 .cs-caret {
   font-size: 1rem;
-  opacity: 0.7;
+  color: var(--h-wood);
 }
 .review-banner {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  background: linear-gradient(180deg, #ffc23d, var(--brand));
+  background: linear-gradient(180deg, #ffe39a, #f7c45a);
   color: #3a2600;
-  border: none;
-  border-radius: 0.9rem;
-  padding: 0.7rem 0.9rem;
+  border: 0.14rem solid #d39a2c;
+  border-radius: 1rem;
+  padding: 0.6rem 0.9rem;
   cursor: pointer;
   text-align: left;
   font-size: 0.9rem;
-  box-shadow: var(--shadow);
+  box-shadow: inset 0 0 0 0.12rem rgba(255, 255, 255, 0.55), 0 0.2rem 0.5rem rgba(120, 80, 10, 0.25);
 }
 .review-banner .emo {
   width: 2rem;
@@ -108,30 +175,28 @@
 .home-tools {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
-  margin-top: auto;
+  gap: 0.55rem;
 }
 .tool-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.3rem;
-  background: rgba(255, 255, 255, 0.1);
-  border: none;
-  border-radius: 0.8rem;
-  color: #fff;
-  padding: 0.8rem 0.4rem;
+  gap: 0.25rem;
+  border-radius: 0.9rem;
+  padding: 0.6rem 0.4rem;
   cursor: pointer;
   font-family: var(--body);
-  font-weight: 700;
-  font-size: 0.85rem;
+  font-weight: 800;
+  font-size: 0.88rem;
 }
 .tool-btn .emo {
-  width: 1.8rem;
-  height: 1.8rem;
+  width: 1.9rem;
+  height: 1.9rem;
 }
-.tool-btn:active {
-  transform: scale(0.95);
+.home .class-switch:active,
+.home .tool-btn:active {
+  transform: translateY(0.1rem) scale(0.97);
+  box-shadow: inset 0 0.1rem 0.3rem rgba(120, 80, 30, 0.25);
 }
 .home-mini {
   display: flex;
@@ -139,66 +204,174 @@
   gap: 0.5rem;
   flex-wrap: wrap;
 }
+.home .icon-btn.off {
+  background: linear-gradient(180deg, #ffe6e0, #f6c1b6);
+  border-color: #d07a6a;
+}
 .bank-count {
-  font-size: 0.75rem;
-  opacity: 0.6;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6b5236;
   margin-left: auto;
 }
+/* a little window into the forest with the five friends standing in the grass (decorative); it takes the
+   free height between the class/review buttons and the tools */
+.home-friends {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 6.8rem;
+  max-height: 12rem;
+  container-type: size;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0.3rem 0.9rem;
+  border-radius: 1.2rem 1rem 1.3rem 1.1rem / 1.1rem 1.3rem 1rem 1.2rem;
+  border: 0.14rem solid #c49a64;
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  background-size: auto 2.6rem, auto 48%, cover;
+  background-position: 35% 100%, 40% calc(100% - 1.2rem), 50% 100%;
+  box-shadow: inset 0 0 0 0.2rem rgba(255, 252, 242, 0.7), inset 0 -0.6rem 1.2rem rgba(255, 250, 230, 0.35);
+  overflow: hidden;
+  pointer-events: none;
+}
+.home-friend {
+  /* the sprites are square with empty sides: crop to the character so all five fit the window width */
+  --fh: min(6.2rem, 74cqh, 30cqw);
+  height: var(--fh);
+  width: calc(var(--fh) * 0.62);
+  object-fit: cover;
+  margin: 0 -0.1rem;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0.15rem 0.2rem rgba(50, 60, 20, 0.25));
+  animation: home-sway 3.6s ease-in-out infinite;
+}
+.home-friend.hf-squirrel {
+  animation-delay: -0.9s;
+}
+.home-friend.hf-deer {
+  height: calc(var(--fh) * 1.12);
+  animation-delay: -1.8s;
+}
+.home-friend.hf-rabbit {
+  animation-delay: -2.4s;
+}
+.home-friend.hf-bird {
+  height: calc(var(--fh) * 0.88);
+  animation-delay: -3s;
+}
+@keyframes home-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg) translateY(-0.12rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-friend {
+    animation: none;
+  }
+}
+/* very squat windows: the friends give their room to the buttons */
+@media (max-aspect-ratio: 4/3) and (max-height: 620px), (max-height: 480px) {
+  .home-friends {
+    display: none;
+  }
+}
+
+/* the 12 game tiles: watercolor paper cards with a wash and a painted border in the mode colour */
 .mode-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-auto-rows: 1fr;
-  gap: 1rem;
-  padding: 1.4rem;
+  gap: 0.85rem;
+  padding: 0.15rem 0.3rem 2.4rem 0.6rem;
   overflow: auto;
-  align-content: center;
+  align-content: stretch;
 }
 .mode-tile {
   --mc: var(--accent);
+  --mc-edge: color-mix(in srgb, var(--mc) 78%, #4a2e14);
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.3rem;
   text-align: center;
-  border: none;
-  border-radius: 1.2rem;
-  padding: 1rem 0.8rem;
+  border: 0.3rem solid var(--mc-edge);
+  border-radius: 1.7rem 1.35rem 1.6rem 1.25rem / 1.35rem 1.65rem 1.3rem 1.6rem;
+  padding: 0.7rem 0.7rem 0.8rem;
   cursor: pointer;
-  color: #fff;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--mc) 85%, white 15%), var(--mc));
-  box-shadow: var(--shadow);
-  transition: transform 0.1s, box-shadow 0.12s;
+  color: var(--h-ink);
+  background:
+    radial-gradient(130% 62% at 50% 0%, color-mix(in srgb, var(--mc) 46%, transparent) 0%, color-mix(in srgb, var(--mc) 22%, transparent) 55%, transparent 80%),
+    linear-gradient(180deg, rgba(255, 252, 244, 0.35), rgba(255, 252, 244, 0.55)),
+    var(--home-paper) center / 240% auto,
+    var(--h-cream);
+  box-shadow:
+    inset 0 0 0 0.2rem rgba(255, 253, 246, 0.8),
+    0 0.32rem 0 color-mix(in srgb, var(--mc-edge) 70%, #3b2a1a),
+    0 0.7rem 1.3rem rgba(70, 48, 20, 0.28);
+  transition: transform 0.12s, box-shadow 0.12s;
   overflow: hidden;
   min-height: 9rem;
 }
 .mode-tile::after {
+  /* soft watercolor bloom at the top edge */
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(120% 80% at 50% -10%, rgba(255, 255, 255, 0.35), transparent 60%);
+  background: radial-gradient(90% 40% at 30% -5%, rgba(255, 255, 255, 0.45), transparent 70%);
   pointer-events: none;
 }
+@media (hover: hover) {
+  .mode-tile:hover {
+    transform: translateY(-0.15rem);
+  }
+}
 .mode-tile:active {
-  transform: translateY(0.2rem) scale(0.99);
-  box-shadow: none;
+  transform: translateY(0.25rem) scale(0.99);
+  box-shadow: inset 0 0 0 0.2rem rgba(255, 253, 246, 0.8), 0 0.08rem 0 color-mix(in srgb, var(--mc-edge) 70%, #3b2a1a), 0 0.2rem 0.4rem rgba(70, 48, 20, 0.25);
+}
+/* big icon on a round cream sticker */
+.mt-icon {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 7.6rem;
+  height: 7.6rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #fffdf6 0%, #fbf2de 62%, #f1e1bf 100%);
+  box-shadow: inset 0 0 0 0.18rem color-mix(in srgb, var(--mc) 35%, white), 0 0.25rem 0.55rem rgba(80, 55, 20, 0.22);
 }
 .mt-icon .emo {
-  width: 3.6rem;
-  height: 3.6rem;
-  filter: drop-shadow(0 0.2rem 0.3rem rgba(0, 0, 0, 0.25));
+  width: 6.4rem;
+  height: 6.4rem;
+  object-fit: contain;
+  filter: drop-shadow(0 0.15rem 0.2rem rgba(60, 40, 15, 0.25));
 }
 .mt-name {
+  position: relative;
+  z-index: 1;
   font-family: var(--fredoka);
-  font-weight: 600;
-  font-size: 1.5rem;
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.15;
+  color: color-mix(in srgb, var(--mc) 38%, #2a1a0c);
 }
 .mt-desc {
-  font-size: 0.78rem;
-  opacity: 0.92;
+  position: relative;
+  z-index: 1;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #5a4630;
   line-height: 1.3;
-  max-width: 14em;
+  max-width: 15em;
 }
 
 /* ---------------- class picker modal list ---------------- */
