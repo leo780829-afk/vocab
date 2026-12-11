@@ -168,10 +168,13 @@
   display: none;
 }
 
-/* ---------------- tug of war ----------------
-   Watercolor scene (WC-004). The scene box keeps its old size (34% of the game body) so the question halves
-   below never move; everything inside is sized from the rope-track box with container units (cqw/cqh).
-   Ground line = top of the near-grass blades, same numbers as the race (.lane-track): feet stand on it. */
+/* ---------------- seesaw (mode id 'tug') ----------------
+   Watercolor scene (WC-005). The scene box keeps its old size (34% of the game body) so the question halves
+   below never move; everything inside is sized from the .ss-track box with container units (cqw/cqh).
+   Ground line = top of the near-grass blades (same numbers as the race .lane-track).
+   Geometry (cqh of the track): plank half length --R (140), max tilt 10deg -> an end drops R*sin(10deg) = 24.3;
+   the pivot (top of the stump) sits 26 above the ground so the pressed end stops just above the grass and the
+   friends on the raised end stay inside the scene. Set from tug.js: --R, --S (sprite box), --tilt. */
 .tug-scene {
   flex: none;
   height: 34%;
@@ -201,17 +204,18 @@
 .tug-label.right {
   right: 1.7rem;
 }
-.rope-track {
-  --pos: 0%;
+.ss-track {
+  --tilt: 0deg;
+  --R: 140cqh;
+  --S: 31cqh;
   --near-h: 0.42;
   --near-scale: 1.06;
   --grass-top: 0.84;
   --ground: calc(100cqh * var(--near-h) * var(--near-scale) * (1 - var(--grass-top)));
-  --S: 72cqh; /* puller sprite box */
-  --overlap: 0.52; /* each puller behind the next, this far apart (x sprite box) */
-  --gap0: 5.5cqw; /* front puller's edge to the centre */
-  --hand: 0.32; /* rope height above the feet (x sprite box) */
-  --ease: cubic-bezier(0.3, 1.2, 0.5, 1);
+  --pivot: calc(var(--ground) + 26cqh); /* plank bottom at the centre = top of the stump */
+  --thick: 10cqh; /* plank board thickness (the art is squashed a little: a 1226x136 plank would be 23cqh) */
+  --spring: cubic-bezier(0.3, 1.55, 0.45, 1); /* overshoot: the board swings past and settles back */
+  --tc: #888;
   container-type: size;
   flex: 1;
   position: relative;
@@ -222,8 +226,7 @@
   isolation: isolate;
   box-shadow: inset 0 0 0 0.15rem rgba(255, 255, 255, 0.7), 0 0.2rem 0.6rem rgba(13, 37, 67, 0.18);
 }
-/* forest layers: repeat-x, mid/near on the bottom so the tree bases overlap the grass (no pale band);
-   a slight parallax drift toward the side that is winning */
+/* forest layers: repeat-x, mid/near on the bottom so the tree bases overlap the grass */
 .tug-layer {
   position: absolute;
   left: -50%;
@@ -232,25 +235,22 @@
   background-size: auto 100%;
   background-position: 50% 100%;
   pointer-events: none;
-  transition: transform 0.45s var(--ease);
 }
 .tug-far {
   top: 0;
   height: 100%;
-  transform: translate3d(calc(var(--pos) * 0.04), 0, 0);
 }
 .tug-mid {
   bottom: 0;
   height: 58%;
-  transform: translate3d(calc(var(--pos) * 0.09), 0, 0);
 }
 .tug-near {
   bottom: 0;
   height: calc(var(--near-h) * 100%);
   transform-origin: 50% 100%;
-  transform: translate3d(calc(var(--pos) * 0.16), 0, 0) scale(var(--near-scale));
+  transform: scale(var(--near-scale));
 }
-.rope-track::after {
+.ss-track::after {
   /* soft watercolor vignette */
   content: '';
   position: absolute;
@@ -259,172 +259,100 @@
   pointer-events: none;
   background: radial-gradient(ellipse 70% 90% at 50% 55%, transparent 62%, rgba(70, 55, 30, 0.2) 100%);
 }
-/* mud puddle in the middle of the field */
-.tug-mud {
+/* the stump: the art's top face centre is at 27% of the image, the root line at ~78% -> the box is placed so the
+   face centre is the pivot and the roots sit in the grass */
+.ss-stump {
+  --B: calc((var(--pivot) - var(--ground)) / 0.5);
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - var(--B) / 2);
+  bottom: calc(var(--pivot) - var(--B) * 0.73);
+  width: var(--B);
+  height: var(--B);
+  object-fit: contain;
+  pointer-events: none;
+}
+.ss-stump-shadow {
   position: absolute;
   z-index: 2;
   left: 50%;
   bottom: calc(var(--ground) - 3cqh);
-  width: 22cqw;
-  height: 9cqh;
+  width: 46cqh;
+  height: 7cqh;
   transform: translateX(-50%);
   border-radius: 50%;
-  background:
-    radial-gradient(ellipse 40% 30% at 42% 40%, rgba(255, 255, 255, 0.28), transparent 70%),
-    radial-gradient(closest-side, #5e3f22, #74502c 50%, rgba(116, 80, 44, 0.75) 75%, rgba(116, 80, 44, 0) 100%);
+  background: radial-gradient(closest-side, rgba(45, 55, 25, 0.5), rgba(45, 55, 25, 0.22) 60%, transparent);
   pointer-events: none;
 }
-/* centre line and the two win lines: chalk stripes standing on the ground */
-.center-line,
-.win-line {
+/* the plank pivots around its bottom centre (on the stump top). Three nested layers so the tilt (springy
+   transition), the idle wobble and the landing dip never fight over one transform. */
+.ss-plank,
+.ss-idle,
+.ss-bounce {
+  transform-origin: 50% 100%;
+}
+.ss-plank {
   position: absolute;
-  z-index: 2;
-  bottom: calc(var(--ground) - 2.5cqh);
-  height: var(--line-h, 34cqh);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.center-line {
-  left: 50%;
-  width: 0.5cqh;
-  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0 2.5cqh, transparent 2.5cqh 4.5cqh);
-  border-radius: 1cqh;
-}
-.win-line {
-  --line-h: 82cqh;
-  width: 1.3cqh;
-  background: linear-gradient(180deg, var(--tc), color-mix(in srgb, var(--tc) 70%, white) 60%, var(--tc));
-  opacity: 0.85;
-  box-shadow: 0 0 0 0.25cqh rgba(255, 255, 255, 0.6);
-  border-radius: 1cqh;
-}
-.win-line::before {
-  /* little team pennant on top of the win line */
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 100%;
-  width: 9cqh;
-  height: 7cqh;
-  background: var(--tc);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-.win-line.right::before {
-  left: auto;
-  right: 100%;
-  clip-path: polygon(100% 0, 0 50%, 100% 100%);
-}
-/* the flag reaching a win line = the max rope travel (pos * 0.55 of the track) */
-.win-line.left {
-  left: calc(50% - 17.6cqw);
-}
-.win-line.right {
-  left: calc(50% + 17.6cqw);
-}
-.rope-mover {
-  position: absolute;
-  inset: 0;
   z-index: 3;
-  transform: translateX(calc(var(--pos) * 0.55));
-  transition: transform 0.35s var(--ease);
+  left: calc(50% - var(--R));
+  bottom: var(--pivot);
+  width: calc(var(--R) * 2);
+  height: var(--thick);
+  transform: rotate(var(--tilt));
+  /* the tilt follows a new lead once the jumping friend lands (~0.45s), with an elastic overshoot */
+  transition: transform 0.9s var(--spring) 0.42s;
 }
-.rope-track.won-left .rope-mover {
-  transform: translateX(-17.6%); /* flag exactly on the winner's line */
-}
-.rope-track.won-right .rope-mover {
-  transform: translateX(17.6%);
-}
-/* thick braided rope at paw height, between the back pullers of both teams */
-.rope {
-  position: absolute;
-  z-index: 20; /* in front of the bodies, at paw height: gripped */
-  left: calc(50cqw - var(--gap0) - var(--S) * (1 + 2 * var(--overlap)) + var(--S) * 0.35);
-  right: calc(50cqw - var(--gap0) - var(--S) * (1 + 2 * var(--overlap)) + var(--S) * 0.35);
-  bottom: calc(var(--ground) + var(--S) * var(--hand));
-  height: 4.6cqh;
-  transform: translateY(50%);
-}
-.rope-line {
+.ss-idle,
+.ss-bounce {
   position: absolute;
   inset: 0;
-  border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgba(255, 240, 210, 0.45), transparent 40%, rgba(60, 30, 5, 0.3)),
-    repeating-linear-gradient(115deg, #d9a766 0 1.1cqh, #a8743a 1.1cqh 1.9cqh, #e8c48a 1.9cqh 2.5cqh, #8d5d2b 2.5cqh 3cqh);
-  box-shadow: 0 0 0 0.35cqh #5a3816, 0 1.4cqh 1.2cqh -0.6cqh rgba(40, 25, 5, 0.35);
-  transform-origin: 50% 50%;
 }
-.tug-play .rope-line {
-  animation: rope-wobble 1.1s ease-in-out infinite;
+.ss-play .ss-idle {
+  animation: ss-idle 3.2s ease-in-out infinite;
 }
-/* red ribbon tied round the middle of the rope, with the flag standing on it */
-.rope-knot {
+/* the plank art: board body = rows 22..124 of 136, x 11..1221 of 1226 (pegs stick up above it) */
+.ss-plank-img {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 2.6cqh;
-  height: 6.5cqh;
-  transform: translate(-50%, -50%);
-  background: linear-gradient(90deg, #a82b25, #e0483d 45%, #a82b25);
-  border-radius: 0.6cqh;
-  box-shadow: 0 0 0 0.3cqh #6d1712;
+  left: calc(-11 / 1210 * 100%);
+  width: calc(1226 / 1210 * 100%);
+  top: calc(var(--thick) * -22 / 102);
+  height: calc(var(--thick) * 136 / 102);
+  object-fit: fill;
+  pointer-events: none;
+  filter: drop-shadow(0 0.8cqh 0.6cqh rgba(50, 35, 10, 0.35));
 }
-.rope-flag {
-  position: absolute;
-  left: 50%;
-  bottom: 40%;
-  width: 26cqh;
-  height: 26cqh;
-  /* pole foot of flag.png sits at ~27% / 95% of the image */
-  transform: translateX(-27%);
-  transform-origin: 27% 95%;
-  line-height: 0;
-}
-.rope-flag-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
-.tug-play .rope-flag {
-  animation: flag-sway 1.1s ease-in-out infinite;
-}
-/* pullers: 3 per side, the box bottom IS the feet line (sprite pushed down by its own transparent bottom
-   padding, --feet-pad, as in the race). Front puller (slot-0) nearest the centre, the others behind it. */
-.pullers {
+.ss-side {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  --lean: -12deg; /* leaning back, away from the centre (right team is mirrored) */
-  --step: 0%;
 }
-.puller {
+.ss-side.left {
+  --dir: -1;
+}
+.ss-side.right {
+  --dir: 1;
+}
+/* a forest friend: box bottom = the plank's top surface (sunk a hair into the wood) = feet line */
+.ss-friend {
   position: absolute;
-  bottom: calc(var(--ground) - 1px);
+  bottom: calc(100% - 0.5cqh);
+  left: calc(50% + var(--x) - var(--S) / 2);
   width: var(--S);
   height: var(--S);
-  z-index: calc(10 - var(--k));
+  z-index: calc(2 + var(--k));
 }
-.pullers.left .puller {
-  left: calc(50cqw - var(--gap0) - var(--S) * (1 + var(--k) * var(--overlap)));
-}
-.pullers.right .puller {
-  left: calc(50cqw + var(--gap0) + var(--S) * var(--k) * var(--overlap));
-  transform: scaleX(-1); /* sprites face right: mirror the right team so it faces the centre */
-}
-.puller-body {
+.ss-jump,
+.ss-body,
+.ss-pose {
   position: absolute;
   inset: 0;
   transform-origin: 50% 100%;
-  transform: translateX(var(--step)) rotate(var(--lean));
-  transition: transform 0.3s var(--ease);
 }
-.tug-play .puller-body {
-  animation: puller-strain 0.9s ease-in-out infinite alternate;
-  animation-delay: calc(var(--k) * -0.3s);
+.ss-side.right .ss-pose {
+  transform: scaleX(-1); /* sprites face right: the right team is mirrored so both teams face the stump */
 }
-.puller-sprite,
-.puller-body .emo {
+.ss-sprite,
+.ss-pose .emo {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -432,222 +360,273 @@
   object-fit: contain;
   transform: translateY(calc(var(--feet-pad, 0) * 100%));
 }
-.pullers.is-emoji .puller-body .emo {
-  inset: auto 20% 0;
-  width: 60%;
-  height: 60%;
+.ss-side.is-emoji .ss-pose .emo {
+  inset: auto 15% 0;
+  width: 70%;
+  height: 70%;
   transform: none;
 }
-/* contact shadow centred on the feet line */
-.puller-shadow {
+.ss-shadow {
   position: absolute;
-  left: 18%;
-  right: 18%;
-  bottom: -4%;
-  height: 8%;
+  left: 20%;
+  right: 20%;
+  bottom: -5%;
+  height: 9%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(45, 55, 25, 0.55), rgba(45, 55, 25, 0.25) 55%, transparent);
+  background: radial-gradient(closest-side, rgba(60, 35, 10, 0.5), rgba(60, 35, 10, 0.2) 60%, transparent);
 }
-/* poses: idle while pulling, run on the jolt after a correct answer, cheer for the winner */
-.pullers.is-sprite .puller-sprite {
+/* poses: idle on the plank, run while jumping on, cheer for the winners, sad (crying) for the losers */
+.ss-side.is-sprite .ss-sprite {
   visibility: hidden;
 }
-.pullers.is-sprite .sprite-idle {
+.ss-side.is-sprite .sprite-idle {
   visibility: visible;
 }
-/* who is ahead pulls harder; the side being dragged stumbles toward the centre */
-.rope-track.lean-left .pullers.left,
-.rope-track.lean-right .pullers.right {
-  --lean: -16deg;
-}
-.rope-track.lean-left .pullers.right,
-.rope-track.lean-right .pullers.left {
-  --lean: 4deg;
-  --step: 6%;
-}
-/* jolt: the team that just scored yanks (run pose, big lean), dust puffs at its feet */
-.rope-track.pull-left .pullers.left,
-.rope-track.pull-right .pullers.right {
-  --lean: -18deg;
-  --step: -5%;
-}
-.rope-track.pull-left .pullers.left .puller-sprite,
-.rope-track.pull-right .pullers.right .puller-sprite {
+.ss-side.is-sprite .is-new .sprite-idle {
   visibility: hidden;
 }
-.rope-track.pull-left .pullers.left .sprite-run,
-.rope-track.pull-right .pullers.right .sprite-run {
+.ss-side.is-sprite .is-new .sprite-run {
   visibility: visible;
 }
-.rope-track.pull-left .pullers.right,
-.rope-track.pull-right .pullers.left {
-  --lean: 10deg;
-  --step: 9%;
+.ss-play .ss-body {
+  animation: runner-idle 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--k) * -0.45s);
 }
-.rope-track.pull-left .rope-line,
-.rope-track.pull-right .rope-line {
-  animation: rope-jolt 0.45s ease-out;
+/* jump on: an arc from outside the plank end, squash on landing */
+.ss-friend.is-new .ss-jump {
+  animation: ss-jump-in 0.62s cubic-bezier(0.35, 0, 0.4, 1) both;
+}
+.ss-friend.is-new .ss-shadow {
+  animation: ss-shadow-in 0.62s ease-in both;
 }
 .puff {
   position: absolute;
-  z-index: 1; /* kicked-up dust in front of the hooves/paws */
-  bottom: -5%;
+  z-index: 1;
+  bottom: -6%;
   width: 34%;
-  aspect-ratio: 1.5;
+  aspect-ratio: 1.6;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(250, 240, 215, 0.98), rgba(214, 186, 140, 0.85) 50%, rgba(190, 160, 120, 0));
   opacity: 0;
   pointer-events: none;
 }
-.puff.p0 { left: -14%; }
-.puff.p1 { left: 10%; width: 40%; }
-.puff.p2 { left: 46%; width: 28%; }
-.rope-track.pull-left .pullers.left .puff,
-.rope-track.pull-right .pullers.right .puff {
-  animation: dust-puff 0.5s ease-out;
+.puff.p0 {
+  left: -8%;
+  --px: -1;
 }
-.rope-track.pull-left .pullers.left .puff.p1,
-.rope-track.pull-right .pullers.right .puff.p1 {
-  animation-delay: 0.05s;
+.puff.p1 {
+  right: -8%;
+  --px: 1;
 }
-/* end: the winner cheers and jumps, the loser is pulled over (sits / tumbles forward); a draw: both idle */
-.rope-track.won-left .pullers.left,
-.rope-track.won-right .pullers.right {
-  --lean: 0deg;
+.ss-friend.is-new .puff {
+  animation: ss-puff 0.5s ease-out 0.42s;
 }
-.rope-track.won-left .pullers.left .puller-sprite,
-.rope-track.won-right .pullers.right .puller-sprite {
+/* landing: the plank dips on that side and recoils; the friends on the other side wobble */
+.land-left .ss-bounce {
+  animation: ss-dip-left 0.75s ease-out 0.4s;
+}
+.land-right .ss-bounce {
+  animation: ss-dip-right 0.75s ease-out 0.4s;
+}
+.land-left .ss-side.right .ss-body,
+.land-right .ss-side.left .ss-body {
+  animation: ss-wobble 0.7s ease-in-out 0.45s;
+}
+/* "+N" when a team has more correct answers than figures fit on its half */
+.ss-more {
+  position: absolute;
+  z-index: 5;
+  top: 0.8cqh;
+  display: none;
+  font-family: var(--fredoka);
+  font-size: 9cqh;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: var(--tc);
+  padding: 1cqh 2.4cqh;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 0.4cqh rgba(255, 255, 255, 0.6);
+}
+.ss-more.on {
+  display: block;
+}
+.ss-more.left {
+  right: calc(50% + var(--R) + 2cqh);
+}
+.ss-more.right {
+  left: calc(50% + var(--R) + 2cqh);
+}
+/* ---- end of the game ----
+   winners: their side pressed down (full tilt, a big bounce), cheer pose jumping, confetti + sparkles;
+   losers: up in the air, sad (crying) pose, slumped and dangling a little, tear drops. Draw: level, all idle. */
+.won-left .ss-bounce {
+  animation: ss-win-left 1s ease-out 0.35s;
+}
+.won-right .ss-bounce {
+  animation: ss-win-right 1s ease-out 0.35s;
+}
+.won-left .ss-side.left .ss-sprite,
+.won-right .ss-side.right .ss-sprite,
+.won-left .ss-side.right .ss-sprite,
+.won-right .ss-side.left .ss-sprite {
   visibility: hidden;
 }
-.rope-track.won-left .pullers.left .sprite-cheer,
-.rope-track.won-right .pullers.right .sprite-cheer {
+.won-left .ss-side.left .sprite-cheer,
+.won-right .ss-side.right .sprite-cheer {
   visibility: visible;
 }
-.rope-track.won-left .pullers.left .puller-body,
-.rope-track.won-right .pullers.right .puller-body {
+.won-left .ss-side.left .ss-body,
+.won-right .ss-side.right .ss-body {
   animation: runner-cheer 0.8s ease-in-out infinite;
   animation-delay: calc(var(--k) * -0.27s);
 }
-.rope-track.won-left .pullers.left .puller-shadow,
-.rope-track.won-right .pullers.right .puller-shadow {
-  animation: shadow-cheer 0.8s ease-in-out infinite;
-  animation-delay: calc(var(--k) * -0.27s);
+.won-left .ss-side.right .sprite-sad,
+.won-right .ss-side.left .sprite-sad {
+  visibility: visible;
 }
-.rope-track.won-left .pullers.right .puller-body,
-.rope-track.won-right .pullers.left .puller-body {
-  transform: translateX(12%) rotate(24deg) scale(1, 0.9);
+.won-left .ss-side.right .ss-body,
+.won-right .ss-side.left .ss-body {
+  animation: ss-dangle 2.2s ease-in-out infinite;
+  animation-delay: calc(var(--k) * -0.5s);
 }
-.rope-track.won-left .pullers.right .puller:nth-child(2) .puller-body,
-.rope-track.won-right .pullers.left .puller:nth-child(2) .puller-body {
-  transform: translateX(6%) rotate(-8deg) scale(1.04, 0.84);
+.won-left .ss-side.right .sad-tears,
+.won-right .ss-side.left .sad-tears {
+  display: block;
 }
-.rope-track.is-draw .pullers {
-  --lean: 0deg;
-  --step: 0%;
-}
-.rope-track.is-draw .puller-body {
+.is-draw .ss-body {
   animation: runner-idle 2.4s ease-in-out infinite;
   animation-delay: calc(var(--k) * -0.6s);
 }
-/* the loser let go: the rope droops from the winners' paws down to the fallen side */
-.rope-track.won-left .rope-line {
-  transform-origin: 0 50%;
-  transform: rotate(4deg);
-}
-.rope-track.won-right .rope-line {
-  transform-origin: 100% 50%;
-  transform: rotate(-4deg);
-}
-.rope-line {
-  transition: transform 0.4s ease-out;
-}
-.tug-sparkles {
+.ss-sparkles {
   position: absolute;
-  inset: 0;
+  z-index: 6;
+  top: 6cqh;
+  width: calc(var(--R) * 0.9);
+  height: 50cqh;
   display: none;
   pointer-events: none;
 }
-.rope-track.won-left .pullers.left .tug-sparkles,
-.rope-track.won-right .pullers.right .tug-sparkles {
+.ss-sparkles.left {
+  right: calc(50% + 8cqh);
+}
+.ss-sparkles.right {
+  left: calc(50% + 8cqh);
+}
+.won-left .ss-sparkles.left,
+.won-right .ss-sparkles.right {
   display: block;
 }
-.tug-sparkles span {
+.ss-sparkles span {
   position: absolute;
-  bottom: 50%;
-  font-size: 9cqh;
+  bottom: 0;
+  font-size: 11cqh;
   line-height: 1;
   color: #ffc93c;
   text-shadow: 0 0 0.3rem #fff;
   opacity: 0;
   animation: sparkle-up 1.4s ease-out infinite;
 }
-.pullers.left .tug-sparkles span { left: calc(50cqw - var(--gap0) - var(--S) * (1 + 2 * var(--overlap)) + var(--k2, 0) * 1%); }
-.pullers.right .tug-sparkles span { left: calc(50cqw + var(--gap0) + var(--k2, 0) * 1%); }
-.tug-sparkles .sp0 { --k2: 0; animation-delay: 0s; }
-.tug-sparkles .sp1 { --k2: 5; color: #ff6f91; animation-delay: 0.3s; }
-.tug-sparkles .sp2 { --k2: 10; animation-delay: 0.6s; }
-.tug-sparkles .sp3 { --k2: 15; color: #ff6f91; animation-delay: 0.9s; }
-.tug-sparkles .sp4 { --k2: 20; animation-delay: 1.15s; }
-@keyframes puller-strain {
-  0% { transform: translateX(var(--step)) rotate(calc(var(--lean) - 1.5deg)) scale(1, 1); }
-  100% { transform: translateX(var(--step)) rotate(calc(var(--lean) + 1.5deg)) scale(1.015, 0.985); }
+.ss-sparkles .sp0 { left: 2%; animation-delay: 0s; }
+.ss-sparkles .sp1 { left: 20%; color: #ff6f91; animation-delay: 0.3s; }
+.ss-sparkles .sp2 { left: 40%; animation-delay: 0.6s; }
+.ss-sparkles .sp3 { left: 58%; color: #ff6f91; animation-delay: 0.9s; }
+.ss-sparkles .sp4 { left: 76%; animation-delay: 1.15s; }
+.ss-sparkles .sp5 { left: 92%; color: #7ed0ff; animation-delay: 0.45s; }
+@keyframes ss-idle {
+  0%, 100% { transform: rotate(-0.35deg); }
+  50% { transform: rotate(0.35deg); }
 }
-@keyframes rope-wobble {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  30% { transform: translateY(-0.5cqh) rotate(-0.25deg); }
-  70% { transform: translateY(0.6cqh) rotate(0.25deg); }
+@keyframes ss-jump-in {
+  0% { transform: translate(calc(var(--dir) * 120%), 10%) rotate(calc(var(--dir) * 14deg)) scale(0.9); opacity: 0; }
+  12% { opacity: 1; }
+  45% { transform: translate(calc(var(--dir) * 55%), -70%) rotate(calc(var(--dir) * 8deg)); }
+  70% { transform: translate(0, 0) scale(1.14, 0.82); }
+  84% { transform: translate(0, -6%) scale(0.95, 1.06); }
+  100% { transform: none; opacity: 1; }
 }
-@keyframes rope-jolt {
-  0% { transform: scaleY(1); }
-  25% { transform: translateY(-1cqh) scaleY(0.82); }
-  60% { transform: translateY(0.6cqh) scaleY(1.08); }
-  100% { transform: none; }
+@keyframes ss-shadow-in {
+  0%, 45% { transform: scale(0.3); opacity: 0; }
+  70% { transform: scale(1.2); opacity: 1; }
+  100% { transform: none; opacity: 1; }
 }
-@keyframes flag-sway {
-  0%, 100% { transform: translateX(-27%) rotate(-3deg); }
-  50% { transform: translateX(-27%) rotate(3deg); }
-}
-@keyframes dust-puff {
+@keyframes ss-puff {
   0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
   20%, 45% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-55%, -45%) scale(1.7); }
+  100% { opacity: 0; transform: translate(calc(var(--px) * 60%), -40%) scale(1.6); }
+}
+@keyframes ss-dip-left {
+  0% { transform: none; }
+  25% { transform: rotate(-2.2deg); }
+  55% { transform: rotate(1deg); }
+  80% { transform: rotate(-0.4deg); }
+  100% { transform: none; }
+}
+@keyframes ss-dip-right {
+  0% { transform: none; }
+  25% { transform: rotate(2.2deg); }
+  55% { transform: rotate(-1deg); }
+  80% { transform: rotate(0.4deg); }
+  100% { transform: none; }
+}
+@keyframes ss-win-left {
+  0% { transform: none; }
+  20% { transform: rotate(-1.6deg); }
+  45% { transform: rotate(1.6deg); }
+  70% { transform: rotate(-0.7deg); }
+  100% { transform: none; }
+}
+@keyframes ss-win-right {
+  0% { transform: none; }
+  20% { transform: rotate(1.6deg); }
+  45% { transform: rotate(-1.6deg); }
+  70% { transform: rotate(0.7deg); }
+  100% { transform: none; }
+}
+@keyframes ss-wobble {
+  0%, 100% { transform: none; }
+  25% { transform: rotate(-6deg) translateY(-4%); }
+  55% { transform: rotate(5deg); }
+  80% { transform: rotate(-2deg); }
+}
+/* loser up in the air: slumped (squashed down a bit), swaying like dangling legs */
+@keyframes ss-dangle {
+  0%, 100% { transform: rotate(-3deg) scale(1.02, 0.95); }
+  50% { transform: rotate(3deg) scale(1.03, 0.93); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tug-play .rope-line,
-  .tug-play .rope-flag,
-  .tug-play .puller-body,
-  .rope-track.pull-left .rope-line,
-  .rope-track.pull-right .rope-line,
-  .rope-track.won-left .pullers.left .puller-body,
-  .rope-track.won-right .pullers.right .puller-body,
-  .rope-track.won-left .pullers.left .puller-shadow,
-  .rope-track.won-right .pullers.right .puller-shadow,
-  .rope-track.is-draw .puller-body {
+  .ss-play .ss-idle,
+  .ss-play .ss-body,
+  .ss-friend.is-new .ss-jump,
+  .ss-friend.is-new .ss-shadow,
+  .land-left .ss-bounce,
+  .land-right .ss-bounce,
+  .land-left .ss-side.right .ss-body,
+  .land-right .ss-side.left .ss-body,
+  .won-left .ss-bounce,
+  .won-right .ss-bounce,
+  .won-left .ss-side .ss-body,
+  .won-right .ss-side .ss-body,
+  .is-draw .ss-body {
     animation: none;
+  }
+  .won-left .ss-side.right .ss-body,
+  .won-right .ss-side.left .ss-body {
+    transform: scale(1.02, 0.95); /* static slump */
   }
   .puff {
     display: none;
   }
-  .tug-sparkles span {
+  .ss-sparkles span {
     animation: none;
     opacity: 1;
   }
-  .tug-layer,
-  .rope-mover,
-  .puller-body {
+  .ss-plank {
     transition: none;
   }
 }
 .reduce-motion .puff {
   display: none;
-}
-.tug-jolt {
-  animation: jolt 0.3s;
-}
-@keyframes jolt {
-  50% {
-    filter: brightness(1.1);
-  }
 }
 .tug-halves {
   flex: 1;

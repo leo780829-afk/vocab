@@ -20,41 +20,63 @@ export function startTug(ctx) {
   const correct = [0, 0];
 
   const shell = ctx.shell();
-  // Watercolor scene: forest layers (race art), 3 forest friends per side gripping a braided rope, centre flag
-  // over a mud puddle. Presentation only: classes / CSS vars toggled from the game state below.
-  const rope = h('div.rope', h('div.rope-line'), h('div.rope-knot'), h('div.rope-flag', h('img.rope-flag-img', { src: 'art/ui/flag.png', alt: '', draggable: 'false' })));
-  const pullers = (t, side) => {
-    const poses = ['idle', 'run', 'cheer'].map((pose) => [pose, spriteFor(t, pose)]);
+  // Watercolor SEESAW scene (WC-005; mode id stays 'tug'). Forest layers, a tree stump as the fulcrum and a plank
+  // that tilts with the lead (pos / steps): the team that is ahead presses its side down. Every correct answer
+  // makes one forest friend of that team jump onto its half of the plank, so each side shows that team's real
+  // number of correct answers (capped at `steps` figures + a "+N" pill). Presentation only: classes / CSS vars.
+  const cap = steps;
+  const S = cap <= 5 ? 33 : cap <= 7 ? 31 : 27; // sprite box, cqh of the scene
+  const R = 140; // half plank length, cqh
+  const MAX_TILT = 10; // deg at a full lead (= the win)
+  // slot k: k = 0 at the outer end of the plank, the next ones further in, never on the stump
+  const outer = R - 0.4 * S;
+  const inner = 13 + 0.3 * S;
+  const gap = cap > 1 ? Math.min(0.62 * S, (outer - inner) / (cap - 1)) : 0;
+  const slotX = (k) => outer - k * gap;
+  const sides = teams.map((t, i) => {
+    const poses = ['idle', 'run', 'cheer', 'sad'].map((pose) => [pose, spriteFor(t, pose)]);
     const art = poses.every(([, src]) => src);
-    return h(
-      `div.pullers.${side}.${art ? 'is-sprite' : 'is-emoji'}`,
-      [0, 1, 2].map((k) =>
-        h(
-          `div.puller.slot-${k}`,
-          { style: { '--k': k } },
-          h('div.puller-shadow'),
-          h('span.puff.p0'),
-          h('span.puff.p1'),
-          h('span.puff.p2'),
-          h('div.puller-body', art ? poses.map(([pose, src]) => h(`img.puller-sprite.sprite-${pose}`, { src, alt: '', draggable: 'false' })) : emo(t.emoji, 'puller-emo')),
-        ),
-      ),
-      h('div.tug-sparkles', ...['✦', '♥', '✧', '♥', '✦'].map((c, k) => h(`span.sp${k}`, c))),
+    const el = h(`div.ss-side.${i ? 'right' : 'left'}.${art ? 'is-sprite' : 'is-emoji'}`, { style: { '--tc': t.color } });
+    const more = h(`div.ss-more.${i ? 'right' : 'left'}`, { style: { '--tc': t.color } });
+    const sparkles = h(`div.ss-sparkles.${i ? 'right' : 'left'}`, ...['✦', '♥', '✧', '♥', '✦', '✧'].map((c, k) => h(`span.sp${k}`, c)));
+    return { team: t, el, more, sparkles, art, poses, friends: [] };
+  });
+  // one forest friend: positioned on the plank's top surface (box bottom = plank top = feet line)
+  function addFriend(i) {
+    const side = sides[i];
+    const k = side.friends.length;
+    const body = side.art
+      ? h('div.ss-pose', ...side.poses.map(([pose, src]) => h(`img.ss-sprite.sprite-${pose}`, { src, alt: '', draggable: 'false' })), h('div.sad-tears', ...[0, 1, 2, 3].map((n) => h(`span.td${n}`))))
+      : h('div.ss-pose', emo(side.team.emoji, 'ss-emo'));
+    const f = h(
+      `div.ss-friend.slot-${k}.is-new`,
+      { style: { '--k': k, '--x': `${(i ? 1 : -1) * slotX(k)}cqh` } },
+      h('div.ss-shadow'),
+      h('div.ss-jump', h('div.ss-body', body)),
+      h('span.puff.p0'),
+      h('span.puff.p1'),
     );
-  };
-  const leftP = pullers(teams[0], 'left');
-  const rightP = pullers(teams[1], 'right');
-  const ropeTrack = h(
-    'div.rope-track.tug-play',
-    { style: { '--steps': steps, '--pos': '0%' } },
-    ...['far', 'mid', 'near'].map((k) => h(`div.tug-layer.tug-${k}`, { style: { backgroundImage: `url(art/bg/${k}.webp)` } })),
-    h('div.tug-mud'),
-    h('div.win-line.left', { style: { '--tc': teams[0].color } }),
-    h('div.center-line'),
-    h('div.win-line.right', { style: { '--tc': teams[1].color } }),
-    h('div.rope-mover', leftP, rope, rightP),
+    side.el.append(f);
+    side.friends.push(f);
+    setTimeout(() => f.classList.remove('is-new'), 700);
+  }
+  const plank = h(
+    'div.ss-plank',
+    h('div.ss-idle', h('div.ss-bounce', h('img.ss-plank-img', { src: 'art/ui/seesaw_plank.webp', alt: '', draggable: 'false' }), sides[0].el, sides[1].el)),
   );
-  const scene = h('section.tug-scene', ropeTrack, h('div.tug-label.left', { style: { '--tc': teams[0].color } }, teams[0].name), h('div.tug-label.right', { style: { '--tc': teams[1].color } }, teams[1].name));
+  const stage = h(
+    'div.ss-track.ss-play',
+    { style: { '--tilt': '0deg', '--S': `${S}cqh`, '--R': `${R}cqh`, '--max-tilt': `${MAX_TILT}deg` } },
+    ...['far', 'mid', 'near'].map((k) => h(`div.tug-layer.tug-${k}`, { style: { backgroundImage: `url(art/bg/${k}.webp)` } })),
+    h('div.ss-stump-shadow'),
+    h('img.ss-stump', { src: 'art/ui/seesaw_stump.webp', alt: '', draggable: 'false' }),
+    plank,
+    sides[0].sparkles,
+    sides[1].sparkles,
+    sides[0].more,
+    sides[1].more,
+  );
+  const scene = h('section.tug-scene.seesaw-scene', stage, h('div.tug-label.left', { style: { '--tc': teams[0].color } }, teams[0].name), h('div.tug-label.right', { style: { '--tc': teams[1].color } }, teams[1].name));
 
   const halves = teams.map((t, i) => makeHalf(t, i));
   shell.body.append(h('div.tug', scene, h('section.tug-halves', halves.map((x) => x.el))));
@@ -93,8 +115,7 @@ export function startTug(ctx) {
       half.buttons[k].classList.add('right');
       sfx('pull');
       pos += i === 0 ? -1 : 1;
-      updateRope();
-      pullFx(i);
+      jumpOn(i);
       burstAt(half.buttons[k], teams[i].color);
       if (Math.abs(pos) >= steps) return finish(i);
       T.after(350, () => half.next());
@@ -108,16 +129,21 @@ export function startTug(ctx) {
     }
   }
 
-  function updateRope() {
-    const pct = (pos / steps) * 32; // percent of track width the rope can travel each way
-    ropeTrack.style.setProperty('--pos', `${pct}%`);
-    ropeTrack.classList.toggle('lean-left', pos < 0);
-    ropeTrack.classList.toggle('lean-right', pos > 0);
-    flash(ropeTrack, 'tug-jolt', 300);
+  // a friend jumps onto side i (if a slot is free, else the "+N" count grows); the plank follows the lead after
+  // the landing (transition delay in CSS) with a dip on that side and a wobble for the other side's friends
+  function jumpOn(i) {
+    if (sides[i].friends.length < cap) addFriend(i);
+    const extra = correct[i] - sides[i].friends.length;
+    sides[i].more.textContent = extra > 0 ? `+${extra}` : '';
+    sides[i].more.classList.toggle('on', extra > 0);
+    updateTilt();
+    flash(stage, i === 0 ? 'land-left' : 'land-right', 1100);
   }
-  // the team that just scored: run pose, extra pull, dust puffs at its feet (~0.5s)
-  function pullFx(i) {
-    flash(ropeTrack, i === 0 ? 'pull-left' : 'pull-right', 550);
+  // lead -1..1 (negative = team 0 / left side down)
+  function updateTilt(lead = Math.max(-1, Math.min(1, pos / steps))) {
+    stage.style.setProperty('--tilt', `${(lead * MAX_TILT).toFixed(2)}deg`);
+    stage.classList.toggle('lead-left', pos < 0);
+    stage.classList.toggle('lead-right', pos > 0);
   }
 
   function tick() {
@@ -137,19 +163,29 @@ export function startTug(ctx) {
     const scores = correct.slice();
     if (winner >= 0) {
       scores[winner] += 3;
-      ropeTrack.classList.add(winner === 0 ? 'won-left' : 'won-right');
-      burstAt(winner === 0 ? leftP : rightP, teams[winner].color);
-    } else ropeTrack.classList.add('is-draw');
-    ropeTrack.classList.remove('tug-play', 'pull-left', 'pull-right');
+      // winner's side pressed to the ground (full tilt + bounce): they cheer; the losers up in the air cry
+      updateTilt(winner === 0 ? -1 : 1);
+      stage.classList.add(winner === 0 ? 'won-left' : 'won-right');
+      confettiOver(sides[winner].el, teams[winner].color);
+    } else {
+      updateTilt(0); // draw: level
+      stage.classList.add('is-draw');
+    }
+    stage.classList.remove('ss-play', 'land-left', 'land-right');
     sfx('win');
     ctx.finish({
       scores,
       winner,
       missed: track.missed,
       stats: track.stats,
-      note: winner >= 0 ? `${teams[winner].name} 把繩子拉過來了！（獲勝隊伍額外 +3 分）` : '平手！兩隊一樣強！',
+      note: winner >= 0 ? `${teams[winner].name} 把翹翹板壓到底了！（獲勝隊伍額外 +3 分）` : '平手！翹翹板平平的，兩隊一樣強！',
       delay: 1600,
     });
+  }
+
+  // a few confetti bursts over the winning side while the end pose shows
+  function confettiOver(el, color) {
+    [0, 450, 900].forEach((ms) => setTimeout(() => !destroyed && burstAt(el, color), ms));
   }
 
   teacherControls({ shell, timer: T, onSkip: () => halves.forEach(x => x.next()), onEnd: () => finish(pos < 0 ? 0 : pos > 0 ? 1 : -1) });

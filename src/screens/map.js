@@ -11,7 +11,7 @@ const STAGES = [
   { name: '出發村莊', icon: '🏡', cost: 0, mode: 'quiz' },
   { name: '字母森林', icon: '🌳', cost: 15, mode: 'memory' },
   { name: '搶答山丘', icon: '⛰️', cost: 35, mode: 'buzzer' },
-  { name: '拔河溪谷', icon: '🪢', cost: 60, mode: 'tug' },
+  { name: '翹翹板溪谷', icon: '🪢', cost: 60, mode: 'tug' },
   { name: '地鼠洞穴', icon: '🕳️', cost: 90, mode: 'mole' },
   { name: '賓果市集', icon: '🎪', cost: 125, mode: 'bingo' },
   { name: '競速賽道', icon: '🏁', cost: 165, mode: 'race' },

@@ -55,21 +55,21 @@ export const MODES = [
   },
   {
     id: 'tug',
-    name: '拔河大賽',
+    name: '翹翹板',
     icon: '🪢',
     color: '#FF7F11',
-    desc: '兩隊在左右半邊同時作答，答對就把繩子拉過來！',
+    desc: '兩隊在左右半邊同時作答，答對就有一位森林朋友跳上翹翹板，先把自己那邊壓到底的贏！',
     teams: { min: 2, max: 2, def: 2 },
     usesTypes: true,
     allowAudio: false,
     options: [
       {
         key: 'steps',
-        label: '拉到底需要',
+        label: '領先幾題壓到底',
         choices: [
-          { v: 5, label: '5 步' },
-          { v: 7, label: '7 步' },
-          { v: 10, label: '10 步' },
+          { v: 5, label: '5 題' },
+          { v: 7, label: '7 題' },
+          { v: 10, label: '10 題' },
         ],
         default: 7,
       },
