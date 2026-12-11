@@ -85,3 +85,23 @@ test('home: 12 big watercolor tiles fit without scrolling', async ({ page }, inf
   await page.locator('.mode-tile[data-mode="tug"]').click();
   await expect(page.locator('.setup')).toBeVisible();
 });
+
+test('home without wrong words: no review banner, sidebar still balanced', async ({ page }, info) => {
+  await page.goto('/');
+  await expect(page.locator('.home')).toBeVisible();
+  await expect(page.locator('.home .review-banner')).toHaveCount(0);
+  await page.waitForFunction(() => [...document.querySelectorAll('.home img')].every((i) => i.complete && i.naturalWidth > 0));
+  await page.waitForTimeout(300);
+  const m = await page.evaluate(() => {
+    const side = document.querySelector('.home-side');
+    const grid = document.querySelector('.mode-grid');
+    const mini = document.querySelector('.home-mini').getBoundingClientRect();
+    const sr = side.getBoundingClientRect();
+    return { sideScroll: side.scrollHeight - side.clientHeight, gridScroll: grid.scrollHeight - grid.clientHeight, gapBelowMini: sr.bottom - mini.bottom, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) };
+  });
+  await page.screenshot({ path: `${SHOTS}/${info.project.name === 'hd' ? 'wc6_home_nobanner_1080p.png' : 'wc6_home_nobanner_4k.png'}` });
+  expect(m.sideScroll).toBeLessThanOrEqual(1);
+  expect(m.gridScroll).toBeLessThanOrEqual(1);
+  // the tools stay at the foot of the panel (no big empty band under them)
+  expect(m.gapBelowMini).toBeLessThan(2 * m.rem);
+});

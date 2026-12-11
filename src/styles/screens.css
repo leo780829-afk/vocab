@@ -220,28 +220,29 @@
   position: relative;
   flex: 1 1 0;
   min-height: 6.8rem;
-  max-height: 12rem;
   container-type: size;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 0 0.3rem 0.9rem;
+  /* near.webp is solid grass from 84% of its height down (4.4rem tall -> top of the solid grass 0.7rem above the
+     bottom); the sprites' feet are on their bottom edge, so 0.3rem padding puts the feet in the grass */
+  padding: 0 0.3rem 0.3rem;
   border-radius: 1.2rem 1rem 1.3rem 1.1rem / 1.1rem 1.3rem 1rem 1.2rem;
   border: 0.14rem solid #c49a64;
   background-repeat: repeat-x, repeat-x, no-repeat;
-  background-size: auto 2.6rem, auto 48%, cover;
-  background-position: 35% 100%, 40% calc(100% - 1.2rem), 50% 100%;
+  background-size: auto 4.4rem, auto 46%, cover;
+  background-position: 35% 100%, 40% calc(100% - 1.6rem), 50% 100%;
   box-shadow: inset 0 0 0 0.2rem rgba(255, 252, 242, 0.7), inset 0 -0.6rem 1.2rem rgba(255, 250, 230, 0.35);
   overflow: hidden;
   pointer-events: none;
 }
 .home-friend {
   /* the sprites are square with empty sides: crop to the character so all five fit the window width */
-  --fh: min(6.2rem, 74cqh, 30cqw);
+  --fh: min(6.8rem, 76cqh, 36cqw);
   height: var(--fh);
   width: calc(var(--fh) * 0.62);
   object-fit: cover;
-  margin: 0 -0.1rem;
+  margin: 0 -0.42rem;
   transform-origin: 50% 100%;
   filter: drop-shadow(0 0.15rem 0.2rem rgba(50, 60, 20, 0.25));
   animation: home-sway 3.6s ease-in-out infinite;
@@ -354,6 +355,10 @@
   height: 6.4rem;
   object-fit: contain;
   filter: drop-shadow(0 0.15rem 0.2rem rgba(60, 40, 15, 0.25));
+}
+/* the seesaw art is a wide, short strip (deer + fox on the plank): let it reach past the sticker so the friends read */
+.mode-tile[data-mode='tug'] .mt-icon .emo {
+  transform: scale(1.32) translateY(0.15rem);
 }
 .mt-name {
   position: relative;
