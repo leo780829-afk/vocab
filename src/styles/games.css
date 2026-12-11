@@ -2041,12 +2041,8 @@ img.flash-pic { width: clamp(180px, 34vh, 760px); height: clamp(180px, 34vh, 760
 .lane-body .options.options.options {
   flex: 1;
 }
-/* text in a half-lane-wide button: long words / phrases step down so they never break mid-word */
-.lane-body .opt.long { font-size: clamp(19px, 1.6vw, 56px); }
-.lane-body .opt.xlong { font-size: clamp(16px, 1.25vw, 44px); }
+/* text in a half-lane-wide button: long words / phrases are fitted to one line by fitOptionText (core/ui.js) */
 .race-grid.n4 .lane-body .opt { font-size: clamp(20px, 1.6vw, 56px); }
-.race-grid.n4 .lane-body .opt.long { font-size: clamp(16px, 1.3vw, 46px); }
-.race-grid.n4 .lane-body .opt.xlong { font-size: clamp(14px, 1.05vw, 38px); }
 /* tug halves + bomb: prompt box, options take the rest of the (fixed) area */
 .half {
   --prompt-h: 15rem;

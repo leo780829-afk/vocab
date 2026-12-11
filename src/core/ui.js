@@ -329,6 +329,48 @@ export function renderPrompt(q, { compact = false, showTitle = true } = {}) {
   return box;
 }
 
+// Text options stay on ONE line: the label never wraps (white-space: nowrap in CSS); when it would be wider than
+// its button, only that button's text is scaled down (--fit-size) to fit. Short words keep their full size and
+// the button box never changes. Only if the fitted size would drop under a readable minimum (1.1rem) does the
+// text keep that minimum and wrap (.fit-wrap) as a last resort. Re-fitted whenever the button's width changes.
+const FIT_MIN_REM = 1.1;
+const fitWidths = new WeakMap();
+let fitObserver = null;
+export function fitOptionText(b) {
+  const span = b.querySelector(':scope > span');
+  if (!span || !b.isConnected) return;
+  b.classList.remove('fit-shrunk', 'fit-wrap');
+  b.style.removeProperty('--fit-size');
+  const cs = getComputedStyle(b);
+  const avail = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const text = span.offsetWidth; // one line (nowrap): the full width of the label
+  if (avail <= 0 || text <= avail + 0.5) return;
+  const base = parseFloat(cs.fontSize);
+  const min = Math.min(base, FIT_MIN_REM * parseFloat(getComputedStyle(document.documentElement).fontSize));
+  const size = Math.floor(((base * avail) / text) * 0.96 * 10) / 10;
+  b.style.setProperty('--fit-size', `${Math.max(size, min)}px`);
+  b.classList.add(size >= min ? 'fit-shrunk' : 'fit-wrap');
+}
+function observeFit(b) {
+  if (typeof ResizeObserver === 'undefined') return;
+  fitObserver ||= new ResizeObserver((entries) => {
+    for (const e of entries) {
+      const el = e.target;
+      if (!el.isConnected) {
+        fitObserver.unobserve(el);
+        continue;
+      }
+      const w = Math.round(e.contentRect.width);
+      if (!w || fitWidths.get(el) === w) continue; // only the width matters; a height change never refits
+      fitWidths.set(el, w);
+      fitOptionText(el);
+    }
+  });
+  fitObserver.observe(b);
+  // web font arriving after the first fit changes the text width
+  if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => fitOptionText(b));
+}
+
 export function renderOption(opt, { compact = false } = {}) {
   const b = h(`button.opt${compact ? '.compact' : ''}`);
   if (opt.img) {
@@ -336,11 +378,9 @@ export function renderOption(opt, { compact = false } = {}) {
     b.appendChild(emo(opt.emoji, 'opt-emo', opt.img));
   } else {
     b.classList.add(opt.en ? 'opt-en' : 'opt-zh');
-    const len = String(opt.label).length;
-    if (opt.en && len > 11) b.classList.add('long');
-    if (opt.en && len > 16) b.classList.add('xlong');
-    if (!opt.en && len > 6) b.classList.add('long');
+    // (no length-based size classes any more: fitOptionText shrinks only the labels that really overflow)
     b.appendChild(h('span', opt.label));
+    observeFit(b);
   }
   return b;
 }

@@ -550,6 +550,22 @@ noscript {
   touch-action: manipulation;
   word-break: break-word;
 }
+/* one-line labels (see fitOptionText in core/ui.js): never wider than the button, never a mid-phrase break */
+.options .opt {
+  min-width: 0;
+}
+.opt-en > span,
+.opt-zh > span {
+  white-space: nowrap;
+}
+.opt.opt.fit-shrunk,
+.opt.opt.fit-wrap {
+  font-size: var(--fit-size) !important; /* beats every per-mode size rule: measured to fit this button */
+}
+.opt.fit-wrap > span {
+  white-space: normal;
+  line-height: 1.1;
+}
 .opt:active {
   transform: translateY(0.14rem);
   box-shadow: none;
@@ -558,12 +574,6 @@ noscript {
   font-size: 1.5rem;
   min-height: 3.6rem;
   padding: 0.6rem;
-}
-.opt.long {
-  font-size: 1.5rem;
-}
-.opt.xlong {
-  font-size: 1.15rem;
 }
 .opt-pic {
   padding: 0.5rem;

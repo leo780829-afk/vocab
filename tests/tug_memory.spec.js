@@ -334,3 +334,61 @@ test('tug: reduced motion = static poses, no wobble, no puffs', async ({ page })
   await page.waitForTimeout(200);
   expect(await moverX(page)).toBeLessThan(-10); // still shows who is ahead
 });
+
+// ---------------------------------------------------------------- one-line option labels (WC-005)
+
+// Only multi-word phrases in the pool, so every option is one: the longest ones ('junior high school',
+// 'elementary school', 'department store') must stay on a single line, shrunk only as much as needed.
+const PHRASES = ['junior_high_school', 'senior_high_school', 'elementary_school', 'department_store', 'dining_room', 'living_room', 'post_office', 'ice_cream'];
+const optionLines = (page) =>
+  page.locator('.opt.opt-en').evaluateAll((els) =>
+    els.map((b) => {
+      const span = b.querySelector(':scope > span');
+      const cs = getComputedStyle(span);
+      const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+      const br = b.getBoundingClientRect();
+      const sr = span.getBoundingClientRect();
+      return {
+        text: span.textContent,
+        h: sr.height,
+        lh,
+        font: parseFloat(cs.fontSize),
+        inside: sr.left >= br.left - 1 && sr.right <= br.right + 1,
+        wrap: b.classList.contains('fit-wrap'),
+        shrunk: b.classList.contains('fit-shrunk'),
+      };
+    }),
+  );
+
+for (const mode of ['tug', 'race', 'quiz']) {
+  test(`options: two-word phrases stay on one line (${mode})`, async ({ page }, info) => {
+    await gotoHome(page);
+    await startMode(page, mode, { grades: [2, 3, 4, 5, 6], ids: PHRASES, types: ['zh-en'], teamCount: mode === 'quiz' ? undefined : 2, time: 180 });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    const seen = new Set();
+    let shrunkSeen = false;
+    for (let round = 0; round < 6; round++) {
+      const rows = await optionLines(page);
+      expect(rows.length).toBeGreaterThanOrEqual(4);
+      for (const r of rows) {
+        seen.add(r.text);
+        expect(r.wrap, r.text).toBe(false);
+        expect(r.h, `${r.text}: one line`).toBeLessThan(1.6 * r.lh);
+        expect(r.inside, `${r.text}: inside its button`).toBe(true);
+        expect(r.font, `${r.text}: readable`).toBeGreaterThanOrEqual(1.1 * rem - 0.5);
+      }
+      // short phrases are not shrunk with the long ones
+      for (const r of rows.filter((x) => x.text.length <= 9)) expect(r.shrunk, `${r.text} keeps its full size`).toBe(false);
+      if (mode === 'tug') shrunkSeen ||= rows.some((r) => r.shrunk);
+      // next question
+      const scope = mode === 'tug' ? '.half.side-0' : mode === 'race' ? '.lane[data-team="0"]' : '';
+      await clickCorrect(page, scope);
+      await page.waitForTimeout(mode === 'quiz' ? 2600 : 700);
+      if (await page.locator('.result').count()) break;
+    }
+    expect([...seen].some((t) => t === 'elementary school' || t === 'junior high school' || t === 'senior high school')).toBe(true);
+    if (mode === 'tug' && hd(info)) expect(shrunkSeen, 'the long phrases were fitted (they used to wrap here)').toBe(true);
+  });
+}
