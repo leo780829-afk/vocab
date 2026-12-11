@@ -874,48 +874,45 @@
 .lane-runner.pose-run .lane-shadow {
   animation: shadow-hop 0.6s ease-out;
 }
-.lane.is-over:not(.winner) .is-sprite .lane-sprite {
+.lane.is-over:not(.winner):not(.on-podium) .is-sprite .lane-sprite {
   visibility: hidden;
 }
-.lane.is-over:not(.winner) .is-sprite .sprite-idle {
+.lane.is-over:not(.winner):not(.on-podium) .is-sprite .sprite-idle {
   visibility: visible;
 }
-.lane.is-over:not(.winner) .lane-bob {
+.lane.is-over:not(.winner):not(.on-podium) .lane-bob {
   animation: runner-idle 2.4s ease-in-out infinite;
 }
-.lane.is-over:not(.winner) .lane-shadow {
+.lane.is-over:not(.winner):not(.on-podium) .lane-shadow {
   animation: shadow-idle 2.4s ease-in-out infinite;
 }
-.lane.is-over.loser .is-sprite .lane-sprite {
+.lane.is-over.loser.loser .is-sprite .lane-sprite {
   visibility: hidden;
 }
-.lane.is-over.loser .is-sprite .sprite-sad {
+.lane.is-over.loser.loser .is-sprite .sprite-sad {
   visibility: visible;
 }
-.lane.is-over.loser .lane-bob {
+.lane.is-over.loser.loser .lane-bob {
   animation: loser-slump 2.6s ease-in-out infinite;
 }
-.lane.is-over.loser .sad-tears {
+.lane.is-over.loser.loser .sad-tears {
   display: block;
 }
-.lane.winner .is-sprite .lane-sprite {
+.lane.winner .is-sprite .lane-sprite,
+.lane.on-podium .is-sprite .lane-sprite {
   visibility: hidden;
 }
-.lane.winner .is-sprite .sprite-cheer {
+.lane.winner .is-sprite .sprite-cheer,
+.lane.on-podium .is-sprite .sprite-cheer {
   visibility: visible;
 }
-.lane.winner .lane-bob {
+.lane.winner .lane-bob,
+.lane.on-podium .lane-bob {
   animation: runner-cheer 0.8s ease-in-out infinite;
 }
-.lane.winner .lane-shadow {
+.lane.winner .lane-shadow,
+.lane.on-podium .lane-shadow {
   animation: shadow-cheer 0.8s ease-in-out infinite;
-}
-/* the winner's scene (cheering sprite) stays above the trophy overlay */
-.lane.winner .lane-track {
-  z-index: 2;
-}
-.lane.winner::after {
-  z-index: 1;
 }
 .lane-sparkles {
   position: absolute;
@@ -923,7 +920,8 @@
   pointer-events: none;
   display: none;
 }
-.lane.winner .lane-sparkles {
+.lane.winner .lane-sparkles,
+.lane.on-podium .lane-sparkles {
   display: block;
 }
 .lane-sparkles span {
@@ -1017,11 +1015,13 @@
   .lane-shadow,
   .lane.winner .lane-bob,
   .lane.winner .lane-shadow,
+  .lane.on-podium .lane-bob,
+  .lane.on-podium .lane-shadow,
   .lane-runner.pose-run .lane-bob,
   .lane-runner.pose-run .lane-shadow,
-  .lane.is-over:not(.winner) .lane-bob,
-  .lane.is-over:not(.winner) .lane-shadow,
-  .lane.is-over.loser .lane-bob {
+  .lane.is-over:not(.winner):not(.on-podium) .lane-bob,
+  .lane.is-over:not(.winner):not(.on-podium) .lane-shadow,
+  .lane.is-over.loser.loser .lane-bob {
     animation: none;
   }
   .lane-sparkles span {
@@ -1057,15 +1057,109 @@
   gap: 0.5rem;
   min-height: 0;
 }
-.lane.winner::after {
-  content: '🏆';
-  position: absolute;
-  inset: 0;
+/* A lane that crossed the line: rank badge in the answer area, the runner keeps cheering in the scene. */
+.lane.finished {
+  background: color-mix(in srgb, var(--tc) 18%, #fffdf6);
+}
+.lane-rank {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 7rem;
-  background: rgba(255, 255, 255, 0.7);
+  gap: 0.2rem;
+  padding: 0.8rem 1.8rem;
+  border-radius: 1.4rem;
+  background: rgba(255, 253, 246, 0.92);
+  box-shadow: 0 0.3rem 1rem rgba(13, 37, 67, 0.18), inset 0 0 0 0.2rem color-mix(in srgb, var(--tc) 55%, #fff);
+  font-family: var(--fredoka);
+  color: var(--tc);
+  animation: rank-pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.lane-rank-medal .medal {
+  font-size: 2.8rem;
+}
+.lane-wait {
+  margin-top: 0.4rem;
+  font-size: 1.1rem;
+  opacity: 0.7;
+  font-family: var(--nunito, inherit);
+}
+.lane-head .medal {
+  font-size: 1.1rem;
+}
+.lane-rank-text {
+  font-size: 2.2rem;
+  line-height: 1.1;
+}
+.lane-rank.rank-1 .lane-rank-text {
+  font-size: 2.8rem;
+}
+.lane-rank.is-last {
+  filter: grayscale(0.35);
+}
+@keyframes rank-pop {
+  0% {
+    transform: scale(0.3) rotate(-8deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+/* wrong answer: step back one — red wash over the scene + a floating "−1 步" tag */
+.lane-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(230, 57, 70, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.lane.stepped-back .lane-track::after {
+  animation: back-wash 0.9s ease-out;
+}
+@keyframes back-wash {
+  0% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.step-back-tag {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 0.15rem 1rem;
+  border-radius: 999px;
+  background: #e63946;
+  color: #fff;
+  font-family: var(--fredoka);
+  font-size: 1.9rem;
+  white-space: nowrap;
+  box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.3);
+  animation: back-tag 1.3s ease-out forwards;
+}
+@keyframes back-tag {
+  0% {
+    transform: translate(-50%, 0.8rem) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    transform: translate(-50%, 0) scale(1.15);
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -1.6rem) scale(1);
+    opacity: 0;
+  }
 }
 .lane-done {
   position: absolute;
@@ -1398,25 +1492,80 @@
   width: 2.4rem;
   height: 2.4rem;
 }
-.bomb-icon {
-  font-size: 7rem;
+/* The bomb sits in a fixed-height slot and swells inside it (transform: scale, set from bomb.js via --bs 1 -> ~1.9),
+   so the question and the buttons below never move. --bp (0..1) = how much of the fuse has burned. */
+.bomb-slot {
+  --bp: 0;
+  --bs: 1;
+  --bw: 0.6s;
   position: relative;
-  animation: wobble 0.6s ease-in-out infinite;
+  flex: none;
+  width: 100%;
+  height: clamp(130px, 21vh, 460px); /* bomb 10.5vh x 1.9 at full size */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bomb-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 90%;
+  height: 100%;
+  max-width: 40vh;
+  transform: translate(-50%, -50%) scale(calc(0.6 + var(--bp) * 0.7));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 90, 40, 0.75), rgba(255, 150, 40, 0.3) 55%, transparent 75%);
+  opacity: calc(var(--bp) * 0.95);
+  pointer-events: none;
+  animation: bomb-glow calc(var(--bw) * 1.2) ease-in-out infinite alternate;
+}
+@keyframes bomb-glow {
+  to {
+    filter: brightness(1.35);
+  }
+}
+.bomb-icon {
+  position: relative;
+  z-index: 1;
+  font-size: 5rem;
+  transform: scale(var(--bs));
+  transform-origin: 50% 55%;
+  filter: drop-shadow(0 0 calc(var(--bp) * 1.1rem) rgba(255, 70, 30, calc(0.25 + var(--bp) * 0.75)));
+  will-change: transform;
 }
 .bomb-icon .emo {
-  width: 8rem;
-  height: 8rem;
+  width: clamp(64px, 10.5vh, 230px);
+  height: clamp(64px, 10.5vh, 230px);
+  display: block;
+  animation: bomb-beat var(--bw) ease-in-out infinite, bomb-shake var(--bw) linear infinite;
 }
-@keyframes wobble {
+@keyframes bomb-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(calc(1 + 0.05 + var(--bp) * 0.1));
+  }
+}
+@keyframes bomb-shake {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
   25% {
-    transform: rotate(-6deg);
+    rotate: calc(-1deg - var(--bp) * 7deg);
   }
   75% {
-    transform: rotate(6deg);
+    rotate: calc(1deg + var(--bp) * 7deg);
   }
 }
-.bomb-icon.fast {
-  animation-duration: 0.25s;
+.bomb-icon.fast .emo {
+  filter: saturate(1.4) hue-rotate(-12deg);
+}
+.bomb-stage {
+  background: radial-gradient(ellipse 80% 70% at 50% 35%, rgba(255, 70, 40, calc(var(--bp, 0) * 0.18)), transparent 70%);
 }
 .bomb-ring {
   display: flex;
@@ -1473,6 +1622,90 @@
 }
 
 /* ---------------- spelling ---------------- */
+/* alternating turns: the active team's badge is big and lit, the others dim; a banner pops in when the turn changes */
+.spelling .mem-turn {
+  gap: 1.4rem;
+}
+.spelling .mem-turn .team-badge {
+  flex: none;
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.35s, box-shadow 0.35s;
+}
+.spelling .mem-turn .team-badge.on {
+  transform: scale(1.07);
+  outline: 0.25rem solid var(--tc);
+  background: color-mix(in srgb, var(--tc) 22%, #fffdf6);
+  box-shadow: 0 0 1.4rem color-mix(in srgb, var(--tc) 60%, transparent);
+}
+.spelling .mem-turn .team-badge.on.switched {
+  animation: badge-switch 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.spelling .mem-turn .team-badge.out {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.tb-turn {
+  margin-left: 0.5rem;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  background: var(--tc);
+  color: #fff;
+  font-size: 0.7em;
+  white-space: nowrap;
+}
+@keyframes badge-switch {
+  0% {
+    transform: scale(0.8);
+  }
+  100% {
+    transform: scale(1.07);
+  }
+}
+.spell-turn-banner {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem 2.4rem;
+  border-radius: 999px;
+  background: var(--tc, var(--accent));
+  color: #fff;
+  font-family: var(--fredoka);
+  font-size: clamp(36px, 5vh, 110px);
+  white-space: nowrap;
+  box-shadow: 0 0.6rem 2rem rgba(13, 37, 67, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.5);
+}
+.spell-turn-banner .emo {
+  width: 1.4em;
+  height: 1.4em;
+}
+.spell-turn-banner.show {
+  animation: turn-banner 1.5s ease both;
+}
+@keyframes turn-banner {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  30%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -80%) scale(1);
+  }
+}
 .spelling {
   align-items: center;
 }
@@ -1864,7 +2097,6 @@ svg.map-lines {
 .half .opt, .bomb-q .opt { font-size:clamp(30px,3vw,105px); }
 .bomb-q { flex:1; min-height:0; display:flex; flex-direction:column; width:100%; }
 .bomb-q .options { width:100%; max-width:none; }
-.bomb-icon .emo { width:clamp(70px,9vh,180px); height:clamp(70px,9vh,180px); }
 .spell-stage { max-width:90vw; }
 .tiles { max-width:85vw; }
 .tile { width:clamp(64px,5vw,170px); height:clamp(64px,7vh,170px); font-size:clamp(32px,2.8vw,96px); }
@@ -1879,7 +2111,6 @@ svg.map-lines {
 @keyframes shuffle-card { 50% { transform:scale(.94) rotate(1deg); opacity:.6; } }
 .bomb-team.out { opacity:.65; filter:grayscale(1); }
 .bomb-stamp { color:#b80000; border:3px solid; padding:.1em .3em; transform:rotate(-8deg); }
-.bomb-icon .emo { width:clamp(100px,14vh,300px); height:clamp(100px,14vh,300px); }
 .bomb-q .pics .opt .emo,.bomb-q .pics .opt img { width:18vh; height:18vh; max-width:100%; object-fit:contain; }
 .bc-cell { font-size:clamp(20px,1.7vw,60px); }
 .bc-cell .emo { width:clamp(45px,6vh,130px); height:clamp(45px,6vh,130px); }

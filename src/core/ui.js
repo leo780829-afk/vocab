@@ -410,3 +410,8 @@ export function answerCaption(w) {
 export function teamBadge(team, score) {
   return h('div.team-badge', { style: { '--tc': team.color } }, emo(team.emoji), h('span.tb-name', team.name), score != null ? h('span.tb-score', String(score)) : null);
 }
+
+/** Round place badge (1 gold, 2 silver, 3 bronze, 4+ paper) — plain CSS, so it reads at any size. */
+export function medal(place) {
+  return h(`span.medal.m${Math.min(place, 4)}`, String(place));
+}

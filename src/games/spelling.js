@@ -1,15 +1,16 @@
-import { h, clear, shuffle, pick } from '../core/dom.js';
+import { h, clear, shuffle, pick, flash } from '../core/dom.js';
 import { emo, wordPic } from '../core/emoji.js';
 import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
 import { speak, stopSpeech } from '../core/speech.js';
 import { speakBtn, teamBadge, countdown, celebrate, burstAt } from '../core/ui.js';
-import { answerTracker, timers, teamTurns } from './common.js';
+import { answerTracker, timers, teacherControls } from './common.js';
 
 const ALPHA = 'abcdefghijklmnopqrstuvwxyz';
 
-// Spell the word. Letter tiles (in order) or a 26-letter keyboard (hangman).
-// Wrong guesses pop balloons; when they're all gone the game ends.
+// Spell the word. Letter tiles (in order).
+// Teams ALTERNATE one word at a time (A, B, A, B … / all teams in a cycle). Every team gets `rounds` words and its own balloons;
+// a wrong spelling pops a balloon, shows the answer and passes the turn. A team with no balloons left is skipped.
 export function startSpelling(ctx) {
   const { pool, teams, opts } = ctx;
   const track = answerTracker();
@@ -20,8 +21,11 @@ export function startSpelling(ctx) {
   const maxLives = { easy: 7, normal: 5, hard: 3 }[difficulty];
   const lives = teams.map(() => maxLives);
   let placed = [];
-  let turn = 0;
-  let round = 0;
+  let turn = -1;
+  let round = 0; // words asked so far, over all teams
+  const asked = teams.map(() => 0); // words asked per team
+  const rightN = teams.map(() => 0);
+  let justSwitched = false;
   let word = null;
   let letters = [];
   let filled = 0;
@@ -42,7 +46,8 @@ export function startSpelling(ctx) {
   const head = h('div.mem-turn');
   const actions = h('div.spell-actions');
   const stage = h('div.spell-stage', head, balloons, clue, slots, input, actions);
-  shell.body.append(h('div.spelling', stage));
+  const banner = h('div.spell-turn-banner');
+  shell.body.append(h('div.spelling', stage, banner));
 
   function renderLives() {
     clear(balloons);
@@ -59,15 +64,45 @@ export function startSpelling(ctx) {
       const b = teamBadge(t, scores[i]);
       b.dataset.lives = lives[i];
       b.append(emo('🎈'), h('span', ` ${lives[i]} / ${maxLives}`));
-      if (i === turn) b.classList.add('on');
+      if (i === turn) b.classList.add('on', ...(justSwitched ? ['switched'] : []));
+      if (lives[i] <= 0) b.classList.add('out');
+      if (i === turn && teams.length > 1) b.append(h('span.tb-turn', '輪到我'));
       head.appendChild(b);
     });
   }
 
+  // next team in the cycle that still has balloons and words left (null = game over)
+  function nextTeam(from) {
+    for (let k = 1; k <= teams.length; k++) {
+      const i = (from + k + teams.length) % teams.length;
+      if (lives[i] > 0 && asked[i] < opts.rounds) return i;
+    }
+    return null;
+  }
+
+  function nextTurn() {
+    const i = nextTeam(turn);
+    if (i == null) return end();
+    const changed = i !== turn;
+    turn = i;
+    asked[i]++;
+    renderLives();
+    justSwitched = changed && teams.length > 1;
+    if (justSwitched) showBanner(i);
+    newRound();
+  }
+
+  function showBanner(i) {
+    const t = teams[i];
+    clear(banner);
+    banner.style.setProperty('--tc', t.color);
+    banner.append(emo(t.emoji), h('span', ` 輪到 ${t.name}！`));
+    flash(banner, 'show', 1500);
+  }
+
   function newRound() {
-    if (round >= opts.rounds || lives[turn] <= 0) return flow.roundEnd();
     round++;
-    shell.setStatus(`第 ${round} / ${opts.rounds} 字・${{ easy: '簡單', normal: '普通', hard: '困難' }[difficulty]}`);
+    shell.setStatus(teams.length > 1 ? `${teams[turn].name} 第 ${asked[turn]} / ${opts.rounds} 字・${{ easy: '簡單', normal: '普通', hard: '困難' }[difficulty]}` : `第 ${round} / ${opts.rounds} 字・${{ easy: '簡單', normal: '普通', hard: '困難' }[difficulty]}`);
     busy = false;
     word = words[(round - 1) % words.length];
     stage.dataset.answer = word.en;
@@ -81,14 +116,15 @@ export function startSpelling(ctx) {
     if (word.img) clue.appendChild(wordPic(word, 'prompt-pic small'));
     clue.append(h('div.prompt-zh', word.zh), speakBtn(word, { label: '聽發音' }));
     renderHead();
+    justSwitched = false;
     renderSlots();
     renderTiles();
     clear(actions);
     const undo = h('button.btn.big', '↩ 復原');
     const reset = h('button.btn.big', '清除');
     const confirm = h('button.btn.primary.big', '確認');
-    onTap(undo, () => { const entry = placed.pop(); if (entry) { revealed[entry.idx] = null; entry.tile.classList.remove('used'); renderSlots(); } });
-    onTap(reset, () => { while (placed.length) { const entry = placed.pop(); revealed[entry.idx] = null; entry.tile.classList.remove('used'); } renderSlots(); });
+    onTap(undo, () => { if (busy) return; const entry = placed.pop(); if (entry) { revealed[entry.idx] = null; entry.tile.classList.remove('used'); renderSlots(); } });
+    onTap(reset, () => { if (busy) return; while (placed.length) { const entry = placed.pop(); revealed[entry.idx] = null; entry.tile.classList.remove('used'); } renderSlots(); });
     onTap(confirm, submit);
     actions.append(undo, reset, confirm);
     T.after(200, () => speak(word));
@@ -151,35 +187,40 @@ export function startSpelling(ctx) {
     renderLives();
     renderHead();
     track.wrong(word);
-    if (lives[turn] <= 0) {
-      busy = true;
-      revealed = word.en.toLowerCase().split(''); renderSlots();
-      T.after(1600, () => flow.roundEnd());
-    }
+    if (classMode && lives[turn] > 0) return; // whole class: keep trying the same word
+    // a team: show the answer, then the turn passes on
+    busy = true;
+    revealed = word.en.toLowerCase().split('');
+    renderSlots();
+    T.after(1600, nextTurn);
   }
 
   function solved() {
     busy = true;
     scores[turn]++;
+    rightN[turn]++;
     track.right(word);
     sfx('correct');
     burstAt(slots, teams[turn].color);
     renderHead();
-    T.after(1200, newRound);
+    T.after(1200, nextTurn);
   }
 
-  const flow = teamTurns({ shell, teams, scores, timer: T, onStart: (i) => { turn = i; round = 0; renderLives(); newRound(); }, onSkip: () => { T.clearAll(); newRound(); }, onEnd: end });
+  teacherControls({ shell, timer: T, onSkip: () => { if (turn < 0) return; T.clearAll(); asked[turn]--; nextTurn(); }, onEnd: end });
 
   function end() {
+    T.clearAll();
     if (Math.max(...scores) > 0) celebrate('small');
-    ctx.finish({ scores, missed: track.missed, stats: track.stats, note: classMode ? `拼對 ${scores[0]} 個字` : null, delay: 400 });
+    const notes = teams.map((_, i) => `拼對 ${rightN[i]} / ${asked[i]} 個字・剩 ${lives[i]} 顆氣球`);
+    ctx.finish({ scores, missed: track.missed, stats: track.stats, note: classMode ? `拼對 ${scores[0]} 個字` : '兩隊輪流拼字，一人一題！', teamNotes: classMode ? null : notes, delay: 400 });
   }
 
   return {
     el: shell.el,
     mounted: async () => {
-      renderLives();
-      if (!destroyed) flow.intro();
+      if (destroyed) return;
+      await countdown(shell.body);
+      if (!destroyed) nextTurn();
     },
     destroy: () => {
       destroyed = true;

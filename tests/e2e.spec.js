@@ -286,7 +286,6 @@ test('bomb: pass by answering correctly', async ({ page }, info) => {
 test('spelling: build words with tiles', async ({ page }, info) => {
   await gotoHome(page);
   await startMode(page, 'spelling', { rounds: 3, lives: 7, style: 'tiles', hint: 'none', grades: [3] });
-  await page.getByText('準備好了').click();
   await expect(page.locator('.spelling')).toBeVisible();
   if (hd(info)) await shot(page, '18_spelling.png');
   const beforeLives = await page.locator('.mem-turn').textContent();

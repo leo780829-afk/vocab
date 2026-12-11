@@ -3,7 +3,7 @@ import { emo, spriteFor } from '../core/emoji.js';
 import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
 import { questionSource } from '../core/words.js';
-import { renderPrompt, renderOption, revealOptions, markCorrect, countdown, burstAt } from '../core/ui.js';
+import { renderPrompt, renderOption, revealOptions, markCorrect, countdown, burstAt, medal } from '../core/ui.js';
 import { answerTracker, timers, teacherControls } from './common.js';
 
 const LOCK_MS = 1000;
@@ -37,6 +37,9 @@ export function startRace(ctx) {
   let timeLeft = opts.time;
   let finished = false;
   const progress = teams.map(() => 0);
+  const lstats = teams.map(() => ({ right: 0, wrong: 0, back: 0 }));
+  // Finishing order (lane indexes): 1st, 2nd, 3rd … The race goes on until only one lane is left (it takes the last place).
+  const order = [];
 
   const shell = ctx.shell();
   const grid = h(`div.race-grid.n${n}`);
@@ -59,7 +62,7 @@ export function startRace(ctx) {
     );
     const body = h('div.lane-body');
     el.append(h('div.lane-head', emo(team.emoji), h('span.grow', team.name), h('span.lane-count', `0/${target}`)), track_, body);
-    const lane = { el, src, body, runner, head: el.querySelector('.lane-count'), q: null, buttons: [], locked: false, done: false, poseTimer: 0 };
+    const lane = { el, src, body, runner, track: track_, head: el.querySelector('.lane-count'), q: null, buttons: [], locked: false, done: false, poseTimer: 0 };
     lane.next = () => {
       if (!running || lane.done) return;
       lane.q = src.next();
@@ -84,22 +87,41 @@ export function startRace(ctx) {
     const q = lane.q;
     if (k === q.correct) {
       track.right(q.word);
+      lstats[i].right++;
       lane.buttons[k].classList.add('right');
       sfx('step');
       progress[i]++;
-      lane.head.textContent = `${progress[i]}/${target}`;
-      lane.el.style.setProperty('--p', String(Math.min(1, progress[i] / target)));
+      paint(lane, i);
       hop(lane);
       burstAt(lane.buttons[k], teams[i].color);
-      if (progress[i] >= target) return laneWin(lane, i);
+      if (progress[i] >= target) return laneFinish(lane, i);
       T.after(300, () => lane.next());
     } else {
       track.wrong(q.word);
+      lstats[i].wrong++;
       sfx('wrong');
       revealOptions(lane.buttons, q, k);
       flash(lane.el, 'shake', 400);
+      stepBack(lane, i);
       T.after(LOCK_MS, () => lane.next());
     }
+  }
+
+  function paint(lane, i) {
+    lane.head.textContent = `${progress[i]}/${target}`;
+    lane.el.style.setProperty('--p', String(Math.min(1, progress[i] / target)));
+  }
+
+  // A wrong answer costs one step (never below the start line): so random guessing does not pay.
+  function stepBack(lane, i) {
+    const moved = progress[i] > 0;
+    if (moved) { progress[i]--; lstats[i].back++; }
+    paint(lane, i);
+    const tag = h('div.step-back-tag', moved ? '−1 步' : '還在起點');
+    lane.track.append(tag);
+    setTimeout(() => tag.remove(), 1300);
+    flash(lane.el, 'stepped-back', 900);
+    sfx('whoosh');
   }
 
   // Run pose + small hop/lean, then back to idle. The winner / time-up poses are pure CSS (.winner / .is-over).
@@ -114,11 +136,21 @@ export function startRace(ctx) {
     }, RUN_MS);
   }
 
-  function laneWin(lane, i) {
+  const ordinal = (r) => `第 ${r} 名`;
+
+  // A lane that crosses the line takes the next free place and stops answering; the others keep racing.
+  function laneFinish(lane, i) {
     lane.done = true;
-    lane.el.classList.add('winner');
+    const rank = order.push(i);
+    lane.rank = rank;
+    lane.el.classList.add('finished', rank === 1 ? 'winner' : 'on-podium');
+    lane.el.dataset.rank = String(rank);
+    clear(lane.head).append(medal(rank), ` ${ordinal(rank)}`);
     clear(lane.body);
-    finish(i);
+    lane.body.append(h(`div.lane-rank.rank-${Math.min(rank, 4)}`, h('span.lane-rank-medal', medal(rank)), h('span.lane-rank-text', ordinal(rank))), h('div.lane-wait', '等其他隊伍衝線…'));
+    sfx(rank === 1 ? 'win' : 'step');
+    burstAt(lane.runner, teams[i].color);
+    if (teams.length - order.length <= 1) finish();
   }
 
   function tick() {
@@ -127,36 +159,56 @@ export function startRace(ctx) {
     const s = String(timeLeft % 60).padStart(2, '0');
     shell.setStatus(h('span', emo('⏱'), ` ${m}:${s}　`, emo('🏁'), ` ${target} 題`));
     if (timeLeft <= 10 && timeLeft > 0) sfx('tick');
-    if (timeLeft <= 0) finish(-1);
+    if (timeLeft <= 0) finish();
   }
 
-  function finish(winner) {
+  // Everybody who has not crossed the line is placed by distance (equal distance = equal place).
+  function finish() {
     if (finished) return;
     finished = true;
     running = false;
     T.clearAll();
     lanes.forEach((l) => l.el.classList.add('is-over'));
-    const scores = progress.slice();
-    if (winner < 0) {
-      // time up: the furthest player wins
-      winner = scores.indexOf(Math.max(...scores));
-      if (scores.filter((x) => x === scores[winner]).length > 1) winner = -1;
-    }
-    if (winner >= 0) scores[winner] += 3;
-    // end poses (pure CSS): the winner cheers, everybody who did not win cries; a draw stays idle
-    if (winner >= 0) lanes.forEach((l, k) => l.el.classList.add(k === winner ? 'winner' : 'loser'));
+    const rest = teams.map((_, i) => i).filter((i) => !order.includes(i)).sort((a, b) => progress[b] - progress[a]);
+    const placeOf = new Array(teams.length).fill(0);
+    order.forEach((i, r) => { placeOf[i] = r + 1; });
+    rest.forEach((i, r) => { placeOf[i] = r > 0 && progress[i] === progress[rest[r - 1]] ? placeOf[rest[r - 1]] : order.length + r + 1; });
+    const ranking = [...order, ...rest];
+    const bonus = [3, 2, 1];
+    const scores = progress.map((p, i) => p + (placeOf[i] <= 3 && (order.includes(i) || placeOf[i] === 1) ? bonus[placeOf[i] - 1] : 0));
+    const topTie = placeOf.filter((p) => p === 1).length > 1;
+    const winner = topTie ? -1 : ranking[0];
+    // end poses (pure CSS): 1st cheers, the other finishers are happy too, the team that came last cries; a draw for 1st stays idle
+    const lastPlace = Math.max(...placeOf);
+    lanes.forEach((l, k) => {
+      if (placeOf[k] === 1 && !topTie) { l.el.classList.add('winner'); return; }
+      if (order.includes(k) && placeOf[k] < lastPlace) { l.el.classList.add('on-podium'); return; }
+      if (!topTie || placeOf[k] > 1) l.el.classList.add('loser');
+    });
+    rest.forEach((k) => {
+      const l = lanes[k];
+      clear(l.head).append(medal(placeOf[k]), ` ${ordinal(placeOf[k])}`);
+      clear(l.body);
+      l.body.append(h(`div.lane-rank.rank-${Math.min(placeOf[k], 4)}.is-last`, h('span.lane-rank-medal', medal(placeOf[k])), h('span.lane-rank-text', ordinal(placeOf[k]))));
+    });
+    lanes.forEach((l) => l.body.querySelector('.lane-wait')?.remove());
     sfx('win');
+    const stats = lstats.map((st, i) => `${ordinal(placeOf[i])}・答對 ${st.right} 題・答錯 ${st.wrong} 次${st.back ? `（退 ${st.back} 步）` : ''}`);
     ctx.finish({
       scores,
       winner,
+      ranking,
+      places: placeOf,
+      poses: placeOf.map((_, i) => (lanes[i].el.classList.contains('loser') ? 'sad' : 'cheer')),
+      teamNotes: stats,
       missed: track.missed,
       stats: track.stats,
-      note: winner >= 0 ? `${teams[winner].name} 先抵達終點！（+3 分）` : '平手！',
-      delay: 1400,
+      note: winner >= 0 ? `${teams[winner].name} ${order.length ? '先抵達終點' : '時間到，領先'}！（第 1 名 +3 分，第 2 名 +2 分，第 3 名 +1 分）` : '平手！',
+      delay: 1800,
     });
   }
 
-  teacherControls({ shell, timer: T, onSkip: () => lanes.forEach(l => l.next()), onEnd: () => finish(-1) });
+  teacherControls({ shell, timer: T, onSkip: () => lanes.forEach(l => l.next()), onEnd: () => finish() });
 
   return {
     el: shell.el,

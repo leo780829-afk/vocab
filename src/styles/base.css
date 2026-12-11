@@ -726,3 +726,31 @@ canvas {
   touch-action: pan-y;
   overscroll-behavior: contain;
 }
+
+/* place medal: 1 gold, 2 silver, 3 bronze, 4+ plain */
+.medal {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  font-family: var(--fredoka);
+  font-size: 1em;
+  line-height: 1;
+  color: #5a3a00;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #ffc93c 55%, #d9962a);
+  box-shadow: 0 0.12em 0.25em rgba(60, 40, 0, 0.35), inset 0 0 0 0.12em rgba(255, 255, 255, 0.6);
+  flex: none;
+}
+.medal.m2 {
+  color: #3d4756;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #d5dce6 55%, #9aa6b6);
+}
+.medal.m3 {
+  color: #4a2410;
+  background: radial-gradient(circle at 35% 30%, #ffe0c2, #e29a5b 55%, #b06a32);
+}
+.medal.m4 {
+  color: #5b5346;
+  background: radial-gradient(circle at 35% 30%, #fffdf6, #e8e0cf 60%, #c9bfa8);
+}

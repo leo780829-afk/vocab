@@ -101,24 +101,33 @@ test('race scene: big sprites, run -> idle, parallax, cheer on win', async ({ pa
   await assertLanesFit(page);
   if (hd(info)) await shot(page, 'wc_race.png');
 
-  // Lane 0 wins: cheer sprite + sparkles, above the trophy overlay; the others cry (sad sprite + tears).
+  // Lane 0 crosses the line first: 1st place, cheers — but the race goes on for the others (they have not finished yet).
   for (let n = 3; n <= 5; n++) {
     await page.waitForTimeout(350);
     expect(await clickCorrect(page, lane(0))).toBe(true);
   }
-  await expect(page.locator(`${lane(0)}.winner`)).toBeVisible();
-  await expect(page.locator(`${lane(0)}.is-over`)).toHaveCount(1);
+  await expect(page.locator(`${lane(0)}.winner.finished`)).toBeVisible();
+  await expect(page.locator(`${lane(0)} .lane-rank.rank-1`)).toContainText('第 1 名');
+  await expect(page.locator('.is-over')).toHaveCount(0);
+  await expect(page.locator('.result')).toHaveCount(0);
   expect(await visibleSprite(page, 0)).toEqual([expect.stringContaining('sprite-cheer')]);
   await expect(page.locator(`${lane(0)} .sprite-cheer`)).toBeVisible();
   await expect(page.locator(`${lane(0)} .lane-sparkles`)).toBeVisible();
-  expect(await page.locator(lane(0)).evaluate((el) => getComputedStyle(el, '::after').content)).toContain('🏆');
   expect(await page.locator(`${lane(0)} .lane-bob`).evaluate((el) => getComputedStyle(el).animationName)).toBe('runner-cheer');
-  for (const k of [1, 2]) {
-    await expect(page.locator(`${lane(k)}.is-over`)).toHaveCount(1);
-    expect(await visibleSprite(page, k)).toEqual([expect.stringContaining('sprite-sad')]);
-    expect(await page.locator(`${lane(k)} .sprite-sad`).getAttribute('src')).toMatch(/_sad\.webp$/);
-    await expect(page.locator(`${lane(k)}.loser .sad-tears`)).toBeVisible();
+  expect(await visibleSprite(page, 1)).toEqual([expect.stringContaining('sprite-idle')]);
+  await page.waitForTimeout(700);
+
+  // Lane 1 is 2nd -> only lane 2 is left, so the race ends: lane 2 (3rd/last) cries, the two finishers are happy.
+  for (let n = 3; n <= 5; n++) {
+    await page.waitForTimeout(350);
+    expect(await clickCorrect(page, lane(1))).toBe(true);
   }
+  await expect(page.locator(`${lane(2)}.is-over.loser`)).toBeVisible();
+  await expect(page.locator(`${lane(1)}.on-podium`)).toBeVisible();
+  expect(await visibleSprite(page, 2)).toEqual([expect.stringContaining('sprite-sad')]);
+  expect(await page.locator(`${lane(2)} .sprite-sad`).getAttribute('src')).toMatch(/_sad\.webp$/);
+  await expect(page.locator(`${lane(2)}.loser .sad-tears`)).toBeVisible();
+  expect(await visibleSprite(page, 1)).toEqual([expect.stringContaining('sprite-cheer')]);
   expect(await page.locator(`${lane(0)} .sprite-cheer`).getAttribute('src')).toMatch(/_cheer\.webp$/);
   await expect(page.locator(`${lane(0)}.loser`)).toHaveCount(0);
   if (hd(info)) await shot(page, 'wc_race_win.png');

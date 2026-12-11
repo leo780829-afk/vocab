@@ -7,6 +7,7 @@ import { questionSource, QTYPES } from '../core/words.js';
 import { renderPrompt, renderOption, revealOptions, countdown, celebrate } from '../core/ui.js';
 import { answerTracker, timers, teacherControls } from './common.js';
 
+const SWELL_MS = 50;
 const FUSE = { short: [15, 30], normal: [25, 45], long: [40, 70] };
 
 // Hot potato. Answer correctly to pass the bomb on before it blows up in your hands.
@@ -23,6 +24,7 @@ export function startBomb(ctx) {
   let starter = 0;
   let q = null;
   let fuseId = 0;
+  let swellId = null;
   let exploded = false;
   let locked = false;
   let destroyed = false;
@@ -30,9 +32,11 @@ export function startBomb(ctx) {
   const shell = ctx.shell();
   const holderLabel = h('div.bomb-holder');
   const bombIcon = h('div.bomb-icon', emo('💣'));
+  // fixed-height slot: the bomb swells inside it (transform only), so the question and the buttons never move
+  const bombSlot = h('div.bomb-slot', h('div.bomb-glow'), bombIcon);
   const qArea = h('div.bomb-q');
   const ring = h('div.bomb-ring');
-  const stage = h('div.bomb-stage', holderLabel, bombIcon, qArea, ring);
+  const stage = h('div.bomb-stage', holderLabel, bombSlot, qArea, ring);
   shell.body.append(h('div.bomb', stage));
 
   function renderRing() {
@@ -59,6 +63,11 @@ export function startBomb(ctx) {
     const fuse = (lo + Math.random() * (hi - lo)) * 1000;
     fuseId = T.after(fuse, explode);
     T.after(Math.max(0, fuse - 5000), () => !exploded && bombIcon.classList.add('fast'));
+    // the bomb swells as the fuse burns: --bp goes 0 -> 1 (ticks count only while the game is running, so Pause freezes it)
+    T.cancel(swellId);
+    let burned = 0;
+    setSwell(0);
+    swellId = T.every(SWELL_MS, () => { burned += SWELL_MS; setSwell(Math.min(1, burned / fuse)); });
     renderRing();
     nextQuestion();
   }
@@ -104,9 +113,20 @@ export function startBomb(ctx) {
     }
   }
 
+  // p: 0..1 of the fuse. Scale 1 -> 1.9 (accelerating), pulse faster, shake and glow stronger.
+  function setSwell(p) {
+    const e = 0.3 * p + 0.7 * p * p; // visible growth from the first seconds, then it balloons
+    const st = bombSlot.style;
+    st.setProperty('--bp', p.toFixed(3));
+    st.setProperty('--bs', (1 + 0.9 * e).toFixed(3));
+    st.setProperty('--bw', `${(0.6 - 0.46 * e).toFixed(3)}s`);
+    bombSlot.dataset.swell = p.toFixed(2);
+  }
+
   function explode() {
     exploded = true;
     T.cancel(fuseId);
+    T.cancel(swellId);
     sfx('boom');
     const victim = holder;
     eliminated.push(victim);
