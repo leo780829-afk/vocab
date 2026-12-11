@@ -1098,16 +1098,27 @@
 
 /* ---------------- memory match ---------------- */
 .memory-board {
+  --cw: 10rem; /* card width, set by memory.js (layoutBoard) from the measured board box */
+  --mem-gap: 0.6rem;
   flex: 1;
   display: grid;
-  gap: 0.6rem;
-  padding: 1rem;
+  grid-template-columns: repeat(calc(var(--cols, 4) * 2), calc((var(--cw) - var(--mem-gap)) / 2));
+  grid-auto-rows: auto;
+  gap: var(--mem-gap);
+  padding: 0.4rem 0.8rem 0.8rem;
   place-content: center;
   min-height: 0;
   container-type: size;
 }
-/* card width: as big as fits the board in both directions for --cols x --rows cards (3:4), max 15rem */
+/* card: the computed 3:4 card; its text grows with the card */
 .memory-board > .mem-card {
+  width: var(--cw);
+  font-size: clamp(1rem, calc(var(--cw) * 0.14), 4.5rem);
+}
+.memory-board > .mem-card .mem-front {
+  font-size: inherit;
+}
+.mem-card {
   width: min(
     15rem,
     calc((100cqw - (var(--cols) - 1) * 0.6rem) / var(--cols) - 1px),

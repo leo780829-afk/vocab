@@ -41,18 +41,12 @@ export function startMemory(ctx) {
   });
   const deck = shuffle(cards);
 
-  // Columns: the count giving the biggest 3:4 cards for the screen shape; the cards themselves are sized in CSS
-  // from the board's own box (container query units), so every row always fits on screen.
-  const aspect = innerWidth / Math.max(1, innerHeight * 0.85);
-  let cols = 1;
-  let best = 0;
-  for (let c = 1; c <= deck.length; c++) {
-    const size = Math.min(aspect / c, (1 / Math.ceil(deck.length / c)) * 0.75);
-    if (size > best + 1e-9) [best, cols] = [size, c];
-  }
-  const rows = Math.ceil(deck.length / cols);
+  // Grid: measured from the board's own box (ResizeObserver, see layoutBoard). Every cols x rows split is tried;
+  // the one with the biggest 3:4 card wins, but a split whose card is within 6% of that and fills more of the
+  // height is preferred (16 cards on 1080p: 6+6+4 instead of 2 short rows of 8 with empty bands above/below).
+  // The board grid has 2 half-tracks per column so a short last row can be centred.
   const shell = ctx.shell();
-  const board = h('div.memory-board', { style: { '--cols': cols, '--rows': rows, gridTemplateColumns: `repeat(${cols}, auto)` } });
+  const board = h('div.memory-board');
   const turnBar = h('div.mem-turn');
   shell.body.append(h('div.memory', turnBar, board));
 
@@ -66,6 +60,31 @@ export function startMemory(ctx) {
     board.appendChild(cardEl);
     return cardEl;
   });
+
+  function layoutBoard() {
+    const cs = getComputedStyle(board);
+    const W = board.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const H = board.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const g = parseFloat(cs.columnGap) || 0;
+    const n = els.length;
+    if (W <= 0 || H <= 0 || !n) return;
+    const fits = [];
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols);
+      const w = Math.floor(Math.min((W - (cols - 1) * g) / cols, ((H - (rows - 1) * g) / rows) * 0.75));
+      if (w > 0) fits.push({ cols, rows, w, fillH: Math.round(((rows * w) / 0.75 + (rows - 1) * g) / H * 50) / 50, empty: cols * rows - n });
+    }
+    const top = Math.max(...fits.map((f) => f.w));
+    const best = fits.filter((f) => f.w >= top * 0.94).sort((a, b) => b.fillH - a.fillH || a.empty - b.empty || b.w - a.w)[0];
+    const { cols, rows, w } = best;
+    board.style.setProperty('--cols', cols);
+    board.style.setProperty('--rows', rows);
+    board.style.setProperty('--cw', `${w}px`);
+    const lastStart = (rows - 1) * cols;
+    const rest = n - lastStart;
+    els.forEach((e, i) => (e.style.gridColumn = i === lastStart && rest < cols ? `${cols - rest + 1} / span 2` : 'span 2'));
+  }
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => !destroyed && layoutBoard()).observe(board);
 
   function renderTurn() {
     clear(turnBar);

@@ -87,7 +87,7 @@ test('memory: every card back is the watercolor card art, 3:4, distinct from the
   const other = keys.findIndex((k) => k !== keys[0]);
   await page.locator(`.mem-card[data-i="${other}"]`).click({ force: true });
   await page.waitForTimeout(700);
-  if (hd(info)) await shot(page, 'wc4_memory.png');
+  if (hd(info)) await shot(page, 'wc5_memory.png');
 });
 
 for (const pairs of [6, 8, 10, 12]) {
@@ -106,6 +106,16 @@ for (const pairs of [6, 8, 10, 12]) {
     }
     const overlap = m.cards.some((a, i) => m.cards.some((b, j) => j > i && a.r.left < b.r.right - 1 && b.r.left < a.r.right - 1 && a.r.top < b.r.bottom - 1 && b.r.top < a.r.bottom - 1));
     expect(overlap).toBe(false);
+    // WC-005: the cards fill the board's height (no wide empty bands above / below the grid)
+    const avail = Math.min(m.board.bottom, m.vh) - m.turnBottom;
+    const span = Math.max(...m.cards.map((c) => c.r.bottom)) - Math.min(...m.cards.map((c) => c.r.top));
+    expect(span / avail, `${pairs * 2} cards fill the height`).toBeGreaterThanOrEqual(0.8);
+    expect(m.cards[0].r.h).toBeGreaterThanOrEqual(m.vh * 0.25); // card height at least a quarter of the screen
+    // short last row is centred
+    const rowsTop = [...new Set(m.cards.map((c) => Math.round(c.r.top)))];
+    const last = m.cards.filter((c) => Math.round(c.r.top) === rowsTop[rowsTop.length - 1]);
+    const mid = (Math.min(...last.map((c) => c.r.left)) + Math.max(...last.map((c) => c.r.right))) / 2;
+    expect(Math.abs(mid - (m.board.left + m.board.right) / 2)).toBeLessThanOrEqual(m.cards[0].r.w * 0.6);
   });
 }
 
