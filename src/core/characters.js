@@ -6,7 +6,8 @@ const definitions = [
   ['rabbit', 'Rabbit', '兔子', '🐰', '#806000', '#594200', 'yellow collar'],
   ['bird', 'Bird', '山雀', '🐦', '#176CA3', '#104D76', 'blue plumage'],
 ];
-export const SPRITE_POSES = ['idle', 'run', 'cheer'];
+// sad = crying loser pose (end screens of the seesaw + race); its webp replaces the old sad.png portrait.
+export const SPRITE_POSES = ['idle', 'run', 'cheer', 'sad'];
 export const CHARACTERS = definitions.map(([id, name, zh, emoji, color, colorDark, description]) => ({
   id, name, zh, teamName: `Team ${name}`, emoji, color, colorDark, description,
   art: {

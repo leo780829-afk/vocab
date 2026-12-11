@@ -9,16 +9,17 @@ import { answerTracker, timers, teacherControls } from './common.js';
 const LOCK_MS = 1000;
 const RUN_MS = 600; // how long the _run pose + hop shows after a correct answer
 
-// Lane runner: the big watercolor sprite (idle/run/cheer stacked, the pose class picks one,
+// Lane runner: the big watercolor sprite (idle/run/cheer/sad stacked, the pose class picks one,
 // so swapping poses never waits for a download), or the old emoji for custom-emoji teams.
 function makeRunner(team) {
-  const poses = ['idle', 'run', 'cheer'].map((pose) => [pose, spriteFor(team, pose)]);
+  const poses = ['idle', 'run', 'cheer', 'sad'].map((pose) => [pose, spriteFor(team, pose)]);
   if (poses.some(([, src]) => !src)) return h('div.lane-runner.is-emoji', h('div.lane-shadow'), h('div.lane-bob', emo(team.emoji)));
   return h(
     'div.lane-runner.is-sprite.pose-idle',
     h('div.lane-shadow'),
     h('div.lane-bob', ...poses.map(([pose, src]) => h(`img.lane-sprite.sprite-${pose}`, { src, alt: '', draggable: 'false' }))),
     h('div.lane-sparkles', ...['✦', '♥', '✧', '♥', '✦'].map((c, k) => h(`span.sp${k}`, c))),
+    h('div.sad-tears', ...[0, 1, 2, 3].map((k) => h(`span.td${k}`))),
   );
 }
 
@@ -142,6 +143,8 @@ export function startRace(ctx) {
       if (scores.filter((x) => x === scores[winner]).length > 1) winner = -1;
     }
     if (winner >= 0) scores[winner] += 3;
+    // end poses (pure CSS): the winner cheers, everybody who did not win cries; a draw stays idle
+    if (winner >= 0) lanes.forEach((l, k) => l.el.classList.add(k === winner ? 'winner' : 'loser'));
     sfx('win');
     ctx.finish({
       scores,

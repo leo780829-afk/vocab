@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure where the characters' feet and the scene's ground line are in the watercolor art.
 
-Prints, for every public/art/characters/<name>_{idle,run,cheer}.webp, the transparent padding
+Prints, for every public/art/characters/<name>_{idle,run,cheer,sad}.webp, the transparent padding
 under the lowest feet pixels (fraction of the sprite height -> CSS --feet-pad), and for
 public/art/bg/near.webp the row where the front grass becomes solid (-> CSS --grass-top).
 Usage: python3 scripts/measure-sprite-feet.py
