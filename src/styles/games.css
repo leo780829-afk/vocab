@@ -172,9 +172,10 @@
    Watercolor scene (WC-005). The scene box keeps its old size (34% of the game body) so the question halves
    below never move; everything inside is sized from the .ss-track box with container units (cqw/cqh).
    Ground line = top of the near-grass blades (same numbers as the race .lane-track).
-   Geometry (cqh of the track): plank half length --R (140), max tilt 10deg -> an end drops R*sin(10deg) = 24.3;
-   the pivot (top of the stump) sits 26 above the ground so the pressed end stops just above the grass and the
-   friends on the raised end stay inside the scene. Set from tug.js: --R, --S (sprite box), --tilt. */
+   Geometry (cqh of the track; the track is ~6x wider than high): plank half length --R (135), max tilt 9deg ->
+   an end drops R*sin(9deg) = 21; the pivot (top of the stump) sits 22.5 above the ground so the pressed end stops
+   just above the grass, and the raised end + a 40cqh friend still fit under the top edge (57 + 39 < 100).
+   Set from tug.js: --R, --S (sprite box), --tilt. */
 .tug-scene {
   flex: none;
   height: 34%;
@@ -206,14 +207,14 @@
 }
 .ss-track {
   --tilt: 0deg;
-  --R: 140cqh;
-  --S: 31cqh;
+  --R: 135cqh;
+  --S: 40cqh;
   --near-h: 0.42;
   --near-scale: 1.06;
   --grass-top: 0.84;
   --ground: calc(100cqh * var(--near-h) * var(--near-scale) * (1 - var(--grass-top)));
-  --pivot: calc(var(--ground) + 26cqh); /* plank bottom at the centre = top of the stump */
-  --thick: 10cqh; /* plank board thickness (the art is squashed a little: a 1226x136 plank would be 23cqh) */
+  --pivot: calc(var(--ground) + 22.5cqh); /* plank bottom at the centre = top of the stump */
+  --thick: 9cqh; /* plank board thickness (the art is squashed: unsquashed the board would be ~22cqh thick) */
   --spring: cubic-bezier(0.3, 1.55, 0.45, 1); /* overshoot: the board swings past and settles back */
   --tc: #888;
   container-type: size;
@@ -340,6 +341,7 @@
   width: var(--S);
   height: var(--S);
   z-index: calc(2 + var(--k));
+  transition: left 0.5s ease-in-out; /* the others shuffle outward a little when a new friend needs room */
 }
 .ss-jump,
 .ss-body,
@@ -589,10 +591,10 @@
   55% { transform: rotate(5deg); }
   80% { transform: rotate(-2deg); }
 }
-/* loser up in the air: slumped (squashed down a bit), swaying like dangling legs */
+/* loser up in the air: slumped (squashed down a bit), swaying (a skew keeps the feet planted on the board) */
 @keyframes ss-dangle {
-  0%, 100% { transform: rotate(-3deg) scale(1.02, 0.95); }
-  50% { transform: rotate(3deg) scale(1.03, 0.93); }
+  0%, 100% { transform: skewX(-4deg) scale(1.02, 0.95); }
+  50% { transform: skewX(4deg) scale(1.03, 0.93); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ss-play .ss-idle,
@@ -605,8 +607,10 @@
   .land-right .ss-side.left .ss-body,
   .won-left .ss-bounce,
   .won-right .ss-bounce,
-  .won-left .ss-side .ss-body,
-  .won-right .ss-side .ss-body,
+  .won-left .ss-side.left .ss-body,
+  .won-right .ss-side.right .ss-body,
+  .won-left .ss-side.right .ss-body,
+  .won-right .ss-side.left .ss-body,
   .is-draw .ss-body {
     animation: none;
   }
@@ -621,7 +625,8 @@
     animation: none;
     opacity: 1;
   }
-  .ss-plank {
+  .ss-plank,
+  .ss-friend {
     transition: none;
   }
 }

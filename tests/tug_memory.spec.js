@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { watchErrors, gotoHome, startMode, shot, clickCorrect } from './helpers.js';
 
-// WC-004: memory card backs (watercolor art) + the watercolor tug-of-war scene.
+// WC-004/005: memory card backs + board fit, the watercolor seesaw scene (mode id 'tug'), one-line options.
 let errors;
 test.beforeEach(async ({ page }) => {
   errors = watchErrors(page);
@@ -11,7 +11,8 @@ test.afterEach(async () => {
 });
 
 const hd = (info) => info.project.name === 'hd';
-const FEET_PAD = 15 / 512; // transparent rows under the sprites' feet (see depth.spec.js)
+// multi-word phrases of the word bank (longest options): 'junior high school', 'elementary school', ...
+const PHRASES = ['junior_high_school', 'senior_high_school', 'elementary_school', 'department_store', 'dining_room', 'living_room', 'post_office', 'ice_cream'];
 const GRASS_TOP = 0.84; // near.webp is opaque from 84% of its height down
 
 // ---------------------------------------------------------------- memory
@@ -119,35 +120,58 @@ for (const pairs of [6, 8, 10, 12]) {
   });
 }
 
-// ---------------------------------------------------------------- tug of war
+// ---------------------------------------------------------------- seesaw (mode id 'tug', WC-005)
 
-const moverX = (page) => page.locator('.rope-mover').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41);
+const plankAngle = (page) =>
+  page.locator('.ss-plank').evaluate((el) => {
+    const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+    return (Math.atan2(m.b, m.a) * 180) / Math.PI;
+  });
+const friendCount = (page, side) => page.locator(`.ss-side.${side} .ss-friend`).count();
+// visible sprite src of every friend on a side
+const visibleSrcs = (page, side) =>
+  page.locator(`.ss-side.${side} .ss-sprite`).evaluateAll((els) => els.filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => e.getAttribute('src')));
 
-// Each puller: box bottom (= feet line) vs the grass ground line, sprite feet compensation, facing, inside the scene.
-const tugFeet = (page) =>
-  page.locator('.rope-track').evaluate(
-    (track, [grass]) => {
-      const tr = track.getBoundingClientRect();
-      const near = track.querySelector('.tug-near').getBoundingClientRect();
+// Geometry of the scene: ground line, stump, plank, every friend (layout box relative to the plank = feet line).
+const seesaw = (page) =>
+  page.locator('.ss-track').evaluate(
+    (tr, [grass]) => {
+      const R = (e) => {
+        const r = e.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, w: r.width, h: r.height };
+      };
+      const t = R(tr);
+      const near = tr.querySelector('.tug-near').getBoundingClientRect();
       const ground = near.top + near.height * grass;
-      return [...track.querySelectorAll('.puller')].map((p) => {
-        const r = p.getBoundingClientRect();
-        const img = [...p.querySelectorAll('.puller-sprite')].find((i) => getComputedStyle(i).visibility === 'visible');
-        const sh = p.querySelector('.puller-shadow').getBoundingClientRect();
-        return {
-          side: p.parentElement.classList.contains('left') ? 'left' : 'right',
-          bottom: r.bottom,
-          ground,
-          inside: r.left >= tr.left - 1 && r.right <= tr.right + 1 && r.top >= tr.top - 1,
-          trackBottom: tr.bottom,
-          imgH: img.offsetHeight,
-          boxH: r.height,
-          cssPad: parseFloat(getComputedStyle(img).getPropertyValue('--feet-pad')),
-          imgShift: new DOMMatrixReadOnly(getComputedStyle(img).transform).m42,
-          mirror: new DOMMatrixReadOnly(getComputedStyle(p).transform).a,
-          shadow: [sh.top, sh.bottom],
-        };
-      });
+      const stump = R(tr.querySelector('.ss-stump'));
+      const plankEl = tr.querySelector('.ss-plank');
+      const plank = R(plankEl);
+      const bounce = tr.querySelector('.ss-bounce');
+      return {
+        track: t,
+        ground,
+        stump,
+        stumpTop: stump.top + stump.h * 0.27, // centre of the stump's top face in the art
+        stumpRoots: stump.top + stump.h * 0.78, // where the trunk meets the grass in the art
+        plank,
+        plankLayout: { bottom: plankEl.offsetTop + plankEl.offsetHeight, w: plankEl.offsetWidth, h: plankEl.offsetHeight, left: plankEl.offsetLeft },
+        friends: [...tr.querySelectorAll('.ss-friend')].map((f) => {
+          const img = [...f.querySelectorAll('.ss-sprite')].find((i) => getComputedStyle(i).visibility === 'visible');
+          const pose = f.querySelector('.ss-pose');
+          return {
+            side: f.closest('.ss-side').classList.contains('left') ? 'left' : 'right',
+            rect: R(f),
+            // layout (untransformed) position on the plank: box bottom vs the plank's top surface, centre x
+            feetOnPlank: f.offsetTop + f.offsetHeight,
+            cx: f.offsetLeft + f.offsetWidth / 2 - bounce.offsetWidth / 2,
+            w: f.offsetWidth,
+            h: f.offsetHeight,
+            cssPad: img ? parseFloat(getComputedStyle(img).getPropertyValue('--feet-pad')) : null,
+            imgShift: img ? new DOMMatrixReadOnly(getComputedStyle(img).transform).m42 : null,
+            mirror: new DOMMatrixReadOnly(getComputedStyle(pose).transform).a,
+          };
+        }),
+      };
     },
     [GRASS_TOP],
   );
@@ -163,48 +187,55 @@ const halfRects = (page) =>
     return { opts: [...document.querySelectorAll('.half .opt')].map(R), prompts: [...document.querySelectorAll('.half > .prompt')].map(R) };
   });
 
-test('tug: watercolor scene, pullers on the grass, rope shifts toward the scoring team, winner cheers', async ({ page }, info) => {
+function expectSceneSane(g) {
+  const th = g.track.h;
+  // stump on the grass, plank resting on the stump's top
+  expect(Math.abs(g.stumpRoots - g.ground), 'stump roots on the grass').toBeLessThanOrEqual(th * 0.04);
+  expect(g.stumpRoots).toBeLessThan(g.track.bottom - 2); // (the image box itself has transparent rows below the roots)
+  // the plank never goes through the grass, and stays inside the scene
+  expect(g.plank.bottom).toBeLessThanOrEqual(g.ground + 2);
+  expect(g.plank.left).toBeGreaterThan(g.track.left);
+  expect(g.plank.right).toBeLessThan(g.track.right);
+  for (const f of g.friends) {
+    // feet on the board: layout box bottom = the plank's top surface (sunk 0.5cqh into the wood)
+    expect(Math.abs(f.feetOnPlank - th * 0.005), `${f.side} feet on the plank`).toBeLessThanOrEqual(1.5);
+    // on its own team's half, never over the stump, never past the plank end
+    expect(f.side === 'left' ? f.cx < -th * 0.1 : f.cx > th * 0.1).toBe(true);
+    expect(Math.abs(f.cx)).toBeLessThanOrEqual(g.plankLayout.w / 2);
+    // big enough to read from the back of the room
+    expect(f.h).toBeGreaterThanOrEqual(th * 0.25);
+    // inside the scene (rotated box)
+    expect(f.rect.top).toBeGreaterThanOrEqual(g.track.top - 1);
+    expect(f.rect.left).toBeGreaterThanOrEqual(g.track.left - 1);
+    expect(f.rect.right).toBeLessThanOrEqual(g.track.right + 1);
+    expect(f.mirror).toBe(f.side === 'right' ? -1 : 1); // both teams face the stump
+    if (f.cssPad != null) expect(f.imgShift).toBeCloseTo(f.h * f.cssPad, 0);
+  }
+}
+
+test('seesaw: scene, friends jump on per correct answer, plank tilts toward the leader, winners cheer + losers cry', async ({ page }, info) => {
   await gotoHome(page);
   await startMode(page, 'tug', { steps: 3, time: 180, teamCount: 2, grades: [3], types: ['zh-en'] });
   await expect(page.locator('.tug')).toBeVisible();
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
+  // the displayed name
+  await expect(page.locator('.gh-title')).toContainText('翹翹板');
 
   // scene pieces
   await expect(page.locator('.tug-scene .tug-layer')).toHaveCount(3);
   for (const k of ['far', 'mid', 'near']) expect(await page.locator(`.tug-${k}`).evaluate((e) => getComputedStyle(e).backgroundImage)).toContain(`art/bg/${k}.webp`);
-  await expect(page.locator('.pullers.left.is-sprite .puller')).toHaveCount(3);
-  await expect(page.locator('.pullers.right.is-sprite .puller')).toHaveCount(3);
-  for (const sel of ['.rope-track', '.rope-mover', '.rope-line', '.rope-flag img', '.center-line', '.win-line.left', '.win-line.right', '.tug-mud', '.tug-label.left', '.tug-label.right']) {
-    await expect(page.locator(sel).first(), sel).toBeVisible();
-  }
-  const rope = await page.locator('.rope-line').boundingBox();
-  const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
-  expect(rope.height).toBeGreaterThanOrEqual(0.6 * rem); // a thick rope, not a thin line
-  expect(await page.locator('.pullers.left .sprite-idle').first().getAttribute('src')).toMatch(/art\/characters\/\w+_idle\.webp$/);
-
-  // feet on the grass line, contact shadow at the feet, right team mirrored, everything inside the scene
-  const feet = await tugFeet(page);
-  expect(feet).toHaveLength(6);
-  for (const f of feet) {
-    expect(Math.abs(f.bottom - f.ground), `${f.side} feet on the ground`).toBeLessThanOrEqual(3);
-    expect(f.bottom).toBeLessThan(f.trackBottom - 4);
-    expect(f.cssPad).toBeCloseTo(FEET_PAD, 3);
-    expect(f.imgH).toBeCloseTo(f.boxH, 0);
-    expect(f.imgShift).toBeCloseTo(f.boxH * FEET_PAD, 0);
-    expect(f.shadow[0]).toBeLessThanOrEqual(f.bottom);
-    expect(f.shadow[1]).toBeGreaterThanOrEqual(f.bottom);
-    expect(f.mirror).toBe(f.side === 'right' ? -1 : 1);
-    expect(f.inside).toBe(true);
-  }
-  // rope gripped: it spans from the back puller of one team to the back puller of the other, at paw height
-  const pl = await page.locator('.pullers.left .puller.slot-2').boundingBox();
-  const pr = await page.locator('.pullers.right .puller.slot-2').boundingBox();
-  expect(rope.x).toBeGreaterThan(pl.x);
-  expect(rope.x).toBeLessThan(pl.x + pl.width);
-  expect(rope.x + rope.width).toBeGreaterThan(pr.x);
-  expect(rope.x + rope.width).toBeLessThan(pr.x + pr.width);
-  expect(rope.y).toBeGreaterThan(pl.y + pl.height * 0.4);
-  expect(rope.y + rope.height).toBeLessThan(pl.y + pl.height);
+  for (const sel of ['.ss-track', '.ss-stump', '.ss-plank-img', '.ss-stump-shadow', '.tug-label.left', '.tug-label.right']) await expect(page.locator(sel).first(), sel).toBeVisible();
+  expect(await page.locator('.ss-stump').getAttribute('src')).toBe('art/ui/seesaw_stump.webp');
+  expect(await page.locator('.ss-plank-img').getAttribute('src')).toBe('art/ui/seesaw_plank.webp');
+  await expect(page.locator('.rope-line, .rope-flag, .tug-mud, .puller')).toHaveCount(0);
+  // empty, level board at the start; nobody is sad yet
+  expect(await friendCount(page, 'left')).toBe(0);
+  expect(await friendCount(page, 'right')).toBe(0);
+  expect(Math.abs(await plankAngle(page))).toBeLessThan(0.6); // idle wobble only
+  expect(await page.locator('.ss-idle').evaluate((el) => getComputedStyle(el).animationName)).toBe('ss-idle');
+  let g = await seesaw(page);
+  expectSceneSane(g);
+  expect(Math.abs(g.plank.bottom - g.stumpTop), 'plank resting on the stump top').toBeLessThanOrEqual(g.track.h * 0.03);
   expect(await page.locator('.tug-scene').evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
   // the question area keeps its pre-WC4 size and position
@@ -221,135 +252,161 @@ test('tug: watercolor scene, pullers on the grass, rope shifts toward the scorin
     expect(p[1]).toBeCloseTo(494 / 1080, 2);
   }
 
-  // idle strain wobble while playing
-  expect(await page.locator('.pullers.left .puller-body').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('puller-strain');
-
-  // a correct answer for the left team: rope + pullers shift left, jolt + dust puffs at the left feet
-  const x0 = await moverX(page);
-  expect(Math.abs(x0)).toBeLessThan(1);
+  // left team answers: a friend jumps onto the left half (run pose in the air, jump-in arc, dust puffs on landing)
   expect(await clickCorrect(page, '.half.side-0')).toBe(true);
-  await expect(page.locator('.rope-track')).toHaveClass(/pull-left/);
-  expect(await page.locator('.pullers.left .puff').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('dust-puff');
-  expect(await page.locator('.pullers.left .sprite-run').first().evaluate((el) => getComputedStyle(el).visibility)).toBe('visible');
-  await page.waitForTimeout(450);
-  const x1 = await moverX(page);
-  expect(x1).toBeLessThan(x0 - 10);
-  // the far layer drifts the same way (parallax), less than the rope
-  const far1 = await page.locator('.tug-far').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41);
-  expect(far1).toBeLessThan(0);
-  expect(far1).toBeGreaterThan(x1);
-  // the right team answers: the rope comes back toward the right
+  await expect(page.locator('.ss-side.left .ss-friend')).toHaveCount(1);
+  await expect(page.locator('.ss-side.left .ss-friend.is-new')).toHaveCount(1);
+  expect(await page.locator('.ss-side.left .ss-jump').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('ss-jump-in');
+  expect(await page.locator('.ss-side.left .puff').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('ss-puff');
+  expect(await visibleSrcs(page, 'left')).toEqual([expect.stringMatching(/art\/characters\/\w+_run\.webp$/)]);
+  await expect(page.locator('.ss-track')).toHaveClass(/land-left/);
+  await page.waitForTimeout(1500);
+  expect(await visibleSrcs(page, 'left')).toEqual([expect.stringMatching(/_idle\.webp$/)]);
+  const a1 = await plankAngle(page);
+  expect(a1, 'left side down').toBeLessThan(-2.5);
+  // right team answers: back to level
   await expect(page.locator('.half.side-1 .opt[data-correct="1"]:not([disabled])')).toBeVisible();
   expect(await clickCorrect(page, '.half.side-1')).toBe(true);
-  await page.waitForTimeout(450);
-  expect(await moverX(page)).toBeGreaterThan(x1 + 10);
-  expectFeetStill(await tugFeet(page));
+  await page.waitForTimeout(1500);
+  expect(await friendCount(page, 'right')).toBe(1);
+  expect(Math.abs(await plankAngle(page))).toBeLessThan(0.8);
+  // left again (2 : 1) -> left down again
+  await expect(page.locator('.half.side-0 .opt[data-correct="1"]:not([disabled])')).toBeVisible();
+  expect(await clickCorrect(page, '.half.side-0')).toBe(true);
+  await page.waitForTimeout(1500);
+  expect(await friendCount(page, 'left')).toBe(2);
+  expect(await plankAngle(page)).toBeLessThan(-2.5);
+  g = await seesaw(page);
+  expectSceneSane(g);
+  // a friend per correct answer, matching the score shown in each half
+  for (const [i, side] of [[0, 'left'], [1, 'right']]) expect(String(await friendCount(page, side))).toBe(await page.locator(`.half.side-${i} .half-score`).textContent());
 
-  // left team pulls to a win
-  for (let i = 0; i < 12 && !(await page.locator('.rope-track.won-left').count()); i++) {
+  // left team presses its side down to a win
+  for (let i = 0; i < 12 && !(await page.locator('.ss-track.won-left').count()); i++) {
     await clickCorrect(page, '.half.side-0');
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(450);
   }
-  await expect(page.locator('.rope-track.won-left')).toHaveCount(1);
-  for (const img of await page.locator('.pullers.left .puller-sprite').evaluateAll((els) => els.filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => e.getAttribute('src')))) {
-    expect(img).toMatch(/_cheer\.webp$/);
-  }
-  expect(await page.locator('.pullers.left .puller-body').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('runner-cheer');
-  await expect(page.locator('.pullers.left .tug-sparkles')).toBeVisible();
-  // loser pulled over: rotated toward the centre
-  const tumble = await page.locator('.pullers.right .puller.slot-0 .puller-body').evaluate((el) => {
-    const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
-    return (Math.atan2(m.b, m.a) * 180) / Math.PI;
-  });
-  expect(tumble).toBeGreaterThan(10);
-  await page.waitForTimeout(450);
-  // flag reached the winner's line, nobody left the scene
-  const flag = await page.locator('.rope-knot').boundingBox();
-  const line = await page.locator('.win-line.left').boundingBox();
-  expect(Math.abs(flag.x + flag.width / 2 - (line.x + line.width / 2))).toBeLessThanOrEqual(6);
-  for (const f of await tugFeet(page)) expect(f.inside).toBe(true);
-  if (hd(info)) await shot(page, 'wc4_tug_win.png');
+  await expect(page.locator('.ss-track.won-left')).toHaveCount(1);
+  expect(await friendCount(page, 'left')).toBe(4);
+  expect(await friendCount(page, 'right')).toBe(1);
+  await page.waitForTimeout(1250);
+  // winners: cheer sprite, jumping; losers (raised side): crying sad sprite, dangling, tear drops
+  const win = await visibleSrcs(page, 'left');
+  expect(win).toHaveLength(4);
+  for (const src of win) expect(src).toMatch(/_cheer\.webp$/);
+  const lose = await visibleSrcs(page, 'right');
+  expect(lose).toHaveLength(1);
+  for (const src of lose) expect(src).toMatch(/_sad\.webp$/);
+  expect(await page.locator('.ss-side.left .ss-body').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('runner-cheer');
+  expect(await page.locator('.ss-side.right .ss-body').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('ss-dangle');
+  await expect(page.locator('.ss-side.right .sad-tears').first()).toBeVisible();
+  await expect(page.locator('.ss-side.left .sad-tears').first()).toBeHidden();
+  await expect(page.locator('.ss-sparkles.left')).toBeVisible();
+  await expect(page.locator('.ss-sparkles.right')).toBeHidden();
+  // fully pressed: max tilt, the pressed end just above the grass, the raised side's friends still in the scene
+  expect(await plankAngle(page)).toBeLessThan(-8.5); // max tilt 9deg
+  g = await seesaw(page);
+  expectSceneSane(g);
+  expect(g.ground - g.plank.bottom, 'pressed end close to the grass').toBeLessThan(g.track.h * 0.08);
+  if (hd(info)) await shot(page, 'wc5_seesaw_win.png');
   await expect(page.locator('.result')).toBeVisible({ timeout: 8000 });
 });
 
-function expectFeetStill(rows) {
-  for (const f of rows) expect(Math.abs(f.bottom - f.ground)).toBeLessThanOrEqual(3);
-}
-
-test('tug: mid-game screenshot (rope shifted, dust puffs)', async ({ page }, info) => {
+test('seesaw: mid-game screenshot (friends on both sides, tilted, one-line phrase options)', async ({ page }, info) => {
   await gotoHome(page);
-  await startMode(page, 'tug', { steps: 6, time: 180, teamCount: 2, grades: [3], types: ['zh-en'] });
+  // phrases + a few short words: zh-en options are English, so long phrases show up as options
+  const ids = [...PHRASES, 'apple', 'book', 'cat', 'dog'];
+  await startMode(page, 'tug', { steps: 5, time: 180, teamCount: 2, grades: [1, 2, 3, 4, 5, 6], ids, types: ['zh-en'] });
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
-  for (const side of [0, 0, 1, 0]) {
+  for (const side of [0, 1, 0, 0, 1, 0]) {
     await expect(page.locator(`.half.side-${side} .opt[data-correct="1"]:not([disabled])`)).toBeVisible();
     await clickCorrect(page, `.half.side-${side}`);
-    await page.waitForTimeout(side === 0 ? 450 : 500);
+    await page.waitForTimeout(700);
   }
-  await expect(page.locator(`.half.side-0 .opt[data-correct="1"]:not([disabled])`)).toBeVisible();
-  // Evidence shot only: the jolt lasts 0.55s, shorter than a screenshot round-trip, so keep the pull class on and
-  // freeze its animations at their peak (~0.2s) while the picture is taken.
-  await page.evaluate(() => {
-    const cl = document.querySelector('.rope-track').classList;
-    const remove = cl.remove.bind(cl);
-    cl.remove = (...c) => (c.includes('pull-left') ? undefined : remove(...c));
-    window.__unfreezeTug = () => {
-      delete cl.remove;
-      remove('pull-left');
-    };
-  });
-  await clickCorrect(page, '.half.side-0');
-  await expect(page.locator('.rope-track')).toHaveClass(/pull-left/);
-  await page.evaluate(() =>
-    document.getAnimations().forEach((a) => {
-      if (/dust-puff|rope-jolt/.test(a.animationName)) {
-        a.pause();
-        a.currentTime = 200;
-      }
-    }),
-  );
-  await page.waitForTimeout(400);
-  expect(await moverX(page)).toBeLessThan(-10);
-  if (hd(info)) await shot(page, 'wc4_tug.png');
-  await page.evaluate(() => window.__unfreezeTug());
+  await page.waitForTimeout(1300);
+  expect(await friendCount(page, 'left')).toBe(4);
+  expect(await friendCount(page, 'right')).toBe(2);
+  expect(await plankAngle(page)).toBeLessThan(-3);
+  expectSceneSane(await seesaw(page));
+  // wait for a long phrase among the options (re-roll the right half until one shows)
+  for (let i = 0; i < 8; i++) {
+    const texts = await page.locator('.half .opt-en > span').allTextContents();
+    if (texts.some((t) => t.length >= 16)) break;
+    await page.getByText('跳過').click().catch(() => {});
+    await page.waitForTimeout(500);
+  }
+  if (hd(info)) await shot(page, 'wc5_seesaw.png');
 });
 
-test('tug: draw = both teams idle upright; custom-emoji team falls back to emoji pullers', async ({ page }) => {
+test('seesaw: draw = level board, everybody idle (nobody sad); custom-emoji team falls back to emoji friends', async ({ page }) => {
   await gotoHome(page);
   await startMode(page, 'tug', { steps: 5, time: 180, teamCount: 2, teamPatch: [{ emoji: '🐯', id: 'tiger' }] });
-  await expect(page.locator('.pullers.left.is-emoji .puller .emo')).toHaveCount(3);
-  await expect(page.locator('.pullers.right.is-sprite .puller')).toHaveCount(3);
+  expect(await clickCorrect(page, '.half.side-0')).toBe(true);
+  await expect(page.locator('.half.side-1 .opt[data-correct="1"]:not([disabled])')).toBeVisible();
+  expect(await clickCorrect(page, '.half.side-1')).toBe(true);
+  await expect(page.locator('.ss-side.left.is-emoji .ss-friend .emo')).toHaveCount(1);
+  await expect(page.locator('.ss-side.right.is-sprite .ss-friend')).toHaveCount(1);
+  await page.waitForTimeout(1500);
   await page.getByText('提早結束').click();
-  await expect(page.locator('.rope-track.is-draw')).toHaveCount(1);
-  await page.waitForTimeout(400);
-  const rot = await page.locator('.puller-body').evaluateAll((els) =>
-    els.map((el) => {
-      const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
-      return Math.abs((Math.atan2(m.b, m.a) * 180) / Math.PI);
-    }),
-  );
-  for (const r of rot) expect(r).toBeLessThan(1.5);
+  await expect(page.locator('.ss-track.is-draw')).toHaveCount(1);
+  await page.waitForTimeout(1300);
+  expect(Math.abs(await plankAngle(page))).toBeLessThan(0.3);
+  expect(await visibleSrcs(page, 'right')).toEqual([expect.stringMatching(/_idle\.webp$/)]);
+  await expect(page.locator('.sad-tears:visible')).toHaveCount(0);
+  expectSceneSane(await seesaw(page));
 });
 
-test('tug: reduced motion = static poses, no wobble, no puffs', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('seesaw: more correct answers than slots -> figures stay on the plank, "+N" shows the rest', async ({ page }) => {
   await gotoHome(page);
   await startMode(page, 'tug', { steps: 5, time: 180, teamCount: 2, grades: [3], types: ['zh-en'] });
-  const anims = () =>
-    page.evaluate(() => [...document.querySelectorAll('.puller-body, .rope-line, .rope-flag')].map((el) => getComputedStyle(el).animationName));
+  // 8 each: 7 slots (steps + 2) per side + "+1"
+  for (let n = 0; n < 8; n++) {
+    for (const side of [0, 1]) {
+      await expect(page.locator(`.half.side-${side} .opt[data-correct="1"]:not([disabled])`)).toBeVisible();
+      await clickCorrect(page, `.half.side-${side}`);
+    }
+    await page.waitForTimeout(450);
+  }
+  await page.waitForTimeout(1300);
+  expect(await friendCount(page, 'left')).toBe(7);
+  expect(await friendCount(page, 'right')).toBe(7);
+  await expect(page.locator('.ss-more.left')).toHaveText('+1');
+  await expect(page.locator('.ss-more.right')).toHaveText('+1');
+  const g = await seesaw(page);
+  expectSceneSane(g);
+  // slots: evenly spaced, no two friends on the same spot
+  for (const side of ['left', 'right']) {
+    const xs = g.friends.filter((f) => f.side === side).map((f) => f.cx).sort((a, b) => a - b);
+    for (let k = 1; k < xs.length; k++) expect(xs[k] - xs[k - 1]).toBeGreaterThan(g.friends[0].w * 0.3);
+  }
+});
+
+test('seesaw: reduced motion = static tilt and poses, no wobble, no puffs', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoHome(page);
+  await startMode(page, 'tug', { steps: 3, time: 180, teamCount: 2, grades: [3], types: ['zh-en'] });
+  const anims = () => page.evaluate(() => [...document.querySelectorAll('.ss-idle, .ss-bounce, .ss-body, .ss-jump')].map((el) => getComputedStyle(el).animationName));
   for (const a of await anims()) expect(a).toBe('none');
   expect(await clickCorrect(page, '.half.side-0')).toBe(true);
-  await expect(page.locator('.rope-track')).toHaveClass(/pull-left/);
-  expect(await page.locator('.pullers.left .puff').first().evaluate((el) => getComputedStyle(el).display)).toBe('none');
+  await expect(page.locator('.ss-side.left .ss-friend')).toHaveCount(1);
+  expect(await page.locator('.ss-side.left .puff').first().evaluate((el) => getComputedStyle(el).display)).toBe('none');
   for (const a of await anims()) expect(a).toBe('none');
-  await page.waitForTimeout(200);
-  expect(await moverX(page)).toBeLessThan(-10); // still shows who is ahead
+  await page.waitForTimeout(100);
+  expect(await plankAngle(page)).toBeLessThan(-2.5); // still shows who is ahead, without a transition
+  // win: static cheer / sad poses, no tear particles
+  for (let i = 0; i < 8 && !(await page.locator('.ss-track.won-left').count()); i++) {
+    await clickCorrect(page, '.half.side-0');
+    await page.waitForTimeout(400);
+  }
+  await expect(page.locator('.ss-track.won-left')).toHaveCount(1);
+  for (const a of await anims()) expect(a).toBe('none');
+  await expect(page.locator('.sad-tears:visible')).toHaveCount(0);
 });
 
 // ---------------------------------------------------------------- one-line option labels (WC-005)
 
 // Only multi-word phrases in the pool, so every option is one: the longest ones ('junior high school',
 // 'elementary school', 'department store') must stay on a single line, shrunk only as much as needed.
-const PHRASES = ['junior_high_school', 'senior_high_school', 'elementary_school', 'department_store', 'dining_room', 'living_room', 'post_office', 'ice_cream'];
 const optionLines = (page) =>
   page.locator('.opt.opt-en').evaluateAll((els) =>
     els.map((b) => {

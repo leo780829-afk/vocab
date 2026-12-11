@@ -24,15 +24,20 @@ export function startTug(ctx) {
   // that tilts with the lead (pos / steps): the team that is ahead presses its side down. Every correct answer
   // makes one forest friend of that team jump onto its half of the plank, so each side shows that team's real
   // number of correct answers (capped at `steps` figures + a "+N" pill). Presentation only: classes / CSS vars.
-  const cap = steps;
-  const S = cap <= 5 ? 33 : cap <= 7 ? 31 : 27; // sprite box, cqh of the scene
-  const R = 140; // half plank length, cqh
-  const MAX_TILT = 10; // deg at a full lead (= the win)
-  // slot k: k = 0 at the outer end of the plank, the next ones further in, never on the stump
+  // figures per side: the winner always has >= steps correct answers, so room for steps + 2 (more -> "+N")
+  const cap = steps + 2;
+  const S = cap <= 7 ? 40 : cap <= 9 ? 36 : 31; // sprite box, cqh of the scene (the sprites fill ~97% of it)
+  const R = 135; // half plank length, cqh
+  const MAX_TILT = 9; // deg at a full lead (= the win); more would lift the raised side's friends out of the scene
+  // slot k of n: k = 0 at the outer end of the plank, the next ones further in, evenly spread over the half
+  // (at most 0.75 sprite apart, so a few friends stand side by side; many overlap evenly), never on the stump
   const outer = R - 0.4 * S;
   const inner = 13 + 0.3 * S;
-  const gap = cap > 1 ? Math.min(0.62 * S, (outer - inner) / (cap - 1)) : 0;
-  const slotX = (k) => outer - k * gap;
+  const slotX = (k, n) => outer - k * (n > 1 ? Math.min(0.75 * S, (outer - inner) / (n - 1)) : 0);
+  const placeFriends = (i) => {
+    const fs = sides[i].friends;
+    fs.forEach((f, k) => f.style.setProperty('--x', `${((i ? 1 : -1) * slotX(k, fs.length)).toFixed(2)}cqh`));
+  };
   const sides = teams.map((t, i) => {
     const poses = ['idle', 'run', 'cheer', 'sad'].map((pose) => [pose, spriteFor(t, pose)]);
     const art = poses.every(([, src]) => src);
@@ -50,7 +55,7 @@ export function startTug(ctx) {
       : h('div.ss-pose', emo(side.team.emoji, 'ss-emo'));
     const f = h(
       `div.ss-friend.slot-${k}.is-new`,
-      { style: { '--k': k, '--x': `${(i ? 1 : -1) * slotX(k)}cqh` } },
+      { style: { '--k': k } },
       h('div.ss-shadow'),
       h('div.ss-jump', h('div.ss-body', body)),
       h('span.puff.p0'),
@@ -58,6 +63,7 @@ export function startTug(ctx) {
     );
     side.el.append(f);
     side.friends.push(f);
+    placeFriends(i);
     setTimeout(() => f.classList.remove('is-new'), 700);
   }
   const plank = h(
@@ -179,7 +185,7 @@ export function startTug(ctx) {
       missed: track.missed,
       stats: track.stats,
       note: winner >= 0 ? `${teams[winner].name} 把翹翹板壓到底了！（獲勝隊伍額外 +3 分）` : '平手！翹翹板平平的，兩隊一樣強！',
-      delay: 1600,
+      delay: 2600, // long enough to see the seesaw's end pose (winners cheering, losers crying)
     });
   }
 
