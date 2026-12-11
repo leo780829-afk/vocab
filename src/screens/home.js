@@ -42,7 +42,7 @@ export function renderHome() {
   const gameModes = MODES.filter((m) => !['flashcards', 'quiz'].includes(m.id));
   const tiles = [
     ...gameModes.map(tile),
-    extraTile('map', '🗺️', '闖關地圖', `全班累積 ${classTotal(cls)} 分，一起往寶藏前進！`, '#2A9D8F', () => go('map')),
+    extraTile('wheel', '🎡', '幸運大轉盤', '獎勵加分、趣味挑戰，上台轉一轉！', '#F59E0B', () => go('wheel')),
     tile(MODES.find((m) => m.id === 'quiz')),
     tile(MODES.find((m) => m.id === 'flashcards')),
     extraTile('picker', '🎯', '隨機抽籤', '抽學生、抽隊伍、隨機分組', '#EC4899', () => go('picker')),

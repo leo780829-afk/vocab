@@ -1,5 +1,9 @@
 // UI art keys map to optional PNGs; absent files fall back to bundled emoji.
 export const UI_ART = {
+  "icon_1f3a1": {
+    "path": "art/ui/icon_1f3a1.png",
+    "emoji": "🎡"
+  },
   "icon_26a1": {
     "path": "art/ui/icon_26a1.png",
     "emoji": "⚡"

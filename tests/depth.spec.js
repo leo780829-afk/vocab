@@ -186,7 +186,8 @@ test('race scene respects prefers-reduced-motion', async ({ page }) => {
 
 test('map: watercolor backdrop layers, sprite avatars, scroll parallax', async ({ page }, info) => {
   await gotoHome(page);
-  await page.locator('.mode-tile[data-mode="map"]').click();
+  // 闖關地圖 was removed from the home grid (Leo 12/12); the screen itself is still reachable by route
+  await page.evaluate(() => window.__test.go('map'));
   await expect(page.locator('.map-screen')).toBeVisible();
   await expect(page.locator('.map-backdrop .map-layer')).toHaveCount(3);
   for (const k of ['far', 'mid', 'near']) {
@@ -296,7 +297,8 @@ for (const n of [2, 3, 4]) {
 
 test('map: class avatars stand on their ground patch with contact shadows', async ({ page }, info) => {
   await gotoHome(page);
-  await page.locator('.mode-tile[data-mode="map"]').click();
+  // 闖關地圖 was removed from the home grid (Leo 12/12); the screen itself is still reachable by route
+  await page.evaluate(() => window.__test.go('map'));
   await expect(page.locator('.map-screen')).toBeVisible();
   await expect.poll(() => page.locator('.map-sprite').first().evaluate((i) => i.complete && i.naturalWidth)).toBe(512);
   for (let k = 0; k < 3; k++) {

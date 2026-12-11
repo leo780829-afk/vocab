@@ -10,6 +10,7 @@ import { renderClasses } from './screens/classes.js';
 import { renderPicker } from './screens/picker.js';
 import { renderSettings } from './screens/settings.js';
 import { renderMap } from './screens/map.js';
+import { renderWheel } from './screens/wheel.js';
 
 const SCREENS = {
   home: renderHome,
@@ -22,6 +23,7 @@ const SCREENS = {
   picker: renderPicker,
   settings: renderSettings,
   map: renderMap,
+  wheel: renderWheel,
 };
 
 let root = null;

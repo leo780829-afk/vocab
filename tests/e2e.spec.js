@@ -51,7 +51,7 @@ test('home + teacher tools render', async ({ page }, info) => {
   await page.locator('.btn.back').click();
 
   // map + picker from tiles
-  await page.locator('.mode-tile[data-mode="map"]').click();
+  await page.evaluate(() => window.__test.go('map'));
   await expect(page.locator('.map-screen')).toBeVisible();
   if (hd(info)) await shot(page, '06_map.png');
   await page.locator('.btn.back').click();
