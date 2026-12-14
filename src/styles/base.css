@@ -5,6 +5,11 @@
    ============================================================ */
 :root {
   --ui-scale: 1;
+  /* notch / dynamic island / home-indicator insets (iPhone landscape): the app lives inside the safe area */
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
   --navy: #0d2543;
   --navy-2: #163a5f;
   --paper: #f4f7fb;
@@ -34,6 +39,10 @@
 html {
   /* The single source of visual scale. */
   font-size: calc(min(1.05vw, 1.87vh) * var(--ui-scale));
+  /* Size from the SAFE, STABLE area: the small viewport (svh = Safari with its toolbars shown, never changes when they
+     slide in/out) minus the notch insets, so the layout is identical with or without Safari toolbars. */
+  font-size: calc(min((100vw - var(--sal) - var(--sar)) * 0.0105, (100vh - var(--sat) - var(--sab)) * 0.0187) * var(--ui-scale));
+  font-size: calc(min((100vw - var(--sal) - var(--sar)) * 0.0105, (100svh - var(--sat) - var(--sab)) * 0.0187) * var(--ui-scale));
   -webkit-text-size-adjust: 100%;
 }
 
@@ -52,10 +61,13 @@ body {
 #app,
 .screen {
   position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  top: var(--sat);
+  left: var(--sal);
+  right: var(--sar);
+  bottom: auto;
+  /* svh = the stable small viewport: the screen never resizes when Safari's toolbars slide in or out */
+  height: calc(100vh - var(--sat) - var(--sab));
+  height: calc(100svh - var(--sat) - var(--sab));
 }
 
 img {
@@ -289,7 +301,12 @@ noscript {
 }
 .game-wrap {
   position: fixed;
-  inset: 0;
+  top: var(--sat);
+  left: var(--sal);
+  right: var(--sar);
+  bottom: auto;
+  height: calc(100vh - var(--sat) - var(--sab));
+  height: calc(100svh - var(--sat) - var(--sab));
 }
 .game-header {
   flex: none;
@@ -753,4 +770,43 @@ canvas {
 .medal.m4 {
   color: #5b5346;
   background: radial-gradient(circle at 35% 30%, #fffdf6, #e8e0cf 60%, #c9bfa8);
+}
+
+/* ---------------- the big sound switch (🔊 聲音開 / 🔇 已靜音) ----------------
+   One control for ALL sound (effects + word pronunciation). Watercolor paper chip with a painted edge;
+   sizes use max(rem, px) so it stays a comfortable touch target on a phone and scales up on the ViewBoard. */
+.mute-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: max(0.35rem, 4px);
+  flex: none;
+  min-height: max(3.2rem, 38px);
+  min-width: max(7.6rem, 78px);
+  padding: 0 max(0.9rem, 11px);
+  border: max(0.16rem, 2px) solid #b98a52;
+  border-radius: max(1.5rem, 20px) max(1.3rem, 18px) max(1.5rem, 20px) max(1.25rem, 17px) / max(1.3rem, 18px) max(1.5rem, 20px) max(1.25rem, 17px) max(1.5rem, 20px);
+  background: linear-gradient(180deg, #fffaf0, #f3e4c4);
+  color: #4a3320;
+  font-family: var(--fredoka);
+  font-weight: 700;
+  font-size: max(1.4rem, 13px);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: inset 0 -0.18rem 0 rgba(150, 100, 45, 0.2), 0 0.15rem 0.35rem rgba(60, 40, 15, 0.3);
+  transition: transform 0.08s;
+}
+.mute-pill .emo {
+  width: max(2.1rem, 22px);
+  height: max(2.1rem, 22px);
+}
+.mute-pill:active {
+  transform: translateY(0.1rem) scale(0.96);
+}
+.mute-pill.off {
+  background: linear-gradient(180deg, #ffe9e3, #f4b7aa);
+  border-color: #c4584a;
+  color: #7a1f14;
 }

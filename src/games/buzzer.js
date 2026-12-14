@@ -154,6 +154,7 @@ export function startBuzzer(ctx) {
       flash(pads[i].score, 'bump');
       track.right(q.word);
       sfx('correct');
+      setTimeout(() => sfx('point'), 260);
       burstAt(pads[i].pad, teams[i].color);
       revealOptions(optButtons, q, idx);
       msg.textContent = `${teams[i].name} 答對了！+1`;

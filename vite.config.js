@@ -51,7 +51,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,webp,svg,woff2,json,webmanifest}'],
+        cacheId: 'vocab-sfx-20261215', // new cache names -> every client re-downloads the shell (incl. the new sfx/*.mp3) on its next visit
+        globPatterns: ['**/*.{js,css,html,png,webp,svg,woff2,json,webmanifest}', 'sfx/*.mp3'],
         globIgnores: ['audio/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: 'index.html',

@@ -1,6 +1,6 @@
 {
   "name": "tianrui-vocab-adventure",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "天睿學習秘境 英語單字大冒險：給國小 1–6 年級的電子白板英語單字遊戲（純靜態 PWA，可離線使用）",
   "type": "module",

@@ -201,6 +201,7 @@ export function startSpelling(ctx) {
     rightN[turn]++;
     track.right(word);
     sfx('correct');
+    setTimeout(() => sfx('point'), 260);
     burstAt(slots, teams[turn].color);
     renderHead();
     T.after(1200, nextTurn);

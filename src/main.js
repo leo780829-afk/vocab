@@ -9,7 +9,7 @@ import './styles/screens.css';
 import './styles/games.css';
 
 import { installGlobalTouchGuards } from './core/touch.js';
-import { unlockAudio } from './core/sfx.js';
+import { unlockAudio, sfx } from './core/sfx.js';
 import { settings } from './core/store.js';
 import { toast } from './core/ui.js';
 import { BANK } from './core/words.js';
@@ -26,11 +26,28 @@ function applyUiSettings() {
 applyUiSettings();
 document.addEventListener('settings-changed', applyUiSettings);
 
-const unlockOnce = () => {
-  unlockAudio();
-  window.removeEventListener('pointerdown', unlockOnce, true);
-};
-window.addEventListener('pointerdown', unlockOnce, true);
+// Audio must be unlocked by a real user activation. On iOS Safari that is touchend / click / keydown - NOT pointerdown
+// (which is what the game buttons use). The listeners stay installed: iOS can suspend/interrupt the audio context again.
+['touchend', 'pointerup', 'mouseup', 'click', 'keydown', 'pointerdown'].forEach((t) =>
+  window.addEventListener(t, unlockAudio, { capture: true, passive: true }),
+);
+
+// every button gives a soft tap (answer options and judge/buzz pads make their own right/wrong/buzz sound)
+document.addEventListener(
+  'pointerdown',
+  (e) => {
+    const b = e.target.closest && e.target.closest('button.btn, button.icon-btn, .mode-tile, .tile');
+    if (b && !b.disabled && !b.closest('.opt, .judge-btn, .pad, .bc-cell')) sfx('tap');
+  },
+  true,
+);
+
+let mutedToastAt = 0;
+document.addEventListener('speech-muted', () => {
+  if (Date.now() - mutedToastAt < 20000) return;
+  mutedToastAt = Date.now();
+  toast('🔇 目前是靜音，按畫面上的「已靜音」按鈕就能開聲音', 2600);
+});
 
 document.addEventListener('speech-unavailable', () => {
   toast('這台裝置目前無法播放英文發音，請看螢幕上的單字或到「設定」檢查語音。', 4000);

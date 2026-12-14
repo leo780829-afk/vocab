@@ -47,6 +47,7 @@ export function stopSpeech() {
     currentAudio.pause();
     currentAudio = null;
   }
+  if (finishCurrent) finishCurrent(false); // cut off: resolves the pending reading as 'not played' (never blacklists the file)
   if (hasSpeechSynthesis()) window.speechSynthesis.cancel();
 }
 
@@ -64,27 +65,90 @@ const allAudioUrls = (word) => [
   word.as && `audio/s/${word.id}.mp3`, word.as && `audio/ss/${word.id}.mp3`,
 ].filter(Boolean);
 
+/* One persistent <audio> element for all recorded speech. iOS Safari only lets an element play() outside a tap if
+ * that very element was started by a real user activation earlier; a fresh new Audio() per word (the old code)
+ * can be refused (NotAllowedError) when the play comes from a timer ~250 ms after the tap, and the question
+ * then stays silent. So we unlock this one element on the first touchend/click (unlockSpeechAudio, called from
+ * sfx.unlockAudio) and just swap its src afterwards. */
+const SILENT = (() => {
+  const n = 800;
+  const b = new Uint8Array(44 + n);
+  const dv = new DataView(b.buffer);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true);
+  dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true);
+  dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); w(36, 'data'); dv.setUint32(40, n, true);
+  b.fill(128, 44);
+  let s = '';
+  b.forEach((v) => (s += String.fromCharCode(v)));
+  return 'data:audio/wav;base64,' + btoa(s);
+})();
+let speechEl = null;
+let speechUnlocked = false;
+let speechBusy = false;
+let finishCurrent = null;
+function getSpeechEl() {
+  if (!speechEl) {
+    speechEl = new Audio();
+    speechEl.preload = 'auto';
+    speechEl.setAttribute('playsinline', '');
+  }
+  return speechEl;
+}
+export function unlockSpeechAudio() {
+  if (speechUnlocked || speechBusy) return;
+  const a = getSpeechEl();
+  try {
+    a.src = SILENT;
+    const p = a.play();
+    if (p && p.then) p.then(() => { speechUnlocked = true; if (!speechBusy) a.pause(); }).catch(() => {});
+    else speechUnlocked = true;
+  } catch (e) {
+    /* ignore */
+  }
+}
+
 function playRecorded(url, speed) {
   return new Promise((resolve) => {
     if (!url || failedUrls.has(url)) return resolve(false);
-    const a = new Audio(url);
+    const a = getSpeechEl();
+    speechBusy = true;
+    let settled = false;
+    let timer = 0;
+    const done = (ok, hard = false) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      a.onended = a.onerror = null;
+      if (finishCurrent === done) finishCurrent = null;
+      speechBusy = false;
+      if (!ok && hard) failedUrls.add(url); // only a real media error blacklists a file; a refused play() is retried next time
+      resolve(ok);
+    };
+    finishCurrent?.(false); // a previous reading that was cut off is over
+    finishCurrent = done;
+    a.onended = () => done(true);
+    a.onerror = () => done(false, true);
+    currentAudio = a;
     a.preservesPitch = true;
     a.mozPreservesPitch = true;
     a.webkitPreservesPitch = true;
-    a.playbackRate = 1; // slow versions are genuinely slow readings, not sped-down audio
+    a.src = url; // slow versions are genuinely slow readings, not sped-down audio
+    a.playbackRate = 1;
     a.volume = settings().speechVolume;
-    currentAudio = a;
-    let settled = false;
-    const done = (ok) => {
-      if (settled) return;
-      settled = true;
-      if (!ok) failedUrls.add(url);
-      resolve(ok);
+    let tries = 0;
+    const start = () => {
+      const p = a.play();
+      if (p && p.catch) {
+        p.catch((e) => {
+          if (settled) return;
+          if (tries++ < 2 && e && e.name !== 'AbortError') setTimeout(start, 250);
+          else done(false);
+        });
+      }
     };
-    a.addEventListener('ended', () => done(true));
-    a.addEventListener('error', () => done(false));
-    a.play().catch(() => done(false));
-    setTimeout(() => done(true), 8000);
+    start();
+    timer = setTimeout(() => done(true), 12000);
   });
 }
 
@@ -186,6 +250,10 @@ async function playOne(word, text, kind, speed, my) {
  */
 export async function speak(word, { kind = 'word', speed, double = true } = {}) {
   stopSpeech();
+  if (settings().muted) {
+    document.dispatchEvent(new CustomEvent('speech-muted'));
+    return false;
+  }
   const my = token;
   const text = typeof word === 'string' ? word : kind === 'sentence' ? word.s : word.en;
   if (!text) return false;

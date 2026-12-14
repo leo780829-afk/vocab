@@ -116,20 +116,32 @@ export function iconBtn(icon, label, fn, cls = '') {
   return b;
 }
 
+/** The one big sound switch (🔊 / 🔇 + text). Mutes ALL audio: effects and word pronunciation; persisted in localStorage. */
+export function setMuted(m) {
+  setSetting('muted', !!m);
+  if (m) stopSpeech();
+}
 export function muteButton() {
-  const b = h('button.icon-btn', { 'aria-label': '音效開關' });
+  const b = h('button.mute-pill', { type: 'button' });
   const render = () => {
+    const m = !!settings().muted;
     clear(b);
-    const m = settings().muted;
     b.appendChild(emo(m ? '🔇' : '🔊'));
-    b.appendChild(h('span.icon-btn-label', m ? '音效關' : '音效開'));
+    b.appendChild(h('span.mute-label', m ? '已靜音' : '聲音開'));
     b.classList.toggle('off', m);
+    b.setAttribute('aria-label', m ? '目前靜音，點一下開啟聲音' : '聲音開啟中，點一下靜音');
+    b.setAttribute('aria-pressed', m ? 'true' : 'false');
   };
   b.addEventListener('click', () => {
-    setSetting('muted', !settings().muted);
-    render();
-    sfx('tap');
+    setMuted(!settings().muted);
+    if (!settings().muted) sfx('tap');
   });
+  const sync = () => {
+    if (!b.isConnected && b.__seen) return document.removeEventListener('settings-changed', sync);
+    b.__seen = b.isConnected || b.__seen;
+    render();
+  };
+  document.addEventListener('settings-changed', sync);
   render();
   return b;
 }
@@ -221,10 +233,14 @@ export function timerBar() {
   let total = 0;
   let onEnd = null;
   let pausedLeft = null;
+  let lastTickSec = 0;
   const tick = () => {
     const left = Math.max(0, endAt - performance.now());
     fill.style.transform = `scaleX(${left / total})`;
     el.classList.toggle('low', left < total * 0.25);
+    // last 3 seconds: one soft tick per second
+    const sec = Math.ceil(left / 1000);
+    if (left > 0 && sec <= 3 && sec !== lastTickSec && total > 5000) { lastTickSec = sec; sfx('tick'); }
     if (left <= 0) {
       raf = 0;
       const f = onEnd;
@@ -247,6 +263,7 @@ export function timerBar() {
       endAt = performance.now() + total;
       onEnd = cb;
       pausedLeft = null;
+      lastTickSec = 0;
       raf = requestAnimationFrame(tick);
     },
     stop() {

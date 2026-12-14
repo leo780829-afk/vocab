@@ -66,8 +66,18 @@ export function startBomb(ctx) {
     // the bomb swells as the fuse burns: --bp goes 0 -> 1 (ticks count only while the game is running, so Pause freezes it)
     T.cancel(swellId);
     let burned = 0;
+    let nextTick = 0;
     setSwell(0);
-    swellId = T.every(SWELL_MS, () => { burned += SWELL_MS; setSwell(Math.min(1, burned / fuse)); });
+    swellId = T.every(SWELL_MS, () => {
+      burned += SWELL_MS;
+      const p = Math.min(1, burned / fuse);
+      setSwell(p);
+      // fuse ticking that speeds up (and rises in pitch) as the bomb is about to blow
+      if (burned >= nextTick) {
+        sfx('fuse', { rate: 0.85 + 0.55 * p, gain: 0.55 + 0.45 * p });
+        nextTick = burned + 700 - 590 * (0.25 * p + 0.75 * p * p);
+      }
+    });
     renderRing();
     nextQuestion();
   }

@@ -104,6 +104,7 @@ export function startMole(ctx) {
       track.right(target);
       sfx('whack');
       sfx('correct');
+      setTimeout(() => sfx('point'), 260);
       const splat = h('div.mole-splat', '💥');
       hp.hole.appendChild(splat);
       burstAt(hp.hole, teams[turn].color);

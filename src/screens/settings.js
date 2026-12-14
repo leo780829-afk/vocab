@@ -35,7 +35,7 @@ export function renderSettings() {
   // sound
   body.append(
     h('h3', { style: { fontFamily: 'var(--fredoka)', color: 'var(--navy)' } }, emo('🔊'), ' 聲音'),
-    row('音效', '遊戲中的提示音與答對答錯音效', muteButton()),
+    row('全部聲音', '音效與單字發音一起開關（畫面上的大按鈕同一個開關）', muteButton()),
     row('音效音量', null, slider('sfxVolume', 0, 1, 0.1, (v) => `${Math.round(v * 100)}%`)),
     row('發音音量', '英文單字發音的音量', slider('speechVolume', 0, 1, 0.1, (v) => `${Math.round(v * 100)}%`)),
   );

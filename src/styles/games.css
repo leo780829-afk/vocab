@@ -2281,9 +2281,15 @@ img.flash-pic { width: clamp(180px, 34vh, 760px); height: clamp(180px, 34vh, 760
 /* whole-class quiz: fixed prompt + 2 fixed option rows, stacked from the top so the answer caption
    that appears below after answering never moves the question */
 .game-wrap[data-mode="quiz"] .bz-stage {
-  --prompt-h: 21rem;
+  --prompt-h: 19rem;
   justify-content: flex-start;
-  padding-top: 1.4rem;
+  padding-top: 1rem;
+  gap: 0.7rem;
+}
+/* nothing in the stage may be squeezed when the answer caption appears below (it used to collapse the timer bar and
+   push the whole question up ~14px at 1080p) */
+.game-wrap[data-mode="quiz"] .bz-stage > * {
+  flex-shrink: 0;
 }
 .game-wrap[data-mode="quiz"] .bz-stage .options.options.options {
   flex: none;
@@ -2337,4 +2343,19 @@ img.flash-pic { width: clamp(180px, 34vh, 760px); height: clamp(180px, 34vh, 760
 
 :is(.half, .bomb-q) > .prompt.compact:is([data-type="scene-cloze"], [data-type="spell-choice"], [data-type="en-zh"]) > .prompt-main:has(> .prompt-pic) > .prompt-pic {
   max-height: calc(var(--prompt-h) - 1.9rem);
+}
+
+/* ---------------- short, wide screens (phone in landscape: 932x430, 844x390) ----------------
+   The question screens were designed in rem (1rem = 1/53.5 of the height) but a few sizes had pixel minimums
+   (130px bomb slot, 30px option text, ...) that are fine on a 1080p board and way too big on a 390px-high phone: the
+   bomb squeezed its four answer buttons to ~20px and the text spilled out. Below 520px of height those sizes
+   fall back to their exact 1080p rem equivalents, so the option grid keeps the same proportions as on the ViewBoard. */
+@media (max-height: 520px) {
+  .bomb-slot { height: 11.3rem; }
+  .bomb-q .prompt-pic { width: 13.9rem; height: 13.9rem; }
+  .half .opt, .bomb-q .opt { font-size: min(3vw, 2.86rem); }
+  .lane-body .opt { font-size: min(2.1vw, 2rem); }
+  .race-grid.n4 .lane-body .opt { font-size: min(1.6vw, 1.52rem); }
+  .bomb-q .pics .opt .emo, .bomb-q .pics .opt img { width: auto; height: 100%; max-height: 100%; aspect-ratio: 1 / 1; }
+  .mute-pill { min-height: 2.5rem; font-size: 1.15rem; }
 }
