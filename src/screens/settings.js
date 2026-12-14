@@ -2,7 +2,7 @@ import { h, clear } from '../core/dom.js';
 import { emo } from '../core/emoji.js';
 import { go } from '../router.js';
 import { settings, setSetting, exportData, importData, resetAll } from '../core/store.js';
-import { englishVoices, hasSpeechSynthesis, speak, canCacheAudio, cachedAudioCount, prefetchAudio } from '../core/speech.js';
+import { englishVoices, hasSpeechSynthesis, speak, canCacheAudio, cachedAudioCount, prefetchAudio, isPrefetching, audioUrlsFor } from '../core/speech.js';
 import { BANK } from '../core/words.js';
 import { toast, confirmDialog, muteButton } from '../core/ui.js';
 
@@ -64,22 +64,63 @@ export function renderSettings() {
 
   // offline audio
   if (canCacheAudio()) {
+    const totalFiles = audioUrlsFor(BANK).length;
     const status = h('b', '…');
-    cachedAudioCount().then((n) => (status.textContent = `${n} 個`));
-    const prog = h('span', '');
+    const msg = h('span.audio-pack-msg');
+    const dl = h('button.btn.small', '下載');
+    const pack = h('div.audio-pack', { dataset: { state: 'idle' } }, dl, msg);
+    const setPack = (state, text, label) => {
+      pack.dataset.state = state;
+      msg.textContent = text;
+      if (label) dl.textContent = label;
+      dl.disabled = state === 'downloading';
+    };
+    const refreshCount = () =>
+      cachedAudioCount().then((n) => {
+        status.textContent = `${n} / ${totalFiles} 個`;
+        return n;
+      });
+    // Honest end state: only files that were read back from the cache count. complete / partial (retry the rest) / failed.
+    const report = (res) => {
+      if (!res) {
+        setPack('failed', '下載失敗：發生錯誤，沒有檔案存進裝置。請稍後按「重試」。', '重試');
+        toast('發音下載失敗，請重試');
+      } else if (res.complete) {
+        setPack('complete', `已下載並確認 ${res.ok} / ${res.total} 個發音檔，可離線使用`, '重新檢查');
+        toast('發音下載完成，可離線使用');
+      } else if (res.ok === 0) {
+        setPack('failed', `下載失敗：0 / ${res.total} 個檔案存進裝置（網路不通或伺服器沒有回應）。請確認網路後按「重試」。`, '重試');
+        toast('發音下載失敗，請確認網路後重試');
+      } else {
+        setPack('partial', `只完成 ${res.ok} / ${res.total} 個，還有 ${res.failed.length} 個沒下載成功。請按「重試」補下載。`, '重試');
+        toast(`發音只下載了一部分（${res.ok} / ${res.total}），請重試`);
+      }
+    };
+    const progress = (p) => setPack('downloading', `下載中 ${p.processed} / ${p.total}（成功 ${p.ok}，失敗 ${p.failed}）`);
+    const run = async () => {
+      if (navigator.onLine === false) {
+        setPack('offline', '目前沒有網路連線，連上網路後再按「重試」。', '重試');
+        return;
+      }
+      setPack('downloading', `下載中 0 / ${totalFiles}`);
+      let res = null;
+      try {
+        res = await prefetchAudio(BANK, progress);
+      } catch (e) {
+        console.warn('離線發音下載失敗', e);
+      }
+      await refreshCount();
+      report(res);
+    };
+    dl.addEventListener('click', run);
+    refreshCount().then((n) => {
+      if (isPrefetching()) { setPack('downloading', '背景下載中…'); prefetchAudio(BANK, progress).then(async (res) => { await refreshCount(); report(res); }); }
+      else if (n >= totalFiles) setPack('complete', `已有 ${n} / ${totalFiles} 個發音檔，可離線使用`, '重新檢查');
+    });
     body.append(
       h('h3', { style: { fontFamily: 'var(--fredoka)', color: 'var(--navy)', marginTop: '0.8rem' } }, emo('📥'), ' 離線發音'),
       row('已快取發音', '安裝成 App 後可完全離線使用', status),
-      row(
-        '立即下載全部發音',
-        '約 14 MB，建議在有網路時先下載',
-        h('button.btn.small', { onclick: async () => {
-          toast('開始下載發音…');
-          await prefetchAudio(BANK, (d, t) => (prog.textContent = ` ${d}/${t}`));
-          cachedAudioCount().then((n) => (status.textContent = `${n} 個`));
-          toast('發音下載完成，可離線使用');
-        } }, '下載', prog),
-      ),
+      row('立即下載全部發音', '約 14 MB，建議在有網路時先下載。完成後會顯示實際存進裝置的檔案數', pack),
     );
   }
 

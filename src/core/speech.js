@@ -33,7 +33,24 @@ function bestVoice() {
   return us.find((v) => v.localService) || us[0] || list[0] || null;
 }
 
-export const hasSpeechSynthesis = () => 'speechSynthesis' in window;
+export const hasSpeechSynthesis = () => typeof window !== 'undefined' && !!window.speechSynthesis;
+
+/* ---------- is listening usable right now? ----------
+ * Listening questions (a play button and nothing else) only make sense while sound is on AND the device can really
+ * play a pronunciation. Games ask audioUsable() before every question; an open listening question is converted in
+ * place (see renderPrompt) when this turns false - the teacher mutes, or playback is found to be broken. */
+let audioFailedAt = 0;
+let refusedPlay = false; // the last play() was refused for lack of a user gesture (iOS): the device is fine, do not call it broken
+const AUDIO_RETRY_MS = 60000;
+export function audioUsable() {
+  if (settings().muted) return false;
+  return !(audioFailedAt && Date.now() - audioFailedAt < AUDIO_RETRY_MS);
+}
+function setAudioFailed(failed) {
+  const was = audioFailedAt > 0;
+  audioFailedAt = failed ? Date.now() : 0;
+  if (was !== failed && typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('audio-availability-changed'));
+}
 
 function rate(speed) {
   const s = settings();
@@ -141,6 +158,7 @@ function playRecorded(url, speed) {
       const p = a.play();
       if (p && p.catch) {
         p.catch((e) => {
+          if (e && e.name === 'NotAllowedError') refusedPlay = true;
           if (settled) return;
           if (tries++ < 2 && e && e.name !== 'AbortError') setTimeout(start, 250);
           else done(false);
@@ -257,6 +275,7 @@ export async function speak(word, { kind = 'word', speed, double = true } = {}) 
   const my = token;
   const text = typeof word === 'string' ? word : kind === 'sentence' ? word.s : word.en;
   if (!text) return false;
+  refusedPlay = false;
   setActive(true);
   let ok = false;
   try {
@@ -274,6 +293,8 @@ export async function speak(word, { kind = 'word', speed, double = true } = {}) 
     if (my === token) setActive(false);
   }
   if (my !== token) return ok;
+  if (ok) setAudioFailed(false);
+  else if (!refusedPlay) setAudioFailed(true); // really cannot play (no usable recording and no voice): stop asking listening questions
   if (!ok && !warned) {
     warned = true;
     document.dispatchEvent(new CustomEvent('speech-unavailable'));
@@ -294,41 +315,98 @@ export async function cachedAudioCount() {
   }
 }
 
-let prefetching = null;
-export function prefetchAudio(words, onProgress) {
-  if (prefetching) return prefetching;
-  const urls = [];
-  for (const w of words) {
-    urls.push(...allAudioUrls(w));
+/**
+ * Offline audio pack. Every file is fetched, checked (HTTP 200 and not an HTML error/fallback page), written to the
+ * 'vocab-audio' Cache API store and then read back from it - only files that really are in the cache count as done.
+ * Resolves with an honest report; it never claims success it did not verify:
+ *   { total, ok, alreadyCached, downloaded, failed: [url...], complete }
+ * onProgress({ processed, total, ok, failed }) is called while it runs. A second caller joins the run in progress.
+ */
+let prefetching = null; // { promise, listeners }
+export const isPrefetching = () => !!prefetching;
+export const audioUrlsFor = (words) => [...new Set(words.flatMap(allAudioUrls))];
+
+async function fetchIntoCache(cache, abs) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    let res;
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = setTimeout(() => ctl && ctl.abort(), 20000); // a dead connection must not hang the whole download
+    try {
+      res = await fetch(abs, ctl ? { signal: ctl.signal } : undefined);
+    } catch (e) {
+      return 'net'; // network error / timeout: counted as failed, the teacher can retry
+    } finally {
+      clearTimeout(timer);
+    }
+    if (res.ok) {
+      if (/text\/html/i.test(res.headers.get('content-type') || '')) return false; // a host's "not found" fallback page is not audio
+      if (res.headers.get('content-length') === '0') return false;
+      await cache.put(abs, res);
+      return !!(await cache.match(abs)); // verify it is really stored
+    }
+    if (res.status !== 429 && res.status !== 503) return false;
+    // host rate limit (e.g. GitHub Pages burst): back off and retry
+    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1) + Math.random() * 1000));
   }
-  let done = 0;
+  return false;
+}
+
+export function prefetchAudio(words, onProgress) {
+  if (prefetching) {
+    if (onProgress) prefetching.listeners.add(onProgress);
+    return prefetching.promise;
+  }
+  const urls = audioUrlsFor(words);
+  const total = urls.length;
+  const listeners = new Set(onProgress ? [onProgress] : []);
+  const failed = [];
+  let alreadyCached = 0;
+  let downloaded = 0;
+  let processed = 0;
+  let streak = 0; // failures in a row, with nothing ever stored in this run: the connection is down, stop early
   let i = 0;
-  prefetching = (async () => {
-    const cache = await caches.open('vocab-audio');
+  const emit = () => {
+    const p = { processed, total, ok: alreadyCached + downloaded, failed: failed.length };
+    listeners.forEach((f) => { try { f(p); } catch (e) { /* a broken listener must not stop the download */ } });
+  };
+  const promise = (async () => {
+    let cache = null;
+    try {
+      cache = await caches.open('vocab-audio');
+    } catch (e) {
+      console.warn('離線發音：無法開啟快取', e);
+    }
     const worker = async () => {
       while (i < urls.length) {
         const url = urls[i++];
+        const abs = new URL(url, location.href).href;
         try {
-          const abs = new URL(url, location.href).href;
-          if (!(await cache.match(abs))) {
-            for (let attempt = 0; attempt < 4; attempt++) {
-              const res = await fetch(abs);
-              if (res.ok) { await cache.put(abs, res); break; }
-              if (res.status !== 429 && res.status !== 503) break;
-              // host rate limit (e.g. GitHub Pages burst): back off and retry
-              await new Promise((r) => setTimeout(r, 1500 * (attempt + 1) + Math.random() * 1000));
-            }
+          if (!cache) throw new Error('no cache');
+          if (await cache.match(abs)) { alreadyCached++; streak = 0; }
+          else {
+            const got = await fetchIntoCache(cache, abs);
+            if (got === true) { downloaded++; streak = 0; }
+            else { failed.push(url); streak = got === 'net' ? streak + 1 : 0; }
           }
         } catch (e) {
-          /* offline or missing — try again next time */
+          failed.push(url); // offline, blocked, or the cache refused it: counted as failed, never as done
+          streak++;
         }
-        done++;
-        if (onProgress && (done % 20 === 0 || done === urls.length)) onProgress(done, urls.length);
+        if (streak >= 12 && alreadyCached + downloaded === 0) {
+          // 12 connection errors in a row and nothing ever stored: the network is down, the rest would fail too. Report them as not downloaded.
+          while (i < urls.length) { failed.push(urls[i++]); processed++; }
+        }
+        processed++;
+        if (processed % 20 === 0 || processed === total) emit();
       }
     };
-    await Promise.all(Array.from({ length: 3 }, worker));
+    emit();
+    await Promise.all(Array.from({ length: 4 }, worker));
+    const ok = alreadyCached + downloaded;
+    return { total, ok, alreadyCached, downloaded, failed, complete: total > 0 && failed.length === 0 && ok === total };
+  })().finally(() => {
     prefetching = null;
-    return done;
-  })();
-  return prefetching;
+  });
+  prefetching = { promise, listeners };
+  return promise;
 }

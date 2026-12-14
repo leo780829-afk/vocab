@@ -8,6 +8,7 @@ import { buildPool, QTYPES, recommendedTypes, poolGradeRange } from '../core/wor
 import { toast } from '../core/ui.js';
 import { CHARACTERS, characterTeam } from '../core/characters.js';
 import { sfx } from '../core/sfx.js';
+import { audioUsable } from '../core/speech.js';
 
 function minWordsFor(mode, opts) {
   if (mode.id === 'memory') return opts.pairs;
@@ -220,6 +221,7 @@ export function renderSetup({ mode: modeId, preset = {} }) {
         ),
       ),
       mode.allowAudio ? null : h('p.hint', '同時作答的模式不使用聽力題，避免各區的聲音互相干擾。'),
+      mode.allowAudio && !audioUsable() ? h('p.hint.mute-hint', '目前是靜音：聽音題會自動改成看字或看圖的題目，打開聲音後才會出聽音題。') : null,
       h('p.hint', '低年級：看圖・聽音；中年級加入拼字；高年級加入句子填空與中翻英。沒有圖片的單字會自動改用文字題。'),
     );
   }

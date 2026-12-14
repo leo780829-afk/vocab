@@ -3,6 +3,7 @@ import { THEME_BY_KEY } from '../data/themes.js';
 import { getState, activeClass, wrongWordIds } from './store.js';
 import { shuffle, sample, pick } from './dom.js';
 import { emojiFile } from './emoji.js';
+import { audioUsable } from './speech.js';
 
 export const BANK = WORDS;
 export const BANK_BY_ID = new Map(BANK.map((w) => [w.id, w]));
@@ -35,6 +36,17 @@ export const QTYPES = {
   'scene-cloze': { name: '看圖填空', short: '圖填空', audio: false, needs: (w) => !!w.simg && canBlank(w) },
 };
 const PIC_TYPES = ['pic-en', 'en-pic', 'listen-pic'];
+
+/**
+ * A silent stand-in for a listening question (sound muted, or the device cannot play audio). It must keep the SAME
+ * answer options, so an open question can be converted in place: listen-pic (pick the picture) -> en-pic (read the word,
+ * pick the picture); listen-en (pick the word) -> zh-en (read the Chinese, pick the word), or a picture when a custom
+ * word has no Chinese. Returns null only if nothing silent fits (then the caller falls back to a text question).
+ */
+export function silentSubstitute(word, type) {
+  const prefs = type === 'listen-pic' ? ['en-pic'] : type === 'listen-en' ? [word.zh ? 'zh-en' : null, 'pic-en', 'sentence', 'spell-choice'] : [];
+  return prefs.find((t) => t && QTYPES[t] && QTYPES[t].needs(word)) || null;
+}
 
 export function defaultTypesForGrade(maxGrade) {
   const t = ['pic-en', 'en-pic', 'listen-pic', 'listen-en', 'en-zh'];
@@ -258,10 +270,9 @@ export function makeQuestion(word, type, pool, nOptions = 4) {
  * opts: { types:[...], nOptions, allowAudio }
  */
 export function questionSource(pool, opts = {}) {
-  const types = (opts.types && opts.types.length ? opts.types : ['en-zh']).filter(
+  const chosen = (opts.types && opts.types.length ? opts.types : ['en-zh']).filter(
     (t) => QTYPES[t] && (opts.allowAudio !== false || !QTYPES[t].audio),
   );
-  const fallback = opts.allowAudio === false ? ['en-zh', 'zh-en'] : ['listen-en', 'en-zh'];
   let queue = [];
   let last = null;
   return {
@@ -272,7 +283,16 @@ export function questionSource(pool, opts = {}) {
       }
       const word = forceWord || queue.pop();
       last = word;
+      // Listening questions are only asked while sound is on and playable - checked for EVERY question, so muting
+      // (or a broken speaker) takes effect from the next question on.
+      const audioOk = opts.allowAudio !== false && audioUsable();
+      const types = chosen.filter((t) => audioOk || !QTYPES[t].audio);
+      const fallback = audioOk ? ['listen-en', 'en-zh'] : ['en-zh', 'zh-en'];
       let valid = types.filter((t) => QTYPES[t].needs(word));
+      if (!valid.length && types.length < chosen.length) {
+        // everything the teacher picked for this word was a listening type: ask the silent equivalent instead
+        valid = [...new Set(chosen.filter((t) => QTYPES[t].audio).map((t) => silentSubstitute(word, t)).filter(Boolean))];
+      }
       // Function words have no picture of their own; when picture questions are on, ask them as a scene + cloze instead.
       if (!valid.some((t) => PIC_TYPES.includes(t) || t === 'scene-cloze') && types.some((t) => PIC_TYPES.includes(t)) && QTYPES['scene-cloze'].needs(word)) valid.push('scene-cloze');
       if (!valid.length) valid = fallback.filter((t) => QTYPES[t].needs(word));

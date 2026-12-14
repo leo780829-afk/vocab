@@ -51,7 +51,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        cacheId: 'vocab-sfx-20261215', // new cache names -> every client re-downloads the shell (incl. the new sfx/*.mp3) on its next visit
+        cacheId: 'vocab-astra-20261215', // new cache names -> every client re-downloads the shell (incl. the Astra-review fixes) on its next visit. The audio pack cache ('vocab-audio') keeps its own fixed name, so downloaded pronunciations survive the update.
         globPatterns: ['**/*.{js,css,html,png,webp,svg,woff2,json,webmanifest}', 'sfx/*.mp3'],
         globIgnores: ['audio/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,

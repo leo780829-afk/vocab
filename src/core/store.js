@@ -171,15 +171,23 @@ export function clearWrong(cls = activeClass()) {
 }
 
 /* ---------- scores / history ---------- */
-export function addGameResult({ mode, modeName, teams, scores, addPoints = true, bonus = 0 }) {
+/**
+ * Saves one finished game.
+ * - Team games: every team's score is added to that team's points.
+ * - classWide (「全班一起」, one pseudo team called 全班): the class score is added ONCE, to the class-wide bonus
+ *   (bonus). It must never also be added to team 1's points - the old code did both, so 1 right answer became 2 points.
+ */
+export function addGameResult({ mode, modeName, teams, scores, addPoints = true, bonus = 0, classWide = false }) {
   const c = activeClass();
   const entry = { ts: Date.now(), mode, modeName, teams: teams.map((t) => t.name), scores: scores.slice() };
   c.history.unshift(entry);
   c.history = c.history.slice(0, 200);
   if (addPoints) {
-    scores.forEach((s, i) => {
-      c.teamPoints[i] = Math.max(0, (c.teamPoints[i] || 0) + Math.max(0, s));
-    });
+    if (!classWide) {
+      scores.forEach((s, i) => {
+        c.teamPoints[i] = Math.max(0, (c.teamPoints[i] || 0) + Math.max(0, s));
+      });
+    }
     if (bonus) c.bonusPoints = Math.max(0, (c.bonusPoints || 0) + Math.max(0, bonus));
   }
   save();

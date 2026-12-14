@@ -7,8 +7,6 @@ import { sfx } from '../core/sfx.js';
 import { addGameResult, settings } from '../core/store.js';
 import { rankTeams } from '../games/common.js';
 
-const MEDAL = ['🥇', '🥈', '🥉', '🏅'];
-
 export function renderResult({ cfg, pool, result }) {
   const mode = MODE_BY_ID[cfg.mode];
   const teams = cfg.teams || [];
@@ -16,13 +14,16 @@ export function renderResult({ cfg, pool, result }) {
   const hasTeams = teams.length > 0;
   const realTeams = hasTeams && !teams[0].classWide;
 
-  // persist points + history
-  if (settings().addToMap !== false) {
+  // persist points + history - exactly once per finished game (result.saved guards a re-render of the same result)
+  if (settings().addToMap !== false && !result.saved) {
+    result.saved = true;
     if (realTeams) {
       addGameResult({ mode: cfg.mode, modeName: mode.name, teams, scores });
+    } else if (hasTeams) {
+      // 全班一起: the class's own score counts once, as class-wide points; never as team 1's points
+      addGameResult({ mode: cfg.mode, modeName: mode.name, teams, scores, classWide: true, bonus: scores[0] || 0 });
     } else {
-      const bonus = (result.stats && result.stats.right) || scores[0] || 0;
-      addGameResult({ mode: cfg.mode, modeName: mode.name, teams: hasTeams ? teams : [], scores: hasTeams ? scores : [], bonus });
+      addGameResult({ mode: cfg.mode, modeName: mode.name, teams: [], scores: [], bonus: (result.stats && result.stats.right) || 0 });
     }
   }
 
@@ -40,10 +41,12 @@ export function renderResult({ cfg, pool, result }) {
     const src = pose && spriteFor(r.team, pose);
     return src ? h('img.podium-sprite', { src, alt: '', draggable: 'false' }) : emo(r.team.emoji);
   };
+  // every team gets a column (2-5 teams): never cut the list
   const podium = hasTeams
     ? h(
-        'div.podium' + (places ? '.is-ranked' : ''),
-        ranked.slice(0, places ? 4 : 4).map((r, i) =>
+        'div.podium' + (places ? '.is-ranked' : '') + (ranked.length >= 5 ? '.many' : ''),
+        { dataset: { teams: String(ranked.length) } },
+        ranked.map((r, i) =>
           h(
             'div.podium-col',
             { dataset: { place: String(placeOf(r, i)) } },
@@ -51,7 +54,7 @@ export function renderResult({ cfg, pool, result }) {
             h(
               'div.podium-bar',
               { style: { '--tc': r.team.color, height: places ? `${4 + 2.4 * (ranked.length - i)}rem` : `${6 + 10 * (topScore ? r.score / topScore : 0)}rem` } },
-              h('div.podium-rank', places ? h('span.podium-place', medal(placeOf(r, i)), ` 第 ${placeOf(r, i)} 名`) : MEDAL[placeOf(r, i) - 1] || ''),
+              h('div.podium-rank', places ? h('span.podium-place', medal(placeOf(r, i)), ` 第 ${placeOf(r, i)} 名`) : medal(placeOf(r, i))),
               h('div.podium-score', String(r.score)),
             ),
             h('div.podium-name', r.team.name),

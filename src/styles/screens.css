@@ -659,6 +659,32 @@
   gap: 1rem;
   justify-content: center;
 }
+.podium.many {
+  gap: 0.8rem;
+}
+.podium.many.is-ranked .podium-bar {
+  width: 8.6rem;
+}
+.audio-pack {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.audio-pack-msg {
+  font-weight: 700;
+  color: var(--navy);
+}
+.audio-pack[data-state='complete'] .audio-pack-msg {
+  color: #1c7c4d;
+}
+.audio-pack[data-state='partial'] .audio-pack-msg,
+.audio-pack[data-state='offline'] .audio-pack-msg {
+  color: #b86e00;
+}
+.audio-pack[data-state='failed'] .audio-pack-msg {
+  color: #c0392b;
+}
 .podium-col {
   display: flex;
   flex-direction: column;

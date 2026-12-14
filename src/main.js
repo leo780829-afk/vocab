@@ -65,7 +65,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http') && impo
       .then(() => {
         if (canCacheAudio() && settings().autoPrefetchAudio) {
           const idle = window.requestIdleCallback || ((f) => setTimeout(f, 3000));
-          idle(() => prefetchAudio(BANK));
+          idle(() => prefetchAudio(BANK).then((r) => { if (!r.complete) console.warn(`離線發音：${r.ok} / ${r.total} 個已存入，${r.failed.length} 個失敗，可到「設定」重試`); }));
         }
       })
       .catch((e) => console.warn('Service worker 註冊失敗', e));
@@ -77,10 +77,16 @@ window.__vocabApp = { go, BANK };
 // Test harness: lets the e2e suite launch any mode with deterministic settings
 // without clicking through the setup screen. No effect on normal use.
 import { MODE_BY_ID } from './games/index.js';
-import { buildPool, recommendedTypes } from './core/words.js';
+import { buildPool, recommendedTypes, questionSource } from './core/words.js';
 import { activeClass } from './core/store.js';
 window.__test = {
   go,
+  // test hook: which question types would a game ask right now (respects mute / broken audio)?
+  sampleTypes(types, n = 40, grade = 1) {
+    const pool = buildPool({ type: 'bank', grades: [grade], themes: [], extended: false });
+    const src = questionSource(pool, { types, allowAudio: true });
+    return Array.from({ length: n }, () => src.next().type);
+  },
   startMode(modeId, params = {}) {
     const { grades = [3], teamCount, types: forceTypes, ids, teamPatch, ...opts } = params;
     const mode = MODE_BY_ID[modeId];

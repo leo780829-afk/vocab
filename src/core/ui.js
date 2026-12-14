@@ -4,8 +4,8 @@ import { onTap } from './touch.js';
 import { emo, wordPic } from './emoji.js';
 import { settings, setSetting } from './store.js';
 import { sfx } from './sfx.js';
-import { speak, stopSpeech } from './speech.js';
-import { promptTitle, blankSentence } from './words.js';
+import { speak, stopSpeech, audioUsable } from './speech.js';
+import { promptTitle, blankSentence, QTYPES, silentSubstitute } from './words.js';
 
 /* ---------------- fullscreen ---------------- */
 export function isFullscreen() {
@@ -304,8 +304,39 @@ export function speakBtn(word, { kind = 'word', big = false, label } = {}) {
  * opts.audioButton: show a replay button for audio types; opts.compact for split screens.
  */
 export function renderPrompt(q, { compact = false, showTitle = true } = {}) {
-  const w = q.word;
   const box = h(`div.prompt${compact ? '.compact' : ''}`, { dataset: { type: q.type } });
+  const fill = () => {
+    clear(box);
+    box.dataset.type = q.type;
+    fillPrompt(box, q, showTitle);
+  };
+  fill();
+  // A listening question whose sound goes away while it is open (teacher mutes, or playback is broken) must not be
+  // left as a bare play button: turn it into its silent twin (same options, readable clue).
+  if (QTYPES[q.type].audio) {
+    const sync = () => {
+      if (!box.isConnected && box.__seen) return stop();
+      box.__seen = box.isConnected || box.__seen;
+      if (audioUsable()) return;
+      const t = silentSubstitute(q.word, q.type);
+      if (t) {
+        q.type = t;
+        fill();
+      }
+      stop();
+    };
+    const stop = () => {
+      document.removeEventListener('settings-changed', sync);
+      document.removeEventListener('audio-availability-changed', sync);
+    };
+    document.addEventListener('settings-changed', sync);
+    document.addEventListener('audio-availability-changed', sync);
+  }
+  return box;
+}
+
+function fillPrompt(box, q, showTitle) {
+  const w = q.word;
   if (showTitle) box.appendChild(h('div.prompt-title', promptTitle(q.type)));
   const main = h('div.prompt-main');
   switch (q.type) {
@@ -343,7 +374,6 @@ export function renderPrompt(q, { compact = false, showTitle = true } = {}) {
       break;
   }
   box.appendChild(main);
-  return box;
 }
 
 // Text options stay on ONE line: the label never wraps (white-space: nowrap in CSS); when it would be wider than

@@ -2,7 +2,7 @@ import { h, clear, shuffle, pick } from '../core/dom.js';
 import { emo, wordPic } from '../core/emoji.js';
 import { onTap } from '../core/touch.js';
 import { sfx } from '../core/sfx.js';
-import { speak, stopSpeech } from '../core/speech.js';
+import { speak, stopSpeech, audioUsable } from '../core/speech.js';
 import { speakBtn, teamBadge, countdown, burstAt, celebrate } from '../core/ui.js';
 import { pickDistractors } from '../core/words.js';
 import { answerTracker, timers, teamTurns } from './common.js';
@@ -25,7 +25,10 @@ export function startMole(ctx) {
   let solved = false;
   let destroyed = false;
 
-  const useListen = opts.prompt === 'listen';
+  // "listen" rounds need working sound: decided at the start of every round, and switched to the Chinese clue at once
+  // if the teacher mutes (or the speaker breaks) in the middle of a round.
+  let useListen = false;
+  const wantsListen = () => opts.prompt === 'listen' && audioUsable();
   const showPic = opts.label === 'pic' || (opts.label === 'auto' && (ctx.cfg.maxGrade || 3) <= 2);
 
   const shell = ctx.shell();
@@ -41,6 +44,23 @@ export function startMole(ctx) {
     return hp;
   });
   field.append(...holeEls.map((x) => x.hole));
+
+  function fillMole(hp) {
+    clear(hp.mole);
+    const sign = h('div.mole-sign');
+    if (showPic && hp.word.img) sign.appendChild(wordPic(hp.word, 'mole-pic', { blankSign: !useListen }));
+    else sign.appendChild(h('span', hp.word.en));
+    hp.mole.append(h('div.mole-body', emo('🐹')), sign);
+  }
+
+  const onSoundChange = () => {
+    if (!useListen || audioUsable() || destroyed) return;
+    useListen = false;
+    stopSpeech();
+    if (target) { holeEls.forEach((hp) => hp.word && fillMole(hp)); renderHead(); }
+  };
+  document.addEventListener('settings-changed', onSoundChange);
+  document.addEventListener('audio-availability-changed', onSoundChange);
 
   function setStatus() {
     shell.setStatus(`第 ${Math.min(round, opts.rounds)} / ${opts.rounds} 題`);
@@ -63,17 +83,14 @@ export function startMole(ctx) {
     round++;
     setStatus();
     solved = false;
+    useListen = wantsListen();
     target = roundWords[round - 1];
     const distractors = pickDistractors(target, HOLES - 1, pool, { needImg: showPic });
     const words = shuffle([target, ...distractors]).slice(0, HOLES);
     while (words.length < HOLES) words.push(pick(pool));
     holeEls.forEach((hp, i) => {
       hp.word = words[i];
-      clear(hp.mole);
-      const sign = h('div.mole-sign');
-      if (showPic && hp.word.img) sign.appendChild(wordPic(hp.word, 'mole-pic', { blankSign: !useListen }));
-      else sign.appendChild(h('span', hp.word.en));
-      hp.mole.append(h('div.mole-body', emo('🐹')), sign);
+      fillMole(hp);
       hp.mole.className = 'mole';
       hp.mole.dataset.correct = hp.word.id === target.id ? '1' : '0';
       hp.up = false;
@@ -137,6 +154,8 @@ export function startMole(ctx) {
     },
     destroy: () => {
       destroyed = true;
+      document.removeEventListener('settings-changed', onSoundChange);
+      document.removeEventListener('audio-availability-changed', onSoundChange);
       T.clearAll();
       stopSpeech();
     },
