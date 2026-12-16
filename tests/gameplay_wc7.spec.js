@@ -178,7 +178,7 @@ test('bomb: starts small again for the next bomb', async ({ page }) => {
   await startMode(page, 'bomb', { bombs: 1, fuse: 'short', teamCount: 2 });
   await page.waitForTimeout(3000);
   const early = await bombScale(page);
-  expect(early).toBeGreaterThan(1.0);
+  expect(early).toBeLessThan(1.0); // 2026-12-16: the bomb now starts small (~0.68) so its growth is obvious
   // the swell is driven by elapsed fuse time: it is monotonic over a few samples
   const samples = [];
   for (let i = 0; i < 4; i++) { samples.push(await bombScale(page)); await page.waitForTimeout(900); }

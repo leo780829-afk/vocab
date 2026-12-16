@@ -5,6 +5,7 @@ import { sfx } from '../core/sfx.js';
 import { speak, stopSpeech, holdTimer } from '../core/speech.js';
 import { questionSource, QTYPES } from '../core/words.js';
 import { renderPrompt, renderOption, revealOptions, countdown, celebrate } from '../core/ui.js';
+import { settings } from '../core/store.js';
 import { answerTracker, timers, teacherControls } from './common.js';
 
 const SWELL_MS = 50;
@@ -31,13 +32,15 @@ export function startBomb(ctx) {
 
   const shell = ctx.shell();
   const holderLabel = h('div.bomb-holder');
-  const bombIcon = h('div.bomb-icon', emo('💣'));
+  const bombIcon = h('div.bomb-icon', emo('💣'), h('div.bomb-tint'));
   // fixed-height slot: the bomb swells inside it (transform only), so the question and the buttons never move
   const bombSlot = h('div.bomb-slot', h('div.bomb-glow'), bombIcon);
   const qArea = h('div.bomb-q');
   const ring = h('div.bomb-ring');
   const stage = h('div.bomb-stage', holderLabel, bombSlot, qArea, ring);
-  shell.body.append(h('div.bomb', stage));
+  const danger = h('div.bomb-danger'); // red edge glow + flash that builds up as the fuse runs out
+  const bombRoot = h('div.bomb', danger, stage);
+  shell.body.append(bombRoot);
 
   function renderRing() {
     clear(ring);
@@ -59,6 +62,8 @@ export function startBomb(ctx) {
     setStatus();
     exploded = false;
     bombIcon.classList.remove('fast');
+    bombRoot.classList.remove('hot', 'critical', 'boom-shake');
+    bombIcon.classList.remove('blown');
     const [lo, hi] = FUSE[opts.fuse];
     const fuse = (lo + Math.random() * (hi - lo)) * 1000;
     fuseId = T.after(fuse, explode);
@@ -74,8 +79,9 @@ export function startBomb(ctx) {
       setSwell(p);
       // fuse ticking that speeds up (and rises in pitch) as the bomb is about to blow
       if (burned >= nextTick) {
-        sfx('fuse', { rate: 0.85 + 0.55 * p, gain: 0.55 + 0.45 * p });
-        nextTick = burned + 700 - 590 * (0.25 * p + 0.75 * p * p);
+        sfx('fuse', { rate: 0.85 + 0.75 * p * p, gain: Math.min(1.6, 0.5 + 1.1 * p * p) });
+        // slow tick at first, a rapid crackle in the last seconds
+        nextTick = burned + 800 - 715 * Math.pow(p, 1.8);
       }
     });
     renderRing();
@@ -123,14 +129,52 @@ export function startBomb(ctx) {
     }
   }
 
-  // p: 0..1 of the fuse. Scale 1 -> 1.9 (accelerating), pulse faster, shake and glow stronger.
+  // p: 0..1 of the fuse. The bomb starts small and swells to ~2.8x (accelerating towards the end), the pulse and
+  // shake speed up, it turns red-hot and the screen edges flash red faster and faster near the end.
   function setSwell(p) {
-    const e = 0.3 * p + 0.7 * p * p; // visible growth from the first seconds, then it balloons
+    const e = 0.35 * p + 0.65 * p * p * (0.6 + 0.4 * p); // steady growth early, balloons near the end
     const st = bombSlot.style;
     st.setProperty('--bp', p.toFixed(3));
-    st.setProperty('--bs', (1 + 0.9 * e).toFixed(3));
-    st.setProperty('--bw', `${(0.6 - 0.46 * e).toFixed(3)}s`);
+    st.setProperty('--bs', (0.68 + 1.22 * e).toFixed(3)); // 0.68 -> ~1.9 of the base size = ~2.8x growth
+    st.setProperty('--bw', `${(0.9 - 0.76 * Math.pow(p, 1.4)).toFixed(3)}s`); // pulse/shake period 0.9s -> 0.14s
     bombSlot.dataset.swell = p.toFixed(2);
+    bombRoot.style.setProperty('--bp', p.toFixed(3));
+    bombRoot.classList.toggle('hot', p >= 0.6);
+    bombRoot.classList.toggle('critical', p >= 0.85);
+  }
+
+  // Big explosion: white/orange flash, expanding shockwave rings, a fireball, flying debris and rising smoke.
+  // Only transform/opacity are animated, so it stays smooth on the whiteboard.
+  function makeExplosion() {
+    const fx = h('div.boom-fx');
+    const r = bombIcon.getBoundingClientRect();
+    const root = bombRoot.getBoundingClientRect();
+    fx.style.setProperty('--bx', `${Math.round(r.left + r.width / 2 - root.left)}px`);
+    fx.style.setProperty('--by', `${Math.round(r.top + r.height / 2 - root.top)}px`);
+    fx.append(h('div.boom-flash'), h('div.boom-core'));
+    for (let i = 0; i < 3; i++) fx.append(h('div.boom-ring' + (i ? '.d' + i : '')));
+    const N = 22;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 + Math.random() * 0.25;
+      const dist = 26 + Math.random() * 22; // vh
+      const d = h('i.boom-debris' + (i % 3 === 0 ? '.spark' : i % 3 === 1 ? '.rock' : ''));
+      d.style.setProperty('--dx', `${(Math.cos(a) * dist).toFixed(1)}vh`);
+      d.style.setProperty('--dy', `${(Math.sin(a) * dist * 0.8 + 10).toFixed(1)}vh`);
+      d.style.setProperty('--rot', `${Math.round(Math.random() * 720 - 360)}deg`);
+      d.style.setProperty('--sz', `${(1.2 + Math.random() * 1.8).toFixed(2)}vh`);
+      d.style.animationDelay = `${Math.round(Math.random() * 60)}ms`;
+      fx.append(d);
+    }
+    for (let i = 0; i < 9; i++) {
+      const sm = h('i.boom-smoke');
+      const a = (i / 9) * Math.PI * 2;
+      sm.style.setProperty('--sx', `${(Math.cos(a) * (8 + Math.random() * 8)).toFixed(1)}vh`);
+      sm.style.setProperty('--sy', `${(Math.sin(a) * 6 - 6 - Math.random() * 6).toFixed(1)}vh`);
+      sm.style.setProperty('--ss', `${(14 + Math.random() * 12).toFixed(1)}vh`);
+      sm.style.animationDelay = `${80 + Math.round(Math.random() * 160)}ms`;
+      fx.append(sm);
+    }
+    return fx;
   }
 
   function explode() {
@@ -141,11 +185,19 @@ export function startBomb(ctx) {
     const victim = holder;
     eliminated.push(victim);
     scores[victim] = eliminated.length;
-    const flashEl = h('div.boom-flash', '💥');
-    stage.appendChild(flashEl);
+    bombIcon.classList.add('blown');
+    const fx = makeExplosion();
+    bombRoot.appendChild(fx);
+    if (!settings().reduceMotion) {
+      bombRoot.classList.remove('boom-shake');
+      void bombRoot.offsetWidth;
+      bombRoot.classList.add('boom-shake');
+    }
     renderRing();
-    T.after(1100, () => {
-      flashEl.remove();
+    T.after(1900, () => {
+      fx.remove();
+      bombRoot.classList.remove('boom-shake');
+      bombIcon.classList.remove('blown');
       const overlay = h('div.turn-overlay', h('div.turn-card',
         h('h1', `${teams[victim].name} 淘汰！`),
         h('p', `剩下 ${teams.length - eliminated.length} 隊`),
